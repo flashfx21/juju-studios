@@ -9,4 +9,7 @@
   - `asOf`: the year a price or a changing count belongs to, when it matters.
   - `source`: where to check the answer. `fact` (optional) is a line shown under the answer.
 - Writing rules: one unambiguous number; prices in dollars or cents, never both, rounded to the nearest dollar; no current prices; answers under 10 kept rare. Price questions with an answer of 10 or more can be the final round.
-- **The 32 starter questions are unverified.** They were drafted from memory with the source to check each against. Check every answer before a real game night. Two to look at closely: the Model T price (sources give $825 and $850) and the Eagles question (the game was played in 2018 for the 2017 season; the prompt asks for the year it was played).
+- **87 questions (Nov 21, 2026): 27 price, 30 year, 30 number.** Every answer was checked against a web source on Nov 21; Julian has not reviewed them yet. Ids zi-050 to zi-052 are unused. Science & Nature is thin (2).
+- Changed in that check: the Model T question names the touring car ($850; the runabout was $825), and the stamp question asks about 1972 (the rate changed in May 1971). The Eagles question stands: the game was played in 2018 for the 2017 season, and the prompt asks for the year it was played.
+- Weaker sources, worth a second look: Live Aid ticket ($35), Mr. Potato Head (98 cents), Tickle Me Elmo ($28.99 on the tag, some say $30), Furby ($35, some say $30), City Hall's height (548 feet, no city source found), the PlayStation 2 (some coverage prints $299.99) and the Art Museum steps (72, not found on the museum's own site).
+- Prices tagged .99 or .95 are rounded to the nearest dollar, with the tag price in `fact`.

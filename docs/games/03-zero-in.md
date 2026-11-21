@@ -1,7 +1,7 @@
 # Zero In
 
 **Game ID:** `zero-in` (was `closest-without-going-over`, working title Closest Without Going Over)  
-**Status:** Development (rules final Nov 16, 2026). Launch phase 3. Built Nov 16: rules and tests, the 32-question test pack (`packs/zero-in/questions.json`, answers unverified), phone screens, a solo playtest with bots, and rooms on phones with bots and End game. TV screens built Nov 16 for rooms shown at `#/tv` (question with lock lights, final intro card, ring reveal with points and totals, climb reveal, final standings); no Claude Design screens yet, so the look is extrapolated from the shared TV pieces. Instructions on the TV before the game built Nov 17. Pause overlay waits for pause in rooms  
+**Status:** Development (rules final Nov 16, 2026). Launch phase 3. Built Nov 16: rules and tests, the question pack (`packs/zero-in/questions.json`: 87 questions since Nov 21, each answer checked against a web source, not yet reviewed by Julian), phone screens, a solo playtest with bots, and rooms on phones with bots and End game. TV screens built Nov 16 for rooms shown at `#/tv` (question with lock lights, final intro card, ring reveal with points and totals, climb reveal, final standings); no Claude Design screens yet, so the look is extrapolated from the shared TV pieces. Instructions on the TV before the game built Nov 17. Pause overlay waits for pause in rooms  
 **Players:** 3 to 10  
 **Length:** about 10 min at 10 rounds (estimate, not playtested)  
 **Modes:** Individual
@@ -102,7 +102,7 @@ Rules for writing:
 - keep answers under 10 rare (they make exact hits too easy)
 
 No repeats within a game; the least-played questions are drawn first.
-Pack plan: start with the 32-question test pack below; grow to about 90 (30 per lane) before the first real game night (estimate).
+Pack plan: start with the 32-question test pack below; grow to about 90 (30 per lane) before the first real game night (estimate). Nov 21: the pack holds 87 (27 price, 30 year, 30 number); the questions past the first 32 are listed only in the pack file.
 
 ## Engine note: Pace sweep (done Nov 16)
 Done: `src/engine/pace.ts` holds the names and labels; Pin Drop, Dial It In, Sketch Showdown and Don't Jinx It use it, each with its own seconds. Chainword's clock isn't a host setting, so it has no Pace. The original note:
@@ -157,17 +157,17 @@ Style note: break from Claude Design's defaults (no colored accent borders, no p
 7. Final round result: SAFE or BUST, place, points
 8. Final: your finishing place
 
-## Starter test pack (32, Claude draft; answers from Claude's knowledge, unverified, check each against the listed source)
+## Starter test pack (32, Claude draft; answers checked against web sources Nov 21, 2026)
 | # | Lane | Topic | Question | Answer | Check against |
 |---|---|---|---|---|---|
 | 1 | Price | Tech | Original Apple Macintosh at launch, 1984 | $2,495 | Apple 1984 launch materials |
 | 2 | Price | Tech | Original iPhone, 8 GB, at launch, 2007 | $599 | Apple 2007 press release |
 | 3 | Price | Tech | PlayStation 2 at US launch, 2000 | $299 | Sony launch coverage |
 | 4 | Price | Tech | Nintendo Wii at US launch, 2006 | $250 | Nintendo launch coverage |
-| 5 | Price | History | Ford Model T when introduced, 1908 | $850 | Ford historical archive |
+| 5 | Price | History | Ford Model T touring car when introduced, 1908 | $850 | Ford historical archive |
 | 6 | Price | Sports | Most expensive ticket to the first Super Bowl, 1967 | $12 | Pro Football Hall of Fame |
 | 7 | Price | Tech | Original iPod at launch, 2001 | $399 | Apple 2001 press release |
-| 8 | Price | Money & Everyday Life | First-class US stamp, 1971 | 8 cents | USPS rate history |
+| 8 | Price | Money & Everyday Life | First-class US stamp, 1972 | 8 cents | USPS rate history |
 | 9 | Year | Geography & Landmarks | Golden Gate Bridge opens | 1937 | Golden Gate Bridge District |
 | 10 | Year | History | Wright brothers' first powered flight | 1903 | Smithsonian |
 | 11 | Year | Games & Toys | Rubik's Cube invented | 1974 | Rubik's official history |
@@ -193,4 +193,4 @@ Style note: break from Claude Design's defaults (no colored accent borders, no p
 | 31 | Number | Geography & Landmarks | Countries in Africa | 54 | UN / atlas |
 | 32 | Number | Human Body | Teeth in a full adult set | 32 | Dental reference |
 
-Final-round eligible (Price Tag, answer 10 or more): #1 to #7. Pack gaps to fill as it grows: non-tech prices (food, toys, tickets), Movies & TV, Animals.
+Final-round eligible (Price Tag, answer 10 or more): #1 to #7. Pack gaps to fill as it grows: Science & Nature (2 questions), Space and Human Body (4 each).
