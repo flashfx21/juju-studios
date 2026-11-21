@@ -1,6 +1,6 @@
 // ABOUTME: Don't Jinx It on a player's phone (individual mode), laid out from docs/handoffs/design_handoff_dont_jinx_it:
 // ABOUTME: writing clues, the guesser's wait, the pile, survivors and the guess, the verdict, your result, final standings.
-import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Field } from '../../ui/TextField'
 import type { FinishingOrder, PlayerId } from '../types'
 import { clock, jinxedBy, nameList, ordinal, pointsText, standingOf } from './format'
@@ -466,7 +466,9 @@ function Survivors({ view, seats, secondsLeft, onGuess, onPass }: SurvivorsProps
         <ul className={`dji-cards dji-cards--${size}`} aria-label="Surviving clues" data-testid="dji-survivors">
           {words.map((word, i) => (
             <li key={`${word}-${i}`} className="dji-card">
-              {word}
+              <span className="dji-card__word" style={{ '--letters': word.length } as CSSProperties}>
+                {word}
+              </span>
             </li>
           ))}
         </ul>
