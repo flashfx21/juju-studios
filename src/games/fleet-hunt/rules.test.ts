@@ -12,6 +12,7 @@ import {
   isOpen,
   isValidAction,
   lastPossibleRound,
+  MAX_SHRINKS,
   openTiles,
   PACE_SECONDS,
   PACES,
@@ -24,6 +25,9 @@ import {
   quarterTiles,
   reachableTiles,
   rules,
+  shotsAvailable,
+  SHOTS_ON_FINAL_GRID,
+  STORM_STARTS_ROUND,
   tvView,
   wideNetTiles,
   type Action,
@@ -98,23 +102,23 @@ describe('manifest', () => {
 })
 
 describe('the grid', () => {
-  it('is 6x6, then 4x4, then 2x2', () => {
+  it('is 6x6, then 4x4', () => {
+    expect(MAX_SHRINKS).toBe(1)
     expect(openTiles(0)).toHaveLength(36)
     expect(openTiles(1)).toHaveLength(16)
-    expect(openTiles(2)).toEqual([tile(2, 2), tile(2, 3), tile(3, 2), tile(3, 3)])
+    expect(openTiles(1)[0]).toEqual(tile(1, 1))
     expect(isOpen(tile(0, 3), 0)).toBe(true)
     expect(isOpen(tile(0, 3), 1)).toBe(false)
     expect(isOpen(tile(6, 0), 0)).toBe(false)
   })
 
-  it('splits into quarters: 3x3 blocks on 6x6, 2x2 blocks on 4x4, single tiles on 2x2', () => {
+  it('splits into quarters: 3x3 blocks on 6x6, 2x2 blocks on 4x4', () => {
     expect(quarterOf(tile(2, 2))).toBe('nw')
     expect(quarterOf(tile(2, 3))).toBe('ne')
     expect(quarterOf(tile(3, 2))).toBe('sw')
     expect(quarterOf(tile(5, 5))).toBe('se')
     expect(quarterTiles('nw', 0)).toHaveLength(9)
     expect(quarterTiles('se', 1)).toEqual([tile(3, 3), tile(3, 4), tile(4, 3), tile(4, 4)])
-    expect(quarterTiles('ne', 2)).toEqual([tile(2, 3)])
   })
 
   it('clips a wide net at the edges of the open grid', () => {
@@ -123,21 +127,20 @@ describe('the grid', () => {
     expect(wideNetTiles(tile(0, 3), 0)).toHaveLength(6)
     expect(wideNetTiles(tile(1, 1), 1)).toEqual([tile(1, 1), tile(1, 2), tile(2, 1), tile(2, 2)])
     expect(wideNetTiles(tile(2, 2), 1)).toHaveLength(9)
-    expect(wideNetTiles(tile(2, 2), 2)).toHaveLength(4)
   })
 
   it('pushes a ship on a closing tile to the nearest open tile, keeping it in its quarter', () => {
     expect(pushedIn(tile(0, 0), 1)).toEqual(tile(1, 1))
     expect(pushedIn(tile(0, 3), 1)).toEqual(tile(1, 3))
-    expect(pushedIn(tile(4, 1), 2)).toEqual(tile(3, 2))
+    expect(pushedIn(tile(5, 4), 1)).toEqual(tile(4, 4))
     expect(pushedIn(tile(2, 3), 1)).toEqual(tile(2, 3))
-    for (const where of openTiles(0)) expect(quarterOf(pushedIn(where, 2))).toBe(quarterOf(where))
+    for (const where of openTiles(0)) expect(quarterOf(pushedIn(where, 1))).toBe(quarterOf(where))
   })
 
   it('lists where a ship can move and the steps to get there', () => {
     expect(reachableTiles(tile(2, 2), 2, 0)).toHaveLength(12)
     expect(reachableTiles(tile(0, 0), 2, 0)).toHaveLength(5)
-    expect(reachableTiles(tile(2, 2), 2, 2)).toHaveLength(3)
+    expect(reachableTiles(tile(1, 1), 2, 1)).toHaveLength(5)
     expect(pathTo(tile(2, 2), tile(3, 3))).toEqual([tile(3, 2), tile(3, 3)])
     expect(pathTo(tile(2, 2), tile(2, 0))).toEqual([tile(2, 1), tile(2, 0)])
   })
@@ -383,6 +386,8 @@ describe('what each screen may know', () => {
     }
     expect(playerView(choosing, 'ana').myAction).toEqual(actions.ana)
     expect(playerView(choosing, 'di').myAction).toBeNull()
+    expect(playerView(quiet, 'ana').myAction).toEqual(actions.ana)
+    expect(playerView(quiet, 'di').myAction).toBeNull()
     expect(playerView(choosing, 'di').ready).toEqual(['ana', 'bo', 'cy'])
   })
 
@@ -440,23 +445,31 @@ describe('the shrinking grid', () => {
     expect(isValidAction(state, 'ana', move(tile(1, 2), tile(0, 2)))).toBe(false)
     expect(isValidAction(state, 'ana', move(tile(1, 2)))).toBe(true)
     expect(isValidAction(state, 'ana', precision('bo', 5, 5))).toBe(false)
-    expect(isValidAction(state, 'ana', wideNet('bo', 0, 4))).toBe(false)
-    expect(isValidAction(state, 'ana', wideNet('bo', 4, 4))).toBe(true)
+    expect(isValidAction(state, 'ana', precision('bo', 4, 4))).toBe(true)
   })
 
-  it('clips a wide net at the edges after a shrink', () => {
-    let state = next(holdThrough(game({ ana: tile(1, 1), bo: tile(4, 4) }), 3))
-    state = playRound(state, { ana: wideNet('bo', 4, 4) })
-    expect(state.intel.ana.bo.shots[0]).toEqual({ round: 4, shot: 'wide-net', tiles: [tile(3, 3), tile(3, 4), tile(4, 3), tile(4, 4)], hit: true })
-    expect(state.intel.bo.ana.sightings).toEqual([{ round: 4, quarter: 'nw', shrinks: 1, source: 'hit' }])
+  it('takes the wide net away once the grid is 4x4: only precision shots, moves and holding are left', () => {
+    const early = next(holdThrough(game({ ana: tile(1, 1), bo: tile(4, 4) }), 2))
+    expect(early.round).toBe(3)
+    expect(shotsAvailable('frigate', early.shrinks)).toEqual(['precision', 'wide-net'])
+    expect(isValidAction(early, 'ana', wideNet('bo', 4, 4))).toBe(true)
+    const late = next(playRound(early))
+    expect(late.round).toBe(4)
+    expect(SHOTS_ON_FINAL_GRID).toEqual(['precision'])
+    expect(shotsAvailable('frigate', late.shrinks)).toEqual(['precision'])
+    expect(isValidAction(late, 'ana', wideNet('bo', 4, 4))).toBe(false)
+    expect(act(late, 'ana', wideNet('bo', 4, 4))).toBe(late)
+    const shot = playRound(late, { ana: precision('bo', 4, 4) })
+    expect(shot.ships.bo.hp).toBe(1)
+    expect(shot.intel.bo.ana.sightings).toEqual([{ round: 4, quarter: 'nw', shrinks: 1, source: 'hit' }])
   })
 
-  it('closes a second ring after round 6, down to 2x2', () => {
-    const state = holdThrough(game({ ana: tile(1, 1), bo: tile(3, 2) }), 6)
-    expect(state.shrinks).toBe(2)
-    expect(state.ships.ana).toMatchObject({ tile: tile(2, 2), hp: 2 })
-    expect(state.ships.bo).toMatchObject({ tile: tile(3, 2), hp: 3 })
-    expect(state.summaries[5].shrunkTo).toBe(2)
+  it('stays 4x4 from then on: no second ring closes', () => {
+    const state = holdThrough(game({ ana: tile(1, 1), bo: tile(3, 2) }), 8)
+    expect(state.shrinks).toBe(1)
+    expect(state.ships.ana).toMatchObject({ tile: tile(1, 1), hp: 3 })
+    expect(state.summaries.map((summary) => summary.shrunkTo)).toEqual([null, null, 4, null, null, null, null, null])
+    expect(state.summaries.some((summary) => summary.storm)).toBe(false)
   })
 
   it('sinks a ship that the closing ring takes its last hit point from, in that round', () => {
@@ -474,16 +487,40 @@ describe('the shrinking grid', () => {
     expect(state.summaries[2].shrunkTo).toBeNull()
   })
 
-  it('sends the storm once the grid is 2x2: every ship afloat takes 1 damage each time a ring would close', () => {
-    const state = holdThrough(game({ ana: tile(2, 2), bo: tile(3, 3), cy: tile(0, 0) }), 9)
-    expect(state.shrinks).toBe(2)
-    expect(state.summaries[8]).toEqual({ round: 9, hpLost: { ana: 1, bo: 1, cy: 1 }, sunk: ['cy'], flare: null, shrunkTo: null, storm: true })
-    expect(state.ships.ana.hp).toBe(2)
-    expect(state.ships.cy.sunk).toEqual({ round: 9, hpAtRoundStart: 1 })
+  it('breaks the storm at the end of round 9, and from then on every ship afloat takes 1 damage every round', () => {
+    expect(STORM_STARTS_ROUND).toBe(9)
+    let state = holdThrough(game({ ana: tile(2, 2), bo: tile(3, 3), cy: tile(0, 0), di: tile(1, 2) }), 9)
+    expect(state.summaries[8]).toEqual({ round: 9, hpLost: { ana: 1, bo: 1, cy: 1, di: 1 }, sunk: [], flare: null, shrunkTo: null, storm: true })
+    expect(state.ships.cy.hp).toBe(1)
+    state = playRound(next(state))
+    expect(state.summaries[9]).toEqual({ round: 10, hpLost: { ana: 1, bo: 1, cy: 1, di: 1 }, sunk: ['cy'], flare: null, shrunkTo: null, storm: true })
+    expect(state.ships.cy.sunk).toEqual({ round: 10, hpAtRoundStart: 1 })
+    state = playRound(next(state))
+    expect(state.summaries[10].storm).toBe(true)
+    expect(afloat(state)).toEqual([])
+    expect(rules.finishingOrder(next(state))).toEqual([['ana', 'bo', 'di'], ['cy']])
+  })
+
+  it('leaves no way to outlast the storm: a full-strength ship that only ever moves sinks with the rest', () => {
+    let state = holdThrough(game({ ana: tile(2, 2), bo: tile(3, 3) }), 8)
+    for (const to of [tile(2, 3), tile(2, 2), tile(2, 3)]) {
+      state = playRound(next(state), { ana: move(to) })
+      expect(state.summaries.at(-1)!.storm).toBe(true)
+    }
+    expect(state.round).toBe(11)
+    expect(state.ships.ana.sunk).toEqual({ round: 11, hpAtRoundStart: 1 })
+  })
+
+  it('spares the last ship afloat: the storm does not touch a game that is already won', () => {
+    let state = next(holdThrough(game({ ana: tile(2, 2), bo: tile(3, 3) }), 9))
+    state = playRound(withHp(state, { ana: 1 }), { ana: precision('bo', 3, 3) })
+    expect(afloat(state)).toEqual(['ana'])
+    expect(state.ships.ana.hp).toBe(1)
+    expect(state.summaries.at(-1)!.storm).toBe(false)
   })
 
   it('always ends: even when nobody ever acts, the storm finishes the game by the last possible round', () => {
-    expect(lastPossibleRound()).toBe(15)
+    expect(lastPossibleRound()).toBe(11)
     for (const count of [2, 3, 5, 8]) {
       for (let seed = 0; seed < 10; seed++) {
         const players = ['ana', 'bo', 'cy', 'di', 'ed', 'fy', 'gus', 'hal'].slice(0, count)
@@ -541,11 +578,14 @@ describe('ties and the finishing order', () => {
   it('ends on the summary of the round that leaves one ship, then the host moves to game over', () => {
     let state = playRound(withHp(game({ ana: tile(0, 0), bo: tile(2, 2) }), { bo: 2 }), { ana: precision('bo', 2, 2) })
     expect(state.phase).toBe('summary')
+    expect(tvView(state).finishingOrder).toBeNull()
     expect(rules.isOver(state)).toBe(false)
     state = next(state)
     expect(state.phase).toBe('over')
     expect(rules.isOver(state)).toBe(true)
     expect(rules.finishingOrder(state)).toEqual([['ana'], ['bo']])
+    expect(tvView(state).finishingOrder).toEqual([['ana'], ['bo']])
+    expect(playerView(state, 'bo').finishingOrder).toEqual([['ana'], ['bo']])
     expect(next(state)).toBe(state)
     expect(phaseSeconds(state)).toBeNull()
   })

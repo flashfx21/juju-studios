@@ -13,6 +13,7 @@ import {
   reachableTiles,
   sameTile,
   SHOT_DAMAGE,
+  shotsAvailable,
   SHRINK_EVERY,
   shrinksDuringRound,
   stepsBetween,
@@ -23,7 +24,7 @@ import {
 } from './rules'
 
 /**
- * searcher: fires wide nets at random. hunter: aims every shot at where its intel says a ship could be by the time shots land.
+ * searcher: fires at random, wide nets while it can. hunter: aims every shot at where its intel says a ship could be by the time shots land.
  * runner: a hunter that moves away the round after it is hit or shown by a flare. dodger: never fires, moves every round.
  * All four step off a ring that is about to close.
  */
@@ -129,11 +130,14 @@ function wasLocated(view: PlayerView): boolean {
   )
 }
 
-/** A wide net on a random tile of a random opponent's grid. */
+/** A shot at a random tile of a random opponent's grid: a wide net while the boat can fire one, a precision shot after. */
 function searchAtRandom(view: PlayerView, random: () => number): Action {
   const targets = opponentsAfloat(view)
   if (targets.length === 0) return { type: 'hold' }
-  return { type: 'wide-net', target: pick(targets, random), center: pick(openTiles(view.shrinks), random) }
+  const target = pick(targets, random)
+  const tile = pick(openTiles(view.shrinks), random)
+  const hasWideNet = shotsAvailable(view.ships[view.me].boat, view.shrinks).includes('wide-net')
+  return hasWideNet ? { type: 'wide-net', target, center: tile } : { type: 'precision', target, tile }
 }
 
 /**
@@ -159,7 +163,7 @@ function huntingShot(view: PlayerView, random: () => number): Action {
     for (const tile of possible) chances.set(tileKey(tile), STAY_CHANCE / possible.length)
     for (const tile of lead) chances.set(tileKey(tile), (chances.get(tileKey(tile)) ?? 0) + (1 - STAY_CHANCE) / lead.length)
     const chance = (tile: Tile) => chances.get(tileKey(tile)) ?? 0
-    for (const shot of BOATS[view.ships[view.me].boat].shots) {
+    for (const shot of shotsAvailable(view.ships[view.me].boat, view.shrinks)) {
       const damage = Math.min(SHOT_DAMAGE[shot], ship.hp)
       for (const tile of tiles) {
         if (shot === 'precision') consider({ type: 'precision', target, tile }, damage * chance(tile))

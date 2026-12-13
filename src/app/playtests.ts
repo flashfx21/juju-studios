@@ -83,4 +83,8 @@ export const PLAYTESTS: Record<string, PlaytestEntry> = {
     title: 'Sketch Showdown',
     Page: lazy(() => import('../games/sketch-showdown/Playtest').then((module) => ({ default: module.Playtest }))),
   },
+  'fleet-hunt': {
+    title: 'Fleet Hunt',
+    Page: lazy(() => import('../games/fleet-hunt/Playtest').then((module) => ({ default: module.Playtest }))),
+  },
 }

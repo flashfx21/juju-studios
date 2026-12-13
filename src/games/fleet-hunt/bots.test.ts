@@ -117,12 +117,15 @@ describe('the hunter', () => {
     expect(shot).toEqual({ type: 'wide-net', target: 'bo', center: tile(1, 1) })
   })
 
-  it('fires a precision shot when it knows the tile and the ship can take 2 damage', () => {
-    let state = atRound(game({ ana: tile(2, 2), bo: tile(3, 3) }), 7)
-    state = playRound(state, { bo: { type: 'wide-net', target: 'ana', center: tile(2, 2) } })
-    expect(state.shrinks).toBe(2)
-    expect(state.ships.bo.hp).toBe(3)
-    expect(botAction('hunter', playerView(state, 'ana'), seededRandom('sure'))).toEqual({ type: 'precision', target: 'bo', tile: tile(3, 3) })
+  it('fires precision shots on the 4x4 grid, where there is no wide net, into the quarter it saw the ship in', () => {
+    let state = atRound(game({ ana: tile(2, 2), bo: tile(3, 3) }), 4)
+    state = playRound(state, { bo: { type: 'precision', target: 'ana', tile: tile(2, 2) } })
+    expect(state.shrinks).toBe(1)
+    for (let seed = 0; seed < 20; seed++) {
+      const shot = botAction('hunter', playerView(state, 'ana'), seededRandom(`sure-${seed}`))
+      expect(shot).toMatchObject({ type: 'precision', target: 'bo' })
+      if (shot.type === 'precision') expect([tile(3, 3), tile(3, 4), tile(4, 3), tile(4, 4)]).toContainEqual(shot.tile)
+    }
   })
 
   it('never aims at a sunk ship', () => {
@@ -181,11 +184,6 @@ describe('the runner', () => {
     }
   })
 
-  it('stands and shoots on the 2x2 grid, where there is nowhere to run', () => {
-    let state = atRound(game({ ana: tile(2, 2), bo: tile(3, 3) }), 7)
-    state = playRound(state, { bo: { type: 'wide-net', target: 'ana', center: tile(2, 2) } })
-    expect(botAction('runner', playerView(state, 'ana'), seededRandom('corner')).type).not.toBe('move')
-  })
 })
 
 describe('every bot', () => {
@@ -225,6 +223,16 @@ describe('the searcher and the dodger', () => {
       if (shot.type === 'wide-net') centers.add(JSON.stringify(shot.center))
     }
     expect(centers.size).toBeGreaterThan(openTiles(0).length / 3)
+  })
+
+  it('searches with precision shots once the grid is 4x4', () => {
+    const state = atRound(game({ ana: tile(2, 2), bo: tile(3, 3) }), 4)
+    const random = seededRandom('late')
+    for (let i = 0; i < 30; i++) {
+      const shot = botAction('searcher', playerView(state, 'ana'), random)
+      expect(shot).toMatchObject({ type: 'precision', target: 'bo' })
+      expect(isValidAction(state, 'ana', shot)).toBe(true)
+    }
   })
 
   it('moves every round and never fires', () => {

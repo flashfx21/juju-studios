@@ -17,6 +17,7 @@ export const SAMPLE_GAMES: Record<string, () => Promise<ScreenSample[]>> = {
   'pin-drop': () => import('../games/pin-drop/samples').then((module) => module.SAMPLES),
   'dont-jinx-it': () => import('../games/dont-jinx-it/samples').then((module) => module.SAMPLES),
   dibs: () => import('../games/dibs/samples').then((module) => module.SAMPLES),
+  'fleet-hunt': () => import('../games/fleet-hunt/samples').then((module) => module.SAMPLES),
   [SHARED_PIECES]: () => import('../ui/samples').then((module) => module.SAMPLES),
 }
 

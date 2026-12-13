@@ -11,7 +11,7 @@ export interface GameResult {
   order: FinishingOrder
   /** Seats that share first place: more than one is a shared win. */
   winners: number[]
-  /** The grids got down to 2x2. */
+  /** The ring closed: the grids got down to their final 4x4. */
   reachedSmallestGrid: boolean
   /** The storm hit at least once. */
   stormed: boolean
@@ -59,7 +59,7 @@ export interface SimStats {
   rounds: { mean: number; median: number; p90: number; max: number }
   /** Share of games won by more than one captain. */
   sharedWins: number
-  /** Share of games that got down to the 2x2 grid, and that the storm hit. */
+  /** Share of games that got down to the final 4x4 grid, and that the storm hit. */
   reachedSmallestGrid: number
   stormed: number
   /** Wins per seat for each kind of bot at the table; a shared win counts as a part of one. An even table gives 1 / players. */
@@ -151,7 +151,7 @@ export function simReport(games: number, seed: string): string {
         `  ${tableName(bots)}`,
         `    rounds: mean ${mean.toFixed(1)}, median ${median}, 90th ${p90}, max ${max}` +
           ` | minutes: mean ${minutesAtNormalPace(mean).toFixed(1)}, median ${minutesAtNormalPace(median).toFixed(1)}, 90th ${minutesAtNormalPace(p90).toFixed(1)}, max ${minutesAtNormalPace(max).toFixed(1)}`,
-        `    shared wins ${percent(stats.sharedWins)} | reached 2x2 ${percent(stats.reachedSmallestGrid)} | storm ${percent(stats.stormed)} | wins per seat: ${wins}`,
+        `    shared wins ${percent(stats.sharedWins)} | reached 4x4 ${percent(stats.reachedSmallestGrid)} | storm ${percent(stats.stormed)} | wins per seat: ${wins}`,
       )
     }
   }

@@ -1,14 +1,15 @@
 # Fleet Hunt (working title)
 
 **Game ID:** `fleet-hunt` (placeholder; rename before any results are saved)  
-**Status:** Development (started Dec 13, 2026; core rules settled Dec 12 to 13). Launch phase not set. Built Dec 13: this spec, the manifest (coming soon), the rules for the Frigate only with tests (placement, moves before shots, Precision and Wide net, the 7-step resolution order, private hit information with the phone and TV filters, the shrinking grid and the storm after 2x2, the ghosts' flare, ties, finishing order), the boat table as data with only the Frigate in it, four bots that play from a phone's view alone, and a headless simulator (`npm run sim:fleet-hunt`). Not built: every other boat and every ability (Sonar, Dive, Armor, Floodlight, Mine, Patch, Silent guns, Torpedo lane), the boat pick step, the Full roster setting (offered in the manifest, refused by the rules), the boat exploration (section 9), every screen (TV, phone, Instructions, How to play, Playtest), the room host runner, room bots. The game cannot be played yet. Boat roster not final  
+**Status:** Development (started Dec 13, 2026; core rules settled Dec 12 to 13, second round of rule calls the same day). Launch phase not set. Built Dec 13: this spec, the manifest (coming soon), the rules for the Frigate only with tests (placement, moves before shots, Precision and Wide net, the 7-step resolution order, private hit information with the phone and TV filters, the ring that closes to 4x4, no wide net on 4x4, the storm from round 9, the ghosts' flare, ties, finishing order), the boat table as data with only the Frigate in it, four bots that play from a phone's view alone, a headless simulator (`npm run sim:fleet-hunt`), a placeholder phone screen in all three styles, a solo playtest against bots with a real round clock, and sample screens. Not built: every other boat and every ability (Sonar, Dive, Armor, Floodlight, Mine, Patch, Silent guns, Torpedo lane), the boat pick step, the Full roster setting (offered in the manifest, refused by the rules), the boat exploration (section 9), the TV screen, Instructions, How to play, rooms on phones (the room host runner and room bots), a visual design. Boat roster not final  
+**How to try it:** Solo play, Fleet Hunt (`#/playtest/fleet-hunt`, signed-in playtesters), or single screens on the Screens page (`#/screens`, Fleet Hunt)  
 **Players:** 2 to 8 (Proposed)  
-**Length:** target 5 to 8 min (design goal, not playtested). The simulator's bots finish in about 3 to 5 min at Normal pace (section 17)  
+**Length:** target 5 to 8 min (design goal, not playtested). The simulator's bots finish in about 4 to 6 min at Normal pace (section 17)  
 **Modes:** Individual, free-for-all
 
 Source: `docs/handoffs/fleet-hunt-handoff-1556.md`. Section numbers match the handoff; sections 17 and 18 were added by the build.
 
-**Decided** = Julian's call. **Proposed** = a default, taken as the rule for now; change it if playtests say so.
+**Decided** = Julian's call. **Proposed** = a default, taken as the rule for now; change it if playtests say so. **Reading** = how an ambiguous call was built, for Julian to confirm.
 
 ## 1. Pitch
 A one-ship naval hunt. Every round, each captain secretly chooses: fire at an opponent, or move to hide. Moves happen first, then all shots land at once, so every shot is a guess about where the target will be, not where it was.
@@ -33,7 +34,14 @@ A one-ship naval hunt. Every round, each captain secretly chooses: fire at an op
 - **Balance goal:** clear counterplay for every boat (a visible weakness others can act on), rock-paper-scissors in spirit. Not perfect balance
 - Ties are possible (simultaneous sinkings)
 - Timer setting is called **Pace** (suite-wide name)
-- Dec 13: build on `main`; build steps 1 to 3 of section 11, then stop; the room host runner is decided at step 6
+- Dec 13 (Julian): build on `main`; build steps 1 to 3 of section 11, then stop; the room host runner is decided at step 6
+
+**Decided Dec 13 (Julian), after the first simulator run:**
+- **The grid stops shrinking at 4x4. There is no 2x2.** His words: "stop shrinking at 4x4 and disable widenet and torpedo shots probably". **Reading (to confirm):** once every grid is 4x4, Wide net (and the Torpedo lane, when it exists) can no longer be chosen; only Precision, Move and Hold are left. The "probably" is his. The cut-off is one line in `rules.ts` (`SHOTS_ON_FINAL_GRID`)
+- **HP and the ring interval stay as they are for testing.** No tuning yet
+- **The storm.** His words: "once the storm is in play its 1 damage per round you stay in it. that should not be a viable strategy. at least with basic boats". **Reading (to confirm):** from the end of round 9, every ship still afloat takes 1 damage at the end of every round, wherever it is, so no ship can outlast it. He may have meant a storm zone on the board that a ship can leave; that is not what is built
+- **A victim learns who hit them,** as well as the attacker's quarter
+- **Frigate first.** No other boats yet
 
 ## 4. Setup
 1. Everyone picks a boat type on their phone in secret. All picks are revealed together on the TV
@@ -47,12 +55,12 @@ A one-ship naval hunt. Every round, each captain secretly chooses: fire at an op
 |---|---|
 | **Move** | Move up to your boat's Move value in orthogonal steps (turns allowed). Can't enter closed tiles |
 | **Precision** | Pick an opponent and one tile. 2 damage if their ship is on it |
-| **Wide net** | Pick an opponent and a center tile. Hits a 3x3 area (clipped at the edges). 1 damage |
+| **Wide net** | Pick an opponent and a center tile. Hits a 3x3 area (clipped at the edges). 1 damage. Not available once the grid is 4x4 (Decided Dec 13, see the reading in section 3) |
 | **Ability** | Boat-specific (section 8). Uses your action. Usable once every 3 rounds |
 
 No action by the timer = **Hold** (stay put, no shot). (Proposed)
 
-**Odds reference, blind shot on a full 6x6 grid:** Precision 1/36 (about 3%). Wide net 9/36 (25%).
+**Odds reference, blind shot:** on the full 6x6 grid, Precision 1/36 (about 3%) and Wide net 9/36 (25%). On the 4x4 grid, Precision 1/16 (about 6%).
 
 **Resolution order (Proposed):**
 1. Instant defensive abilities (e.g. Dive)
@@ -60,14 +68,14 @@ No action by the timer = **Hold** (stay put, no shot). (Proposed)
 3. All shots and abilities that deal damage, simultaneously
 4. Damage applied together. Ships at 0 HP sink (ties possible)
 5. Public reveals (Floodlight, ghost flare), then any post-reveal free moves
-6. Shrink, if this is a shrink round
+6. Shrink, if this is a shrink round; then the storm, once it has started
 7. Round summary
 
 ## 6. Information rules
 | Event | Attacker learns | Victim learns | Everyone else |
 |---|---|---|---|
-| Precision hit | Exact tile | Hit taken, attacker's **quarter** | Victim's HP drops |
-| Wide net hit | "Somewhere in that 3x3" | Hit taken, attacker's quarter | Victim's HP drops |
+| Precision hit | Exact tile | Hit taken, who fired, attacker's **quarter** | Victim's HP drops |
+| Wide net hit | "Somewhere in that 3x3" | Hit taken, who fired, attacker's quarter | Victim's HP drops |
 | Miss | Miss marker on that grid | Nothing (Proposed) | Nothing |
 
 - **Quarter** = which quarter of the attacker's own current playable grid they're in (3x3 blocks on 6x6; 2x2 blocks on 4x4)
@@ -75,8 +83,10 @@ No action by the timer = **Hold** (stay put, no shot). (Proposed)
 - The TV never shows who shot whom. It shows HP changes, sinkings, shrinks and public reveals only
 - Hidden consequence (intended): with public boat types, a hit with no reveal can only come from a Raider
 
-## 7. Shrinking grid, ghosts, ties, finishing order
-**Shrink (Proposed):** every 3 rounds the outer ring of every grid closes (6x6 to 4x4 to 2x2). A ship on a closing tile takes 1 damage and is pushed to the nearest open tile. On a 4x4, a wide net covers 9/16 (about 56%), so odds rise on their own.
+## 7. Shrinking grid, storm, ghosts, ties, finishing order
+**Shrink (Decided Dec 13):** at the end of round 3 the outer ring of every grid closes (6x6 to 4x4), and the grids stay 4x4 for the rest of the game. A ship on a closing tile takes 1 damage and is pushed to the nearest open tile.
+
+**Storm (Decided Dec 13, see the reading in section 3):** the storm breaks at the end of round 9. From then on every ship afloat takes 1 damage at the end of every round. A Frigate at full HP sinks in round 11, so no game can pass round 11.
 
 **Ghosts (Proposed):** eliminated players spectate. Every 3 rounds, the ghosts' **flare** reveals one **randomly chosen** surviving player's quarter to everyone. Random target means no revenge. Turn the flare off when a Lighthouse is in the game (it would double up).
 
@@ -85,7 +95,7 @@ No action by the timer = **Hold** (stay put, no shot). (Proposed)
 **Finishing order:** last ship afloat first, then in reverse order of sinking. Same-round sinkings: higher HP at round start ranks higher, otherwise tied.
 
 ## 8. Boat candidates (roster NOT final)
-All are one tile. Abilities use your action and wait 3 rounds between uses. Only the Frigate is built.
+All are one tile. Abilities use your action and wait 3 rounds between uses. Only the Frigate is built (Decided Dec 13: Frigate first).
 
 | Boat | HP | Move | Shots | Ability | Counterplay (its weakness) |
 |---|---|---|---|---|---|
@@ -100,6 +110,8 @@ All are one tile. Abilities use your action and wait 3 rounds between uses. Only
 | **Torpedo** | 3 | 2 | Precision + Torpedo | **Torpedo lane** (replaces Wide net, Proposed): a full row or column, 1 damage; a hit tells the attacker only the row or column | Step out of the lane |
 
 Torpedo blind odds on 6x6: 6/36 (about 17%).
+
+With no wide shots on 4x4, a Raider (Wide net only) has no shot at all after round 3, and Patch would let a Tender outlast the storm by a round per use. Both need a call before those boats are built.
 
 **Draft counter triangle (unverified):** Trappers (Minelayer, Torpedo, Raider) beat Runners (Scout, Submarine). Runners beat Sustain (Tender). Sustain beats Trappers. Dreadnought and Lighthouse don't fit cleanly; check them in the sim.
 
@@ -123,25 +135,25 @@ Goal: choose a v1 roster of about 4 boats with Julian, backed by numbers instead
 3. Bots and the headless sim. Done Dec 13
 4. Boat definitions and abilities, one at a time, each with tests
 5. Run the exploration (section 9) and report
-6. Placeholder TV and phone screens to play locally with the emulator and bot players. The room host runner (shared, or a copied one) is decided here
+6. Placeholder TV and phone screens to play locally with the emulator and bot players. The room host runner (shared, or a copied one) is decided here. Phone side done Dec 13 as a solo playtest (no room, no TV)
 7. Final screens after Claude Design
 
 ## 12. Tests to write (`rules.test.ts`)
 The first eight are written. The last waits for the abilities.
 - A ship that moves 2 out of a wide net's 3x3 is not hit; one that stays or moves 1 is
-- Precision deals 2, wide net deals 1; wide net clips at grid edges and after shrinks
+- Precision deals 2, wide net deals 1; wide net clips at grid edges
 - Shots on the same victim from several attackers all apply
 - A ship can re-enter a previously missed tile
-- Attacker sees only hit/miss and the right area; victim sees only the attacker's quarter; nothing leaks to others' private state
+- Attacker sees only hit/miss and the right area; victim sees only who fired and the attacker's quarter; nothing leaks to others' private state
 - Simultaneous sinkings resolve by HP at round start, then shared win
-- Shrink damage and push-in; closed tiles can't be entered
+- Shrink damage and push-in; closed tiles can't be entered; no wide net on 4x4; the storm from round 9 and the round-11 cap
 - Ghost flare only targets surviving players, at random
 - Dive blocks all damage that round; Armor caps precision at 1; mines trigger when crossing; Patch caps at starting HP; Raider hits give no quarter
 
 ## 13. Engine pieces it needs
 Private per-player state (own grid, intel on each opponent), simultaneous secret input, Pace timer, round reveal sequence, host Next, eliminated-player spectator view, bots.
 
-The rules already split the state for this: `playerView(state, player)` is everything one phone may know and `tvView(state)` is everything the TV may show. The room layer should send each phone only its own view.
+The rules already split the state for this: `playerView(state, player)` is everything one phone may know and `tvView(state)` is everything the TV may show. The phone screen takes only a `playerView`, and the bots choose from one, so the room layer can send each phone only its own view and run the same bots.
 
 ## 14. Screens (for Claude Design, later)
 Style note: break from Claude Design's defaults (no colored accent borders, no palettes of near-identical colors). Portrait phones; tablets must work.
@@ -150,61 +162,67 @@ Style note: break from Claude Design's defaults (no colored accent borders, no p
 
 **Phone:** boat pick; ship placement; action picker (Move / Precision / Wide net / Ability); target picker (choose opponent, then their grid with your intel: hit areas, fading misses, known quarters); own grid; round result (private hits and quarters); spectator and ghost view.
 
+**Placeholder phone screen (built Dec 13, `PhoneScreen.tsx`):** plain, from the shared theme tokens, in all three styles. A strip of ships (HP as squares, a check when ready) that doubles as the grid chooser; a row of four actions, with an action that can't be used shown struck through with its reason; one grid (your own for a move, the target's for a shot). Marks on a target's grid: X for an exact hit, ? on striped tiles for "hit under a net", a ring for a miss, each faded in its second round and gone after; a dashed frame around the quarter a ship was last seen in. Every tile is a button with a spoken label ("Row 3, column 4, miss 2 rounds ago"). The round result uses the shared result block: who hit you and from where, what your action did, your HP.
+
 ## 15. Open questions
 1. Name (placeholder `fleet-hunt`)
 2. Final roster of about 4 boats (after the exploration)
-3. Grid 6x6 and shrink every 3 rounds: confirm at first playtest. The simulator says games run short of the 5 to 8 min target with these numbers (section 17)
+3. Grid 6x6 and the ring after round 3: confirm at first playtest
 4. Does a victim learn about misses aimed at them? (Proposed: no. Built that way)
 5. Does a sunk ship still learn the quarter of the attacker who sank it? (Proposed: yes, display only. Built that way)
 6. Max players: 8?
-7. The 2x2 grid: a wide net covers all four tiles, so every net hits and moving no longer helps (section 17). Keep it, stop at 4x4, or change the last ring?
-8. Shared wins come up in about 1 game in 5 between bots (section 17). Fine, or add a tiebreak?
-9. Every build decision in section 18
+7. Confirm the two readings in section 3 (no wide shots on 4x4; the storm hits every ship every round)
+8. The storm does not yet make hiding a losing strategy (section 17): a captain who never fires wins more than an even share at 3 or more players, because precision shots on 4x4 rarely land and the storm sinks the untouched ships together, as a shared win
+9. Shared wins are now the usual ending at 6 and 8 players (section 17). Fine, or add a tiebreak (for example damage dealt, or a last-ship-afloat order inside the storm)?
+10. Every build decision in section 18
 
 ## 16. Naming and IP
 The best-known naval guessing game's name is a Hasbro trademark. Mechanics aren't protected, but avoid that name, its peg-board look and its phrases. Trademark search on the final name before anything goes public (CLO; not yet done). The repo is family-and-friends testing only.
 
-## 17. Simulator (first numbers, Dec 13)
+## 17. Simulator (second run, Dec 13, with the 4x4 and storm rules)
 `npm run sim:fleet-hunt -- [games] [seed]` plays whole games between bots through the rules alone and prints, for 2, 3, 4, 6 and 8 players: rounds per game, minutes at Normal pace, shared wins, and wins per seat by kind of bot. Code: `src/games/fleet-hunt/sim.ts` and `bots.ts`; the command is `scripts/sim-fleet-hunt.mjs`. It is not part of `npm test`.
 
 Bots (all choose from one phone's view, never the full state; all place at random and step off a ring that is about to close):
-- **searcher:** wide nets at random
+- **searcher:** fires at random, wide nets while it can
 - **hunter:** works out every tile each ship could be on from its own shots and sightings, then fires the shot expected to do the most damage, allowing for a move
 - **runner:** a hunter that moves 2 in a straight line the round after it is hit or shown by a flare
-- **dodger:** never fires, moves every round. A check for stalemates, not a real strategy
+- **dodger:** never fires, moves every round. Julian's test for the storm: this should lose
 
 Run of Dec 13: 3000 games per table, seed "fleet", Frigate only. Minutes assume every round uses its full 20 s plus 10 s on the summary (an allowance, not measured), and 30 s to place.
 
 | Players | Table | Rounds: mean / median / 90th / max | Minutes: mean / 90th | Shared wins | Wins per seat |
 |---|---|---|---|---|---|
-| 2 | hunters | 4.8 / 4 / 7 / 8 | 2.9 / 4.0 | 39.8% | 50% |
-| 2 | runners | 6.2 / 7 / 8 / 8 | 3.6 / 4.5 | 21.3% | 50% |
-| 2 | hunter v searcher | 5.2 / 5 / 8 / 8 | 3.1 / 4.5 | 11.3% | hunter 89.6%, searcher 10.4% |
-| 2 | hunter v runner | 5.7 / 5 / 8 / 8 | 3.3 / 4.5 | 21.7% | hunter 61.1%, runner 38.9% |
-| 2 | hunter v dodger | 6.4 / 7 / 8 / 9 | 3.7 / 4.5 | 0.0% | hunter 100%, dodger 0% |
-| 3 | hunters | 5.4 / 5 / 7 / 9 | 3.2 / 4.0 | 12.0% | 33.3% |
-| 3 | hunter, runner, searcher | 6.9 / 7 / 8 / 9 | 4.0 / 4.5 | 18.5% | hunter 39.7%, runner 30.8%, searcher 29.5% |
-| 4 | hunters | 6.4 / 7 / 8 / 9 | 3.7 / 4.5 | 21.9% | 25% |
-| 4 | 2 hunters, 2 runners | 7.3 / 7 / 8 / 9 | 4.1 / 4.5 | 22.2% | hunter 23.4%, runner 26.6% |
-| 4 | 3 hunters, 1 dodger | 7.9 / 8 / 9 / 10 | 4.4 / 5.0 | 7.8% | hunter 30.2%, dodger 9.4% |
-| 6 | hunters | 7.6 / 8 / 9 / 9 | 4.3 / 5.0 | 21.8% | 16.7% |
-| 6 | 3 hunters, 3 runners | 8.2 / 8 / 9 / 10 | 4.6 / 5.0 | 24.3% | hunter 15.6%, runner 17.7% |
-| 6 | 5 hunters, 1 dodger | 8.5 / 9 / 9 / 12 | 4.7 / 5.0 | 13.3% | hunter 17.1%, dodger 14.5% |
-| 8 | hunters | 8.3 / 8 / 9 / 10 | 4.7 / 5.0 | 23.6% | 12.5% |
-| 8 | 4 hunters, 4 runners | 8.7 / 9 / 9 / 10 | 4.8 / 5.0 | 24.0% | hunter 11.4%, runner 13.6% |
-| 8 | 7 hunters, 1 dodger | 8.8 / 9 / 9 / 12 | 4.9 / 5.0 | 16.5% | hunter 12.2%, dodger 14.4% |
+| 2 | hunters | 6.4 / 6 / 10 / 11 | 3.7 / 5.5 | 20.3% | 50% |
+| 2 | runners | 8.2 / 9 / 10 / 11 | 4.6 / 5.5 | 17.8% | 50% |
+| 2 | hunter v searcher | 7.4 / 9 / 10 / 11 | 4.2 / 5.5 | 16.2% | hunter 71.0%, searcher 29.0% |
+| 2 | hunter v runner | 7.9 / 9 / 10 / 11 | 4.4 / 5.5 | 18.5% | hunter 54.7%, runner 45.3% |
+| 2 | hunter v dodger | 9.2 / 10 / 11 / 11 | 5.1 / 6.0 | 25.9% | hunter 87.1%, dodger 13.0% |
+| 3 | hunters | 7.9 / 9 / 11 / 11 | 4.4 / 6.0 | 15.9% | 33.3% |
+| 3 | hunter, runner, searcher | 9.2 / 9 / 11 / 11 | 5.1 / 6.0 | 26.4% | hunter 36.5%, runner 36.8%, searcher 26.7% |
+| 3 | 2 hunters, 1 dodger | 9.6 / 10 / 11 / 11 | 5.3 / 6.0 | 39.8% | hunter 31.0%, dodger 37.9% |
+| 4 | hunters | 8.8 / 9 / 11 / 11 | 4.9 / 6.0 | 23.8% | 25% |
+| 4 | 2 hunters, 2 runners | 9.8 / 10 / 11 / 11 | 5.4 / 6.0 | 36.0% | hunter 23.0%, runner 27.0% |
+| 4 | 3 hunters, 1 dodger | 10.0 / 10 / 11 / 11 | 5.5 / 6.0 | 44.6% | hunter 24.3%, dodger 27.0% |
+| 6 | hunters | 9.8 / 10 / 11 / 11 | 5.4 / 6.0 | 36.5% | 16.7% |
+| 6 | 3 hunters, 3 runners | 10.3 / 11 / 11 / 11 | 5.7 / 6.0 | 54.9% | hunter 14.9%, runner 18.5% |
+| 6 | 5 hunters, 1 dodger | 10.4 / 11 / 11 / 11 | 5.7 / 6.0 | 59.8% | hunter 15.3%, dodger 23.3% |
+| 8 | hunters | 10.2 / 10 / 11 / 11 | 5.6 / 6.0 | 50.3% | 12.5% |
+| 8 | 4 hunters, 4 runners | 10.7 / 11 / 11 / 11 | 5.8 / 6.0 | 71.8% | hunter 11.5%, runner 13.5% |
+| 8 | 7 hunters, 1 dodger | 10.6 / 11 / 11 / 11 | 5.8 / 6.0 | 67.1% | hunter 11.7%, dodger 17.9% |
 
 What the numbers say (bots are crude; this finds broken numbers, not the feel):
-- **Games always end.** Longest game seen: 12 rounds. The rules cap a Frigate game at 15 (section 18, the storm).
-- **Games run short of the target:** about 3 to 5 min, not 5 to 8, and real rounds end sooner than the full clock when everyone locks in.
-- **The 2x2 grid ends the game, not the storm.** From round 7 a wide net covers the whole grid, so every net hits and moving does nothing. Rounds 7 to 9 are a countdown decided by HP and by who gets picked on. Almost every game is over by round 9 or 10.
-- **Shared wins are common:** about 1 game in 5 at most tables, 2 in 5 between two hunters who stand still and trade nets.
-- **Aiming matters:** a hunter beats a random searcher 9 times in 10 head to head.
-- **Running is weak one on one** (39 to 61 against a hunter) and slightly ahead at 4 or more players.
-- **Hiding pays at big tables:** a captain who never fires can't win a 2-player game, but at 8 players it wins a little more than its share (14.4% against 12.5%), because the others spend their HP on each other.
+- **Games always end,** by round 11 at the latest, which is 6 minutes at Normal pace.
+- **Length is closer to the target:** about 4 to 6 min (it was 3 to 5).
+- **The endgame is waiting for the storm.** A blind precision shot on 4x4 lands 1 time in 16, so from round 4 few shots hit. The storm reached 31% of 2-hunter games, 64% of 4-hunter games and 98% of 8-hunter games.
+- **Shared wins went up, not down:** about 1 game in 5 at 2 players, 1 in 4 to 1 in 2 at 4 players, and most games at 6 and 8. Ships nobody found reach round 9 at full HP and the storm sinks them together in round 11.
+- **The dodger test fails at 3 or more players.** A captain who never fires loses badly one on one (13%), but beats an even share at 3 players (37.9% against 33.3%), 4 (27.0% against 25%), 6 (23.3% against 16.7%) and 8 (17.9% against 12.5%). The storm stops it winning alone, but it shares the win with whoever else is untouched.
+- **Aiming still matters** (hunter 71 to 29 over a searcher), less than before because both are guessing on 4x4.
+- **Running is close to even** one on one (45 to 55) and ahead at 4 or more players.
+
+The first run (6x6 to 4x4 to 2x2, a storm every third round from round 9) is in the Dec 13 commit of this file: games of 3 to 5 min, shared wins about 1 in 5, and a 2x2 endgame where every wide net hit.
 
 ## 18. Build decisions (Dec 13; each is open to overrule)
-Choices the handoff left open, made to get steps 1 to 3 built.
+Choices the handoff and Julian's calls left open, made to get the game built.
 
 Rules:
 1. **No boat pick step** while only the Frigate exists: every ship is a Frigate and the game opens on placement. The rules refuse the Full roster setting.
@@ -213,31 +231,39 @@ Rules:
 4. **A ship can be re-placed** until the last captain places, and **an action can be swapped** until the last captain afloat locks in. Either phase ends early once everyone is in.
 5. **Hold can be chosen on purpose**, not only by running out of time.
 6. **A move is sent as its path** (each tile stepped on), so mines can later trigger on tiles crossed. A path may double back.
-7. **Rings close at the end of rounds 3 and 6.** Rounds 1 to 3 are on 6x6, 4 to 6 on 4x4, 7 and later on 2x2.
+7. **The ring closes at the end of round 3.** Rounds 1 to 3 are on 6x6, round 4 and later on 4x4.
 8. **"Nearest open tile" is straight in:** an edge ship moves 1 inward, a corner ship moves diagonally. This keeps a ship in its quarter.
-9. **After 2x2, the storm:** each time a ring would close (rounds 9, 12, 15) every ship afloat takes 1 damage instead. This is what guarantees an end: no Frigate game can pass round 15.
-10. **The game ends the moment one ship or none is left after shots.** That round's flare and ring are skipped, so a closing ring can't sink the winner.
-11. **A ship sunk by a ring or the storm** sinks in that round like any other and ranks with that round's other sinkings by HP at round start.
+9. **The storm starts at the end of round 9,** where the first build had it. That leaves five rounds of precision-only play on 4x4 (rounds 4 to 8) and caps a Frigate game at round 11, about 6 minutes. One constant, `STORM_STARTS_ROUND`.
+10. **The game ends the moment one ship or none is left after shots.** That round's flare, ring and storm are skipped, so neither can sink the winner.
+11. **A ship sunk by the ring or the storm** sinks in that round like any other and ranks with that round's other sinkings by HP at round start.
 12. **A closed tile can't be targeted,** and a wide net's center must be an open tile.
 13. **A shot needs a target that is afloat** when it is locked in; nobody can fire at themselves.
 14. **Finishing order in a game stopped early:** ships still afloat rank by HP.
 15. **Only the fewest players is enforced** (2), like the other games; the most (8) is the room's job.
+16. **The wide net goes the round after the ring closes** (round 4), since that is the first round chosen on a 4x4 grid.
 
 Information:
-16. **A victim learns who hit them,** not only a quarter. A quarter with no name attached would be useless with 3 or more players.
-17. **A quarter on the 2x2 grid is a single tile,** so a hit there gives the attacker's exact position away. The handoff only defines quarters for 6x6 and 4x4.
-18. **A sighting keeps the round and the grid size** it was made on; the screen decides how to fade it.
-19. **The flare** goes up at the end of rounds 3, 6, 9 and so on, only once a ship has sunk, before the ring closes. It never fires in a 2-player game (no ghosts until the game is over). Ghosts get it too.
-20. **Ghosts see what the TV shows plus what they knew** when they sank. They do nothing.
-21. **The TV shows HP lost per ship with no cause,** so ring damage and a hit look the same there.
-22. **The attacker is not told how much damage landed** beyond hit or miss (the shot type says it).
+17. **A sighting keeps the round and the grid size** it was made on; the screen decides how to fade it.
+18. **The flare** goes up at the end of rounds 3, 6, 9 and so on, only once a ship has sunk, before the ring closes. It never fires in a 2-player game (no ghosts until the game is over). Ghosts get it too.
+19. **Ghosts see what the TV shows plus what they knew** when they sank. They do nothing.
+20. **The TV shows HP lost per ship with no cause,** so ring damage, storm damage and a hit look the same there (the storm itself is announced).
+21. **The attacker is not told how much damage landed** beyond hit or miss (the shot type says it).
+22. **A phone keeps its own action after the round resolves,** so the round result can say what it did. The finishing order is public once the game is over.
 
 Bots and simulator:
 23. **Bots place at random** and all step off a closing ring, so the numbers compare aiming and running, not who forgot the ring.
 24. **The hunter assumes a ship stays put half the time** (a guess, not tuned).
-25. **The dodger** is a fourth bot, added to check for stalemates.
+25. **The dodger** is a fourth bot, added to check for stalemates and now Julian's storm test.
 26. **The simulator runs through Vite** (already installed) from `scripts/sim-fleet-hunt.mjs`; no dependency added. The 10 s summary allowance is a guess.
 
+Phone screen and solo playtest:
+27. **One grid on screen at a time,** chosen by tapping a ship in the strip: yours for a move, an opponent's for a shot.
+28. **Marks last 2 rounds:** full in the round after the shot, faded the round after that, then gone. Sightings the same.
+29. **Tiles are named by row and column from 1,** counted on the full 6x6 grid, so a tile keeps its name after the ring closes.
+30. **A placed ship needs a second tap on "Place ship",** so a stray tap doesn't start the game.
+31. **Six or more ships sit in two rows** in the strip, so names stay readable.
+32. **Solo playtest:** 1, 3 or 5 bots; Mixed (hunter, runner, searcher in turn), Hunters or Searchers; bots lock in 3 seconds into each round; the clock is real and the Dev box can end it early. Searchers use the casual bot names, the others the sharp ones.
+
 Listing:
-27. **Tag "Strategy", 5 minutes** in the manifest (from the simulator), no tile colors of its own (the style's default, like Dibs).
-28. **An ability is an id on the boat** with a cooldown in rounds (0 for the Frigate); nothing reads them yet.
+33. **Tag "Strategy", 5 minutes** in the manifest (from the simulator), no tile colors of its own (the style's default, like Dibs).
+34. **An ability is an id on the boat** with a cooldown in rounds (0 for the Frigate); nothing reads them yet.

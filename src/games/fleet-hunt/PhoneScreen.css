@@ -1,0 +1,524 @@
+/* ABOUTME: Fleet Hunt phone styles, a placeholder look: the ships strip, the action row, the grid and its marks, the round's news. */
+/* ABOUTME: Colors and fonts come from the lobby style's tokens; every state also has a letter, a shape or a border, never color alone. */
+
+.fh-phone {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Fits one screen on most phones; on a very short one it scrolls rather than hide Lock in. */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* Body fonts differ a lot in how large they read, so the two text sizes are set per style. */
+  --fh-text: 15px;
+  --fh-small: 13px;
+}
+
+:root[data-theme='arcade'] .fh-phone {
+  --fh-text: 17px;
+  --fh-small: 15px;
+}
+
+:root[data-theme='rec-room'] .fh-phone {
+  --fh-text: 17px;
+  --fh-small: 14px;
+}
+
+/* The shared round result block casts a deep shadow in some styles; this keeps it off the ships below. */
+.fh-phone .round-summary {
+  margin-bottom: 6px;
+}
+
+.fh-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fh-top .phone-top {
+  padding: 0;
+  margin-right: auto;
+}
+
+:root[data-theme] .fh-top .phone-top__title,
+:root[data-theme] .fh-top .phone-top__logo {
+  font-size: 24px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+:root[data-theme='arcade'] .fh-top .phone-top__logo {
+  font-size: 18px;
+}
+
+.fh-top__round {
+  font-family: var(--font-label);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+:root[data-theme='arcade'] .fh-top__round {
+  font-size: 10px;
+  letter-spacing: 0;
+}
+
+.fh-headline {
+  flex: none;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+:root[data-theme='arcade'] .fh-headline {
+  font-size: 16px;
+}
+
+.fh-hint,
+.fh-key {
+  flex: none;
+  margin: 0;
+  font-size: var(--fh-text);
+  line-height: 1.2;
+}
+
+/* Always one line, so the grid doesn't change size under a finger as the hint changes. */
+.fh-hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fh-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  font-size: var(--fh-small);
+}
+
+.fh-key__miss {
+  display: inline-block;
+  width: 0.8em;
+  height: 0.8em;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  vertical-align: -0.05em;
+}
+
+/* ---------- Ships: one chip each, hit points as squares ---------- */
+.fh-fleet {
+  flex: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  /* One row for up to five ships, two rows for more, so names stay readable. */
+  grid-template-columns: repeat(var(--fh-fleet-columns, 5), minmax(0, 1fr));
+  gap: 4px;
+}
+
+.fh-fleet__item {
+  min-width: 0;
+  display: flex;
+}
+
+.fh-chip {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--space-hit-target-min);
+  padding: 2px 4px;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  font-size: var(--fh-small);
+  line-height: 1.15;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+
+button.fh-chip {
+  cursor: pointer;
+}
+
+.fh-chip__name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fh-chip[data-me] .fh-chip__name {
+  font-weight: 700;
+}
+
+.fh-chip__hp {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 10px;
+}
+
+/* A hit point left is a filled square; one lost is an empty one. */
+.fh-chip__pip {
+  width: 9px;
+  height: 9px;
+  border: 2px solid currentColor;
+}
+
+.fh-chip__pip[data-left] {
+  background: currentColor;
+}
+
+/* Ready: a check mark after the hit points. */
+.fh-chip__ready::before {
+  content: '\2713';
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 10px;
+}
+
+.fh-chip__sunk {
+  font-family: var(--font-label);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.fh-chip[data-sunk] {
+  border-style: dashed;
+}
+
+.fh-chip[data-sunk] .fh-chip__name {
+  text-decoration: line-through;
+}
+
+/* The ship whose grid is on screen: filled, with a notch pointing down at the grid. */
+.fh-chip[aria-pressed='true'] {
+  background: var(--color-secondary);
+  color: var(--color-secondary-ink);
+  border-color: var(--color-secondary-ink);
+  outline: 2px solid var(--color-secondary);
+}
+
+.fh-chip[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  margin-left: -7px;
+  border: 7px solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--color-secondary);
+}
+
+/* ---------- The action row ---------- */
+.fh-actions {
+  flex: none;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 4px;
+}
+
+.fh-action {
+  position: relative;
+  min-width: 0;
+  min-height: 46px;
+  padding: 2px;
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-body);
+  line-height: 1.1;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.fh-action__name {
+  font-size: var(--fh-text);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.fh-action__note {
+  font-size: var(--fh-small);
+  white-space: nowrap;
+}
+
+/* Chosen: filled, and a check mark so it doesn't depend on color alone. */
+.fh-action[aria-pressed='true'] {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  border-color: var(--color-primary);
+}
+
+/* The check sits in the corner so it takes no room from the name. */
+.fh-action[aria-pressed='true']::before {
+  content: '\2713';
+  position: absolute;
+  top: 0;
+  left: 3px;
+  font-family: sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* Can't be picked: dashed and struck through, with the reason in its second line. */
+.fh-action[aria-disabled='true'] {
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.fh-action[aria-disabled='true'] .fh-action__name {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* ---------- The grid ---------- */
+/* The board takes the height that is left, and the grid is the largest square that fits it. */
+.fh-board {
+  flex: 1 1 0;
+  min-height: 190px;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fh-grid {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  display: grid;
+  gap: 3px;
+}
+
+.fh-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 2px solid color-mix(in srgb, currentColor 55%, transparent);
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-label);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fh-cell > span[aria-hidden] {
+  display: contents;
+}
+
+button.fh-cell {
+  cursor: pointer;
+}
+
+button.fh-cell:focus-visible,
+.fh-chip:focus-visible,
+.fh-action:focus-visible {
+  outline: 4px solid var(--focus-ring);
+  outline-offset: -4px;
+  z-index: 2;
+}
+
+/* A tile that can't be tapped right now. */
+button.fh-cell[aria-disabled='true']:not([data-kind]) {
+  border-style: dotted;
+  cursor: default;
+  opacity: 0.55;
+}
+
+.fh-ship-mark {
+  width: 70%;
+  height: 70%;
+}
+
+.fh-cell[data-kind='ship'] {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  border-color: var(--color-primary);
+}
+
+.fh-cell[data-kind='step'],
+.fh-cell[data-kind='aim'] {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: var(--color-accent);
+  font-size: 22px;
+}
+
+/* Where the next step of a move can go: a heavy dashed edge. */
+.fh-cell[data-kind='reach'] {
+  border: 3px dashed currentColor;
+}
+
+/* Under the wide net being aimed: a heavy double edge around each tile. */
+.fh-cell[data-kind='net'],
+.fh-cell[data-kind='aim'] {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+
+.fh-cell[data-kind='net'] {
+  border-color: currentColor;
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+/* A wide net hit somewhere on these tiles: stripes and a question mark. */
+.fh-cell[data-mark='area']:not([data-kind='aim']) {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 30%, transparent) 0 2px, transparent 2px 8px);
+}
+
+.fh-cell__mark[data-mark='hit'] {
+  font-family: sans-serif;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.fh-cell__mark[data-mark='area'] {
+  font-family: sans-serif;
+  font-size: 20px;
+}
+
+.fh-cell__mark[data-mark='miss'] {
+  width: 45%;
+  height: 45%;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+}
+
+/* An older mark: lighter and broken, because the ship has had time to move. */
+.fh-cell[data-faded] .fh-cell__mark {
+  opacity: 0.5;
+}
+
+.fh-cell[data-faded] .fh-cell__mark[data-mark='miss'] {
+  border-style: dashed;
+}
+
+.fh-cell[data-faded][data-mark='area']:not([data-kind='aim']) {
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, currentColor 16%, transparent) 0 2px, transparent 2px 12px);
+}
+
+/* The quarter a ship was last seen in: one dashed frame around its tiles. */
+.fh-grid__outline {
+  position: relative;
+  z-index: 1;
+  margin: -3px;
+  border: 3px dashed currentColor;
+  pointer-events: none;
+}
+
+/* ---------- Lock in, Next ---------- */
+:root[data-theme] .fh-phone .fh-lock {
+  flex: none;
+  min-height: 52px;
+  font-size: 20px;
+}
+
+:root[data-theme='arcade'] .fh-phone .fh-lock {
+  font-size: 12px;
+}
+
+/* ---------- The round's news and the final order ---------- */
+.fh-news,
+.fh-order {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fh-text);
+  line-height: 1.25;
+}
+
+.fh-news li {
+  padding: 4px 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+.fh-order__row {
+  display: grid;
+  grid-template-columns: 2.4em 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 2px;
+  border-bottom: 1px solid currentColor;
+}
+
+.fh-order__row[data-me] {
+  font-weight: 700;
+}
+
+.fh-order__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fh-order__how {
+  font-size: var(--fh-small);
+  white-space: nowrap;
+}
+
+/* Short screens (an iPhone SE in Safari): tighter gaps and a smaller grid keep Lock in on screen. */
+@media (max-height: 600px) {
+  .fh-phone {
+    gap: 5px;
+  }
+
+  .fh-board {
+    min-height: 150px;
+  }
+
+  /* The marks still carry their meaning in each tile's label; the written key gives way to the grid. */
+  .fh-key__mark {
+    display: none;
+  }
+
+  /* The game's name gives way too; it stays for screen readers. */
+  .fh-top .phone-top {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .fh-action {
+    min-height: 40px;
+  }
+
+  /* One row of ships however many there are: short names beat a grid too small to tap. */
+  .fh-fleet {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .fh-top__round {
+    margin-right: auto;
+  }
+
+  :root[data-theme] .fh-phone .fh-lock {
+    min-height: 46px;
+  }
+}

@@ -24,14 +24,18 @@ export const DEFAULT_SETTINGS: FleetHuntSettings = { pace: DEFAULT_PACE, boats: 
 export const GRID_SIZE = 6
 /** The outer ring of every grid closes at the end of every round that is a multiple of this. */
 export const SHRINK_EVERY = 3
-/** Rings that can close: 6x6 to 4x4 to 2x2. After that the storm takes over. */
-export const MAX_SHRINKS = 2
+/** Rings that can close: 6x6 to 4x4, and there the grids stay. */
+export const MAX_SHRINKS = 1
 /** The ghosts' flare goes up at the end of every round that is a multiple of this. */
 export const FLARE_EVERY = 3
 export const SHOT_DAMAGE: Record<ShotType, number> = { precision: 2, 'wide-net': 1 }
 /** Damage to a ship caught on a closing tile. */
 export const SHRINK_DAMAGE = 1
-/** Damage to every ship afloat each time the grid is due to shrink but is already 2x2. */
+/** The shots a captain can still choose once every grid is at its final size. Wide shots stop there. */
+export const SHOTS_ON_FINAL_GRID: readonly ShotType[] = ['precision']
+/** The storm breaks at the end of this round and never lifts. */
+export const STORM_STARTS_ROUND = 9
+/** Damage to every ship afloat at the end of every round of the storm, so no ship can outlast it. */
 export const STORM_DAMAGE = 1
 /** Seconds to place a ship before the game places it at random. */
 export const PLACEMENT_SECONDS = 30
@@ -79,7 +83,7 @@ export function openTiles(shrinks: number): Tile[] {
   return tiles
 }
 
-/** Which quarter of the open grid a tile is in (3x3 blocks on 6x6, 2x2 on 4x4, single tiles on 2x2). The rings close evenly, so the middle never moves. */
+/** Which quarter of the open grid a tile is in (3x3 blocks on 6x6, 2x2 blocks on 4x4). The ring closes evenly, so the middle never moves. */
 export function quarterOf(tile: Tile): Quarter {
   const middle = GRID_SIZE / 2
   return `${tile.row < middle ? 'n' : 's'}${tile.col < middle ? 'w' : 'e'}` as Quarter
@@ -228,13 +232,18 @@ export function phaseSeconds(state: FleetHuntState): number | null {
   return null
 }
 
-/** The latest round a game can reach: both rings close, then the storm wears down the sturdiest boat. No boat regains hit points. */
+/** The latest round a game can reach: the storm takes a hit point from every ship every round, the sturdiest boat included. No boat regains hit points. */
 export function lastPossibleRound(): number {
   const sturdiest = Math.max(...Object.values(BOATS).map((boat) => boat.hp))
-  return SHRINK_EVERY * (MAX_SHRINKS + Math.ceil(sturdiest / STORM_DAMAGE))
+  return STORM_STARTS_ROUND - 1 + Math.ceil(sturdiest / STORM_DAMAGE)
 }
 
-/** Whether a captain may lock this action in: their ship afloat, the shot one their boat has, tiles open, the target another ship afloat. */
+/** The shots a boat can fire on the grid as it is: all of its own until the last ring has closed, then only the ones allowed on the final grid. */
+export function shotsAvailable(boat: BoatId, shrinks: number): ShotType[] {
+  return BOATS[boat].shots.filter((shot) => shrinks < MAX_SHRINKS || SHOTS_ON_FINAL_GRID.includes(shot))
+}
+
+/** Whether a captain may lock this action in: their ship afloat, the shot one their boat can fire on this grid, tiles open, the target another ship afloat. */
 export function isValidAction(state: FleetHuntState, player: PlayerId, action: Action): boolean {
   const ship = state.ships[player]
   if (!ship || !isAfloat(ship) || !ship.tile || typeof action !== 'object' || action === null) return false
@@ -255,7 +264,7 @@ export function isValidAction(state: FleetHuntState, player: PlayerId, action: A
     case 'wide-net': {
       const aim = action.type === 'precision' ? action.tile : action.center
       const target = state.ships[action.target]
-      if (!boat.shots.includes(action.type) || action.target === player || !target || !isAfloat(target)) return false
+      if (!shotsAvailable(ship.boat, state.shrinks).includes(action.type) || action.target === player || !target || !isAfloat(target)) return false
       return isTile(aim) && isOpen(aim, state.shrinks)
     }
     default:
@@ -366,17 +375,16 @@ function revealPublicly(resolution: Resolution, random: () => number): void {
 }
 
 /**
- * Step 6: the shrink. The outer ring of every grid closes; a ship on it takes damage and is pushed to the nearest open tile.
- * Once the grids are 2x2 nothing more can close, so the storm damages every ship afloat instead, which is what ends a game
- * nobody is winning.
+ * Step 6: the shrink and the storm. The outer ring of every grid closes; a ship on it takes damage and is pushed to the
+ * nearest open tile. Late in the game the storm breaks: from then on every ship afloat takes damage at the end of every
+ * round, so nobody can win by waiting and every game ends.
  */
 function shrinkGrids(resolution: Resolution): void {
-  if (resolution.round % SHRINK_EVERY !== 0) return
-  if (resolution.shrinks >= MAX_SHRINKS) {
+  if (resolution.round >= STORM_STARTS_ROUND) {
     resolution.storm = true
     for (const player of afloat(resolution)) loseHp(resolution, player, STORM_DAMAGE)
-    return
   }
+  if (resolution.round % SHRINK_EVERY !== 0 || resolution.shrinks >= MAX_SHRINKS) return
   resolution.shrinks += 1
   resolution.shrunkTo = openSize(resolution.shrinks)
   for (const player of afloat(resolution)) {
@@ -543,12 +551,15 @@ export interface TvView {
   /** Who has placed their ship (placement) or locked in an action (choosing). Not what they chose. */
   ready: PlayerId[]
   summaries: RoundSummary[]
+  /** First place to last once the game is over; null before. */
+  finishingOrder: FinishingOrder | null
 }
 
 /** What one captain's phone may know right now: the TV's view plus their own ship, action, intel and hits taken. */
 export interface PlayerView extends TvView {
   me: PlayerId
   myTile: Tile | null
+  /** This captain's own action for the round: the one locked in while choosing, the one that was played once the round has resolved. */
   myAction: Action | null
   /** By opponent: this captain's own shots at them and the quarters they have been seen in. */
   intel: Record<PlayerId, Intel>
@@ -578,6 +589,7 @@ export function tvView(state: FleetHuntState): TvView {
     ),
     ready,
     summaries: state.summaries,
+    finishingOrder: state.phase === 'over' ? rules.finishingOrder(state) : null,
   }
 }
 
@@ -590,7 +602,7 @@ export function playerView(state: FleetHuntState, player: PlayerId): PlayerView 
     ...tvView(state),
     me: player,
     myTile: state.ships[player].tile,
-    myAction: state.phase === 'choosing' ? (state.actions[player] ?? null) : null,
+    myAction: state.actions[player] ?? null,
     intel: state.intel[player],
     hitsTaken: state.hitsTaken[player],
   }
