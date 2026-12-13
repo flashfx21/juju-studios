@@ -9,17 +9,17 @@ export function saveAfterSignIn(screen: Screen) {
   try {
     localStorage.setItem(KEY, screen)
   } catch {
-    // Storage blocked: sign-in ends on the lobby page instead.
+    // Storage blocked: sign-in ends on the home screen instead.
   }
 }
 
-/** The saved place (then forgotten), or the lobby page when nothing was saved. */
+/** The saved place (then forgotten), or the home screen when nothing was saved. */
 export function takeAfterSignIn(): Screen {
   try {
     const saved = localStorage.getItem(KEY)
     localStorage.removeItem(KEY)
-    return PLACES.find((place) => place === saved) ?? 'lobby'
+    return PLACES.find((place) => place === saved) ?? 'home'
   } catch {
-    return 'lobby'
+    return 'home'
   }
 }

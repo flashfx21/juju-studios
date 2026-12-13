@@ -144,9 +144,8 @@ function ProfileForm({ uid, email, saved, style, onStyleChange }: ProfileFormPro
     try {
       await saveProfile(uid, draft.toProfile())
       // Setup shows in place of whatever screen the player was heading to (such as Join); once saved, that
-      // screen appears by itself. Only setup opened from Profile itself moves on, to the lobby page.
-      if (!settingUp) goTo('home')
-      else if (window.location.hash.startsWith(href('profile'))) goTo('lobby')
+      // screen appears by itself. Only setup opened from Profile itself moves on, to the home screen.
+      if (!settingUp || window.location.hash.startsWith(href('profile'))) goTo('home')
     } catch (error) {
       console.error('Saving the profile failed', error)
       setProblem("Your profile didn't save. Check you're online and try again.")

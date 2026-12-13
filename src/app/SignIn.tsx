@@ -26,7 +26,7 @@ const EXPIRED_STAMP: Record<LobbyStyleId, string> = {
   'rec-room': 'Expired',
 }
 
-/** Where a freshly signed-in player goes: back to where they started (such as Join), or the lobby page. */
+/** Where a freshly signed-in player goes: back to where they started (such as Join), or the home screen. */
 function goOnSignedIn() {
   goTo(takeAfterSignIn())
 }
