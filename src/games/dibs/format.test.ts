@@ -11,11 +11,15 @@ describe('secondsAt', () => {
 })
 
 describe('reasonText', () => {
-  const base = { answer: 'Rugrats', valid: true, speedRank: 2, points: 4, penalty: 0 }
+  const base = { answer: 'Rugrats', valid: true, speedRank: 2, points: 4, dibsBonus: 0, penalty: 0 }
 
   it('names the speed place for the first three good answers', () => {
     expect(reasonText(base)).toBe('2nd good answer: 4 points')
     expect(reasonText({ ...base, speedRank: 5, points: 2 })).toBe('Good answer: 2 points')
+  })
+
+  it('adds the Dibs bonus for players who tried the same answer later', () => {
+    expect(reasonText({ ...base, dibsBonus: 2 })).toBe('2nd good answer: 4 points. Dibs on it: +2')
   })
 
   it('says why an answer scored nothing, and adds a failed challenge', () => {

@@ -10,13 +10,14 @@ export const howToPlay: HowToPlay = {
   steps: [
     'A category appears, then a letter.',
     'Race to type one answer that fits and starts with the letter.',
-    'If someone already claimed it, your phone says Taken. Try another. The clock keeps running.',
+    'If someone already claimed it, your phone says Taken. Try another. The clock keeps running. A plural counts as the same answer: Rugrat after Rugrats is Taken.',
     "No answer? Tap I'm out.",
     "When everyone's in, all answers are revealed.",
     "Think an answer doesn't fit? Challenge it. Everyone votes. A tie goes to the answer.",
   ],
   scoring: [
     'Any good answer scores 2. The first three good answers score 5, 4 and 3.',
+    'Got there first? Each player who tries your answer after you and gets Taken adds 1 to your good answer.',
     'An answer voted out scores 0, and everyone after it moves up.',
     'A failed challenge costs you 1 point. A total never drops below 0.',
     'Most points after the last round wins. A tie goes to the most rounds with the first good answer.',

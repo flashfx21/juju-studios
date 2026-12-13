@@ -20,7 +20,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 3. **One answer per player per round,** locked once it's in. No editing.
 4. **Answers hidden** until everyone has submitted or the timer ends.
 5. **Duplicates: private "Taken."** If your answer matches one already claimed, only your phone says "Taken, try another" and the clock keeps running. Nobody learns who had it during the race. First claim keeps it.
-6. **Duplicate check:** exact matches after a text cleanup (case, punctuation, "&" = "and", leading "a", "an" or "the"). The nearest existing code is Sketch Showdown's `cleanGuess` (`src/games/sketch-showdown/matching.ts`): it already handles case, punctuation, a leading article and spaces, but drops "&" instead of reading it as "and" and doesn't fold accents. Move it to the engine and add both. Near matches (Rugrat / Rugrats) do not trigger "Taken"; they are flagged at review (rule 12).
+6. **Duplicate check:** exact matches after a text cleanup (case, punctuation, "&" = "and", leading "a", "an" or "the"). The nearest existing code is Sketch Showdown's `cleanGuess` (`src/games/sketch-showdown/matching.ts`): it already handles case, punctuation, a leading article and spaces, but drops "&" instead of reading it as "and" and doesn't fold accents. Move it to the engine and add both. **Plurals are Taken (Dec 13, from the Dec 11 game night):** the singular or regular plural of a claimed answer (Rugrat after Rugrats, Raspberry after Raspberries) gets "Taken" like an exact match. Other near matches (a one-letter typo, another word form) do not trigger "Taken"; they are flagged at review (rule 12).
 7. **First-letter rule, checked by the phone on submit:**
    - Drop a leading "The", "A" or "An"; the first letter of what's left must match.
    - "Everybody Loves Raymond" counts for E, not R. "The Office" counts for O.
@@ -33,6 +33,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
    - Speed bonus for the first three valid answers: 1st +3, 2nd +2, 3rd +1.
    - So a round pays 5 / 4 / 3, then 2 for every other valid answer. Invalid or no answer: 0.
    - Order counts only among answers that survive review. If the 1st answer is ruled out, everyone below moves up.
+   - **Dibs bonus (Dec 13, from the Dec 11 game night):** a valid answer earns +1 for each other player who tried it after you and got "Taken" (a player counts once per round; placeholder value). An answer voted out earns no bonus.
    - Claim time is the moment an answer was **accepted**. "Taken" and wrong-letter bounces don't count; they only cost time.
 10. **Challenges:**
     - Each player gets **1 challenge per round** (placeholder). You can't challenge your own answer.
@@ -43,12 +44,16 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
     - Named vote reveal on the TV after each vote. No Filler will need the same (its judging is still open), so build it as an engine piece.
 11. **Reasons to vote Not valid:** doesn't fit the category, padding ("Rotten banana" for R in Fruits is still a banana), made up, or a near duplicate of an earlier claim.
 12. **Near duplicates:** the review shows near matches linked with a "?". Only the **later** answer can be challenged as a duplicate. If the challenge wins, the later answer scores 0 and the first claim keeps its points. (Opposite of Don't Jinx It, where close calls wipe both words.)
-13. **No answer:** 0 points, no penalty. The player still challenges and votes. An **"I'm out"** button counts as submitted so the round can end early.
+13. **No answer:** 0 points, no penalty. The player still challenges and votes. An **"I'm out"** button counts as submitted so the round can end early. It sits above the answer box, away from the keys, and takes two taps (Dec 13: it was hit by accident beside Space).
 14. **Rounds:** host picks 5, 7 or 9 before the game.
 15. **Letter pool:** 20 letters. Q, U, V, X, Y and Z are left out of normal rounds. No repeated letter within a game.
 16. **Dead pairings:** the host can **Deal again** (new letter) until the first answer is accepted. A voided round doesn't count toward the round total.
 17. **Tiebreaker at the end:** most round wins (rounds where you had the first valid answer). Still tied: they share the place (the engine splits the points).
 18. **Reveal moment:** when someone bounced off a "Taken," the reveal names it: "Rugrats: KaliBear, 3 s before Juju." The secret holds during the race; this is the payoff after.
+
+## Waiting on Julian (Dec 13)
+- **Challenge reform:** the challenge rules above are to become a pre-game "Chaos mode" setting, with a reformed default. Julian will describe the reform; nothing built yet.
+- **Unlocking an answer:** Pin Drop, Zero In and Dial It In let a locked-in answer be unlocked while the clock runs. In Dibs an unlock would give up a claim and its time, so it needs his call.
 
 ## Rules text (instructions screen)
 **How to play**

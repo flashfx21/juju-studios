@@ -18,7 +18,7 @@ export function secondsAt(ms: number): string {
   return `${(ms / 1000).toFixed(1)} s`
 }
 
-/** Why a player scored what they did this round, as "2nd good answer: 4 points". */
+/** Why a player scored what they did this round, as "2nd good answer: 4 points. Dibs on it: +1". */
 export function reasonText(result: PlayerResult): string {
   let text: string
   if (result.answer === null) text = 'No answer: 0 points'
@@ -26,6 +26,7 @@ export function reasonText(result: PlayerResult): string {
   else if (result.speedRank !== null && result.speedRank <= ORDINALS.length)
     text = `${ordinal(result.speedRank)} good answer: ${pointsText(result.points)}`
   else text = `Good answer: ${pointsText(result.points)}`
+  if (result.dibsBonus > 0) text = `${text}. Dibs on it: +${result.dibsBonus}`
   return result.penalty > 0 ? `${text}. Failed challenge: -${result.penalty}` : text
 }
 

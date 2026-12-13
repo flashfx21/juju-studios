@@ -12,6 +12,7 @@ import {
   MAX_ANSWER_LENGTH,
   nearDuplicateOf,
   rules,
+  roundNet,
   totals,
   votersFor,
   type Claim,
@@ -91,30 +92,35 @@ interface AnswerEntryProps {
 }
 
 /**
- * The answer as typed, the message line, and the on-screen keyboard with I'm out, Space and Submit. A physical keyboard
- * types too. Wrong letters are caught here; Taken comes back from the host.
+ * The message line with I'm out beside it (two taps, well away from the keys), the answer as typed, and the on-screen keyboard with Space
+ * and Submit. A physical keyboard types too. Wrong letters are caught here; Taken comes back from the host.
  */
 function AnswerEntry({ round, player, onInput }: AnswerEntryProps) {
   const [typed, setTyped] = useState('')
   const [sent, setSent] = useState('')
   const [error, setError] = useState('')
+  // I'm out asks for a second tap; typing anything takes the question back.
+  const [leaving, setLeaving] = useState(false)
   const note = round.notes[player]
   const noteShown = note && note.text === sent && sent === typed.trim() ? note : undefined
   const checking = sent !== '' && sent === typed.trim() && !noteShown
 
   function add(text: string) {
     setError('')
+    setLeaving(false)
     setTyped((current) => (current + text).slice(0, MAX_ANSWER_LENGTH))
   }
 
   /** On-screen letters start each word with a capital, as a phone keyboard would. */
   function addLetter(letter: string) {
     setError('')
+    setLeaving(false)
     setTyped((current) => (current + (current === '' || current.endsWith(' ') ? letter.toUpperCase() : letter)).slice(0, MAX_ANSWER_LENGTH))
   }
 
   function remove() {
     setError('')
+    setLeaving(false)
     setTyped((current) => current.slice(0, -1))
   }
 
@@ -157,16 +163,27 @@ function AnswerEntry({ round, player, onInput }: AnswerEntryProps) {
   const message = error || (noteShown?.kind === 'taken' ? 'TAKEN, try another' : noteShown ? `Must start with ${round.letter}` : '')
   return (
     <div className="db-entry">
+      <div className="db-entry__bar">
+        <p className="db-entry__message" role="status" data-kind={noteShown?.kind ?? (error ? 'error' : undefined)} data-testid="db-answer-message">
+          {message || (checking ? 'Checking' : '')}
+        </p>
+        <button
+          type="button"
+          className="db-entry__out"
+          data-asking={leaving || undefined}
+          data-testid="db-out"
+          onClick={() => (leaving ? onInput({ type: 'out' }) : setLeaving(true))}
+          onBlur={() => setLeaving(false)}
+        >
+          {leaving ? "Tap again: I'm out" : "No answer? I'm out"}
+        </button>
+      </div>
       <p className="db-typed" data-empty={typed === '' || undefined} data-testid="db-answer">
         <span className="visually-hidden">Your answer: </span>
         {typed || 'Type your answer'}
         <span className="db-typed__caret" aria-hidden="true" />
       </p>
-      <p className="db-entry__message" role="status" data-kind={noteShown?.kind ?? (error ? 'error' : undefined)} data-testid="db-answer-message">
-        {message || (checking ? 'Checking' : '')}
-      </p>
       <LetterKeyboard testIdPrefix="db" onLetter={addLetter} onDelete={remove}>
-        <Key label="I'm out" kind="wide" testId="db-out" onPress={() => onInput({ type: 'out' })} />
         <Key label="Space" kind="space" testId="db-key-space" onPress={() => add(' ')} />
         <Key label="Submit" kind="primary" testId="db-submit" onPress={submit} />
       </LetterKeyboard>
@@ -449,7 +466,7 @@ function Scores({ state, player, names, isHost, onNext }: PhoneScreenProps) {
         <tbody>
           {order.map((id) => {
             const result = results[id]
-            const net = result.points - result.penalty
+            const net = roundNet(result)
             return (
               <tr key={id} data-me={id === player ? 'true' : undefined} data-testid={`db-score-${id}`}>
                 <th scope="row" className="db-table__name">

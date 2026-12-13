@@ -15,6 +15,7 @@ import {
   PACES,
   ROUND_COUNTS,
   rules,
+  scoreRound,
   totals,
   canDealAgain,
   dealAgain,
@@ -105,6 +106,36 @@ describe('the race', () => {
     expect(currentRound(state).claims).toEqual([{ player: 'ana', text: 'Rugrats', at: 4200 }])
   })
 
+  it('adds a Dibs bonus to a good answer for each player who got Taken on it, counting a player once', () => {
+    let state = play(racing(), [
+      ['ana', { type: 'answer', text: 'Rugrats' }, 5000],
+      ['bo', { type: 'answer', text: 'Rugrats' }, 6000],
+      ['bo', { type: 'answer', text: 'Rugrat' }, 6500],
+      ['cy', { type: 'answer', text: 'rugrats' }, 7000],
+    ])
+    const results = scoreRound(state.players, currentRound(state))
+    expect(results.ana.dibsBonus).toBe(2)
+    expect(results.bo.dibsBonus).toBe(0)
+    state = { ...state, rounds: state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, results } : r)) }
+    expect(totals(state).ana.points).toBe(results.ana.points + 2)
+  })
+
+  it('says Taken for the singular or plural of an answer already claimed', () => {
+    const state = play(racing(), [
+      ['ana', { type: 'answer', text: 'Rugrats' }, 5000],
+      ['bo', { type: 'answer', text: 'Rugrat' }, 8000],
+      ['cy', { type: 'answer', text: 'Raspberries' }, 9000],
+      ['di', { type: 'answer', text: 'raspberry' }, 9500],
+    ])
+    const round = currentRound(state)
+    expect(round.claims.map((c) => c.player)).toEqual(['ana', 'cy'])
+    expect(round.notes.bo).toEqual({ kind: 'taken', text: 'Rugrat' })
+    expect(round.bounces.map((b) => [b.player, b.owner])).toEqual([
+      ['bo', 'ana'],
+      ['di', 'cy'],
+    ])
+  })
+
   it('says Taken, privately, for an answer already claimed, and keeps the try for the reveal', () => {
     const state = play(racing(), [
       ['ana', { type: 'answer', text: 'Rugrats' }, 5000],
@@ -170,7 +201,7 @@ describe('Deal again', () => {
 })
 
 describe('challenges and votes', () => {
-  const reviewing = () => raced({ ana: 'Rugrats', bo: 'Recess', cy: 'Rugrat', di: 'Robin Hood' })
+  const reviewing = () => raced({ ana: 'Rugrats', bo: 'Recess', cy: 'Rugratz', di: 'Robin Hood' })
 
   it('flags a near duplicate of an earlier claim', () => {
     const round = currentRound(reviewing())

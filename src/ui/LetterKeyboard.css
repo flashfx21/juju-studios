@@ -1,16 +1,21 @@
-/* ABOUTME: The on-screen keyboard's rows and keys: keys share a row evenly, the middle row is inset like a real keyboard, */
-/* ABOUTME: and key height follows the screen height so the keyboard fits short phones. Games color marked keys themselves. */
+/* ABOUTME: The on-screen keyboard's rows and keys: the keyboard runs the full width of the phone, keys share a row evenly, */
+/* ABOUTME: every tap between two keys still lands on a key, and key height follows the screen height. Games color marked keys themselves. */
 
+/* On a game screen the keyboard reaches into the frame's side space, so keys are as wide as the phone allows. A game
+   whose own container clips or scrolls must reach into that space too (see .db-phone, .cw-phone). */
 .letter-keys {
+  --key-gap-x: 4px;
+  --key-gap-y: 6px;
   flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--key-gap-y);
+  margin-inline: calc(3px - var(--frame-bleed, 3px));
 }
 
 .letter-keys__row {
   display: flex;
-  gap: 5px;
+  gap: var(--key-gap-x);
 }
 
 /* The middle row has one key fewer; inset it like a real keyboard. */
@@ -22,7 +27,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: clamp(42px, 6.8dvh, 58px);
+  height: clamp(40px, 7dvh, 62px);
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -33,6 +38,17 @@
   font-size: 19px;
   cursor: pointer;
   touch-action: manipulation;
+}
+
+/* Each key's tap area reaches halfway into the gaps around it, so a tap between keys is never lost. */
+.letter-key::before {
+  content: '';
+  position: absolute;
+  inset: calc(var(--key-gap-y) / -2) calc(var(--key-gap-x) / -2);
+}
+
+.letter-key:active {
+  background: color-mix(in srgb, currentColor 40%, transparent);
 }
 
 .letter-key--wide {

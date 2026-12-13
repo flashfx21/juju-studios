@@ -128,8 +128,12 @@
 
 :root[data-theme] .phone-frame[data-fit] .phone-frame__inner {
   min-height: 0;
-  padding: 14px 16px 10px;
+  padding: 14px var(--frame-side) 10px;
   gap: 8px;
+  /* The space at each side of a game screen. A piece that needs the full width, such as the on-screen keyboard,
+     reaches into it with --frame-bleed. */
+  --frame-side: 16px;
+  --frame-bleed: var(--frame-side);
 }
 
 :root[data-theme='rec-room'] .phone-frame[data-fit] .phone-frame__card,
@@ -144,6 +148,8 @@
 
 :root[data-theme='rec-room'] .phone-frame[data-fit] .phone-frame__card-body {
   padding: 10px 14px 12px;
+  /* Inside the card, a full-width piece stops at the card's edge. */
+  --frame-bleed: 14px;
 }
 
 /* ---------- Top row: the menu on the left, the player's badge on the right ---------- */

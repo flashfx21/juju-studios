@@ -5,7 +5,7 @@ import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
 import { bounceText, reasonText, secondsAt } from './format'
-import { currentChallenge, currentRound, nearDuplicateOf, rules, totals, votersFor, type DibsState, type Round } from './rules'
+import { currentChallenge, currentRound, nearDuplicateOf, roundNet, rules, totals, votersFor, type DibsState, type Round } from './rules'
 import '../../ui/TvGame.css'
 import './TvScreen.css'
 
@@ -288,7 +288,7 @@ function Scores({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
       <tbody>
         {order.map((id) => {
           const result = results[id]
-          const net = result.points - result.penalty
+          const net = roundNet(result)
           return (
             <tr key={id} data-testid={`db-tv-score-${id}`}>
               <th scope="row">

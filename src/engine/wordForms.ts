@@ -31,3 +31,13 @@ export function sameWordForm(a: string, b: string): boolean {
   const group = formGroupOf.get(a)
   return group !== undefined && group === formGroupOf.get(b)
 }
+
+/**
+ * One word and its regular plural: towel / towels, box / boxes, baby / babies. Expects lowercase text; works on a whole
+ * cleaned answer too, since only the ending is compared.
+ */
+export function singularAndPlural(a: string, b: string): boolean {
+  const [shorter, longer] = a.length <= b.length ? [a, b] : [b, a]
+  if (shorter.length < 2) return false
+  return longer === `${shorter}s` || longer === `${shorter}es` || (shorter.endsWith('y') && longer === `${shorter.slice(0, -1)}ies`)
+}

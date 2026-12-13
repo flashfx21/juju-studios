@@ -78,22 +78,22 @@ function moments() {
   // Four are in and Juju is still typing.
   let late = answer(oneIn, 'rubyred', 'Ren & Stimpy', 11.3)
   late = answer(late, 'sadrique', 'Road Runner', 12)
-  late = answer(late, 'geegee', 'Rugrat', 14.5)
+  late = answer(late, 'geegee', 'Rugratz', 14.5)
   // Juju bounces off Rugrats, then claims Recess.
   state = answer(oneIn, SAMPLE_ME, 'Rugrats', 7.1)
   state = answer(state, SAMPLE_ME, 'Recess', 9)
   state = answer(state, 'rubyred', 'Ren & Stimpy', 11.3)
   const locked = answer(state, 'sadrique', 'Road Runner', 12)
-  state = answer(locked, 'geegee', 'Rugrat', 14.5)
+  state = answer(locked, 'geegee', 'Rugratz', 14.5)
   state = answer(state, 'jmohawk', "Rocko's Modern Life", 18)
   const review = answer(state, 'angie', 'Robin Hood', 21.4)
 
-  // Juju challenges Robin Hood, JMohawk challenges Rugrat, and four players are done.
+  // Juju challenges Robin Hood, JMohawk challenges Rugratz, and four players are done.
   let challenged = send(review, SAMPLE_ME, { type: 'challenge', author: 'angie' })
   challenged = send(challenged, 'jmohawk', { type: 'challenge', author: 'geegee' })
   for (const player of ['kalibear', 'rubyred', 'sadrique', 'jmohawk']) challenged = send(challenged, player, { type: 'done' })
 
-  // Rugrat goes first, in claim order, and is ruled out 4 to 2. Robin Hood ties 3 to 3 and stands.
+  // Rugratz goes first, in claim order, and is ruled out 4 to 2. Robin Hood ties 3 to 3 and stands.
   const vote = votes(votes(everyone(challenged, { type: 'done' }), ['kalibear', 'rubyred'], 'not-valid'), ['sadrique'], 'valid')
   const verdictOut = votes(votes(vote, [SAMPLE_ME, 'jmohawk'], 'not-valid'), ['angie'], 'valid')
   const verdictStands = votes(votes(tick(verdictOut), [SAMPLE_ME, 'kalibear', 'geegee'], 'not-valid'), ['rubyred', 'sadrique', 'jmohawk'], 'valid')

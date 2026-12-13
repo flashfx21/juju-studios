@@ -5,7 +5,7 @@ import categoryPack from '../../../packs/dibs/categories.json'
 import { DEFAULT_PACE, PACES, type Pace } from '../../engine/pace'
 import { freshFirst } from '../../engine/recentlyDealt'
 import { cleanAnswer, firstLetter, oneLetterOff } from '../../engine/textMatch'
-import { sameWordForm } from '../../engine/wordForms'
+import { sameWordForm, singularAndPlural } from '../../engine/wordForms'
 import type { FinishingOrder, GameRules, PlayerId, RulesContext } from '../types'
 import { manifest } from './manifest'
 
@@ -60,6 +60,8 @@ export const SPEED_BONUS = [3, 2, 1]
 export const CHALLENGES_PER_ROUND = 1
 /** What a challenge costs the challenger when the vote keeps the answer. */
 export const FAILED_CHALLENGE_COST = 1
+/** Points a good answer earns for each other player who tried the same answer after it and got Taken. */
+export const DIBS_BONUS = 1
 
 /** An accepted answer. `at` is milliseconds after the letter dropped. */
 export interface Claim {
@@ -102,6 +104,8 @@ export interface PlayerResult {
   speedRank: number | null
   /** Points for the answer. */
   points: number
+  /** Extra points for a good answer that other players tried after it: one bonus per player who got Taken on it. */
+  dibsBonus: number
   /** Points lost for failed challenges. */
   penalty: number
 }
@@ -207,10 +211,16 @@ export function scoreRound(players: readonly PlayerId[], round: Round): Record<P
       valid: index >= 0,
       speedRank: index >= 0 ? index + 1 : null,
       points: index >= 0 ? VALID_POINTS + (SPEED_BONUS[index] ?? 0) : 0,
+      dibsBonus: index >= 0 ? new Set(round.bounces.filter((b) => b.owner === player).map((b) => b.player)).size * DIBS_BONUS : 0,
       penalty: failed * FAILED_CHALLENGE_COST,
     }
   }
   return results
+}
+
+/** What a round changed a player's total by: the answer's points and Dibs bonus, less failed challenges. */
+export function roundNet(result: PlayerResult): number {
+  return result.points + result.dibsBonus - result.penalty
 }
 
 export interface Totals {
@@ -226,7 +236,7 @@ export function totals(state: DibsState): Record<PlayerId, Totals> {
   for (const round of state.rounds) {
     if (!round.results) continue
     for (const [player, result] of Object.entries(round.results)) {
-      byPlayer[player].points = Math.max(0, byPlayer[player].points + result.points - result.penalty)
+      byPlayer[player].points = Math.max(0, byPlayer[player].points + roundNet(result))
       if (result.speedRank === 1) byPlayer[player].roundWins += 1
     }
   }
@@ -338,7 +348,11 @@ function onAnswer(state: DibsState, player: PlayerId, text: string, ctx: RulesCo
     return withCurrentRound(state, { notes })
   }
   const at = ctx.now - (round.startedAt ?? ctx.now)
-  const owner = round.claims.find((claim) => cleanAnswer(claim.text) === cleaned)
+  // The same answer, or its singular or plural (Rugrat after Rugrats), is already someone's.
+  const owner = round.claims.find((claim) => {
+    const theirs = cleanAnswer(claim.text)
+    return theirs === cleaned || singularAndPlural(theirs, cleaned)
+  })
   if (owner) {
     notes[player] = { kind: 'taken', text: answer }
     return withCurrentRound(state, {

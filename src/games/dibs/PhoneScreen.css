@@ -9,6 +9,9 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
+  /* The scroll box spans the frame's side space, so the keyboard can use the full width without being clipped. */
+  margin-inline: calc(-1 * var(--frame-bleed, 0px));
+  padding-inline: var(--frame-bleed, 0px);
 }
 
 .db-top {
@@ -113,8 +116,10 @@
   gap: 10px;
 }
 
-.db-race__card {
+/* The letter beside the category, so the card stays short and the keyboard has room. */
+:root[data-theme] .db-race__card {
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: 14px;
 }
@@ -147,6 +152,36 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* What the phone says about the last try, with I'm out beside it: above the answer, far from the keys. I'm out takes two taps. */
+.db-entry__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.db-entry__out {
+  flex: none;
+  margin-left: auto;
+  min-height: 32px;
+  padding: 2px 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.db-entry__out[data-asking] {
+  padding: 2px 10px;
+  background: var(--color-danger);
+  color: var(--color-danger-ink);
+  font-weight: 700;
+  text-decoration: none;
 }
 
 /* The answer box: shows what's typed on the on-screen keyboard, so the phone's own keyboard never opens. */
@@ -439,7 +474,7 @@
   font-size: 48px;
 }
 
-/* Arcade's pixel font runs wide: smaller words on I'm out, Space and Submit so they fit their keys. */
+/* Arcade's pixel font runs wide: smaller words on Space and Submit so they fit their keys. */
 :root[data-theme='arcade'] .db-entry .letter-key--wide,
 :root[data-theme='arcade'] .db-entry .letter-key--space,
 :root[data-theme='arcade'] .db-entry .letter-key--primary {
@@ -461,5 +496,30 @@
   .db-race__letter,
   .db-typed__caret {
     animation: none;
+  }
+}
+
+/* A short screen (a small phone with the browser's bars showing): everything in the race tightens so Space and Submit stay on screen. */
+@media (max-height: 600px) {
+  .db-race {
+    gap: 6px;
+  }
+
+  .db-race__letter {
+    font-size: 40px;
+  }
+
+  .db-typed {
+    min-height: 40px;
+    padding: 4px 10px;
+    font-size: 20px;
+  }
+
+  .db-entry .letter-keys {
+    --key-gap-y: 4px;
+  }
+
+  .db-entry .letter-key {
+    height: 36px;
   }
 }

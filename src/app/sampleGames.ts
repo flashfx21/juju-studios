@@ -12,7 +12,10 @@ export const SAMPLE_GAMES: Record<string, () => Promise<ScreenSample[]>> = {
   'no-filler': () => import('../games/no-filler/samples').then((module) => module.SAMPLES),
   'dial-it-in': () => import('../games/dial-it-in/samples').then((module) => module.SAMPLES),
   'zero-in': () => import('../games/zero-in/samples').then((module) => module.SAMPLES),
+  chainword: () => import('../games/chainword/samples').then((module) => module.SAMPLES),
+  'sketch-showdown': () => import('../games/sketch-showdown/samples').then((module) => module.SAMPLES),
   'pin-drop': () => import('../games/pin-drop/samples').then((module) => module.SAMPLES),
+  'dont-jinx-it': () => import('../games/dont-jinx-it/samples').then((module) => module.SAMPLES),
   dibs: () => import('../games/dibs/samples').then((module) => module.SAMPLES),
   [SHARED_PIECES]: () => import('../ui/samples').then((module) => module.SAMPLES),
 }

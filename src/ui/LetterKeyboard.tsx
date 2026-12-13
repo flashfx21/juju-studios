@@ -1,5 +1,5 @@
 // ABOUTME: An on-screen QWERTY keyboard for word games (Chainword, Dibs): letter keys, Delete, an optional Enter,
-// ABOUTME: and an optional last row the game fills (Dibs puts I'm out, Space and Submit there). Taps never move focus.
+// ABOUTME: and an optional last row the game fills (Dibs puts Space and Submit there). Taps never move focus.
 import type { PointerEvent, ReactNode } from 'react'
 import './LetterKeyboard.css'
 
