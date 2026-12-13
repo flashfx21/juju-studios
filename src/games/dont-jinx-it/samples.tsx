@@ -183,6 +183,7 @@ function phone(start: DontJinxItState, secondsLeft: number): ComponentType {
         isKnownWord={dictionary ? (word) => dictionary.has(word) : null}
         standings={standingsOf(state)}
         onClues={(words) => apply({ type: 'clues', words })}
+        onRewrite={() => apply({ type: 'rewrite' })}
         onSkip={() => apply({ type: 'skip' })}
         onGuess={(word) => apply({ type: 'guess', word })}
         onPass={() => apply({ type: 'pass' })}

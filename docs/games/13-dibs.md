@@ -17,7 +17,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 ## Decided
 1. **Order:** the category appears first, then the letter, then the race starts.
 2. **Free-for-all race, individual.** Not a team game.
-3. **One answer per player per round,** locked once it's in. No editing.
+3. **One answer per player per round,** locked once it's in. **Change answer (Dec 13, Julian: typos were being challenged):** while the race is still on, a player can give their answer back and race again. The answer is free for anyone, the new answer gets a new time, and bounces off the old one no longer earn a Dibs bonus. I'm out can be taken back the same way.
 4. **Answers hidden** until everyone has submitted or the timer ends.
 5. **Duplicates: private "Taken."** If your answer matches one already claimed, only your phone says "Taken, try another" and the clock keeps running. Nobody learns who had it during the race. First claim keeps it.
 6. **Duplicate check:** exact matches after a text cleanup (case, punctuation, "&" = "and", leading "a", "an" or "the"). The nearest existing code is Sketch Showdown's `cleanGuess` (`src/games/sketch-showdown/matching.ts`): it already handles case, punctuation, a leading article and spaces, but drops "&" instead of reading it as "and" and doesn't fold accents. Move it to the engine and add both. **Plurals are Taken (Dec 13, from the Dec 11 game night):** the singular or regular plural of a claimed answer (Rugrat after Rugrats, Raspberry after Raspberries) gets "Taken" like an exact match. Other near matches (a one-letter typo, another word form) do not trigger "Taken"; they are flagged at review (rule 12).
@@ -53,7 +53,6 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 
 ## Waiting on Julian (Dec 13)
 - **Challenge reform:** the challenge rules above are to become a pre-game "Chaos mode" setting, with a reformed default. Julian will describe the reform; nothing built yet.
-- **Unlocking an answer:** Pin Drop, Zero In and Dial It In let a locked-in answer be unlocked while the clock runs. In Dibs an unlock would give up a claim and its time, so it needs his call.
 
 ## Rules text (instructions screen)
 **How to play**

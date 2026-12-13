@@ -189,14 +189,16 @@ describe('speaking', () => {
 })
 
 describe('the vote', () => {
-  it('is everyone but the speaker, one vote each', () => {
+  it('is everyone but the speaker, one vote each, which can change while the vote is open', () => {
     const open = spoken(newGame())
     const { speaker } = open.turn
     expect(votersFor(open)).toEqual(PLAYERS.filter((id) => id !== speaker))
     expect(play(open, [[speaker, { type: 'vote', vote: 'clean' }]])).toBe(open)
     const [first] = votersFor(open)
     const once = play(open, [[first, { type: 'vote', vote: 'filler' }]])
-    expect(play(once, [[first, { type: 'vote', vote: 'clean' }]])).toBe(once)
+    const changed = play(once, [[first, { type: 'vote', vote: 'clean' }]])
+    expect(changed.turn.votes).toEqual({ [first]: 'clean' })
+    expect(changed.phase).toBe('vote')
     expect(play(open, [[first, { type: 'vote', vote: 'maybe' as Vote }]])).toBe(open)
   })
 

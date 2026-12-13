@@ -221,6 +221,10 @@ function Race({ state, player, isHost, onInput, onDealAgain }: PhoneScreenProps)
           <p className="db-status" role="status">
             {waitingText(stillRacing(state))}
           </p>
+          <button type="button" className="phone-button phone-button--secondary" data-testid="db-unlock" onClick={() => onInput({ type: 'unlock' })}>
+            {claim ? 'Change answer' : 'Back in'}
+          </button>
+          {claim && <p className="db-status">Changing gives up your place in line: a new answer gets a new time.</p>}
         </>
       ) : (
         <AnswerEntry key={`${state.roundIndex}-${round.dealtAgain}`} round={round} player={player} onInput={onInput} />

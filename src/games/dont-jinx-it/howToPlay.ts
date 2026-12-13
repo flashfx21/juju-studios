@@ -25,6 +25,7 @@ export const howToPlay: HowToPlay = {
     'The guesser gets one guess a turn, or can pass.',
     'Hard word? Writers can skip it once a turn, in the first 15 seconds.',
     'With 3 players, each writer gives 2 clues.',
+    'Sent a clue and thought of a better one? Tap Change clue while others are still writing. Your first clue counts unless you send a new one.',
   ],
   hostPicks: [
     'Pace: Quick, Normal or Relaxed (45, 60 or 90 seconds to write)',

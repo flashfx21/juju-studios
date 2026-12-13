@@ -204,6 +204,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         isKnownWord={dictionary ? (word) => dictionary.has(word) : null}
         standings={shared.standings}
         onClues={(words) => send({ type: 'clues', words })}
+        onRewrite={() => send({ type: 'rewrite' })}
         onSkip={() => send({ type: 'skip' })}
         onGuess={(word) => send({ type: 'guess', word })}
         onPass={() => send({ type: 'pass' })}

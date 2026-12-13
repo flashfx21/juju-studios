@@ -12,6 +12,7 @@ export const howToPlay: HowToPlay = {
     'Race to type one answer that fits and starts with the letter.',
     'If someone already claimed it, your phone says Taken. Try another. The clock keeps running. A plural counts as the same answer: Rugrat after Rugrats is Taken.',
     "No answer? Tap I'm out.",
+    'Spotted a typo, or thought of something better? Tap Change answer while the race is on. You give up your place in line: the new answer gets a new time.',
     "When everyone's in, all answers are revealed.",
     "Think an answer doesn't fit? Challenge it. Everyone votes. A tie goes to the answer.",
   ],

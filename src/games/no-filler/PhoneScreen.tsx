@@ -231,19 +231,26 @@ function VoteScreen({ state, player, names, onInput }: PhoneScreenProps) {
       <p className="nf-status" data-testid="nf-stopped">
         {names[turn.speaker]}: {stoppedText(turn)}
       </p>
-      {mine === 'clean' || mine === 'filler' ? (
+      {(mine === 'clean' || mine === 'filler') && (
         <p className="nf-headline" role="status" data-testid="nf-vote-in">
-          Vote in: {VOTE_MARKS[mine]} {VOTE_NAMES[mine]}
+          Vote in: {VOTE_MARKS[mine]} {VOTE_NAMES[mine]}. Tap the other to change it.
         </p>
-      ) : (
-        <div className="nf-vote" role="group" aria-label={`Did ${names[turn.speaker]} name 3 with no filler?`}>
-          {(['clean', 'filler'] as Vote[]).map((vote) => (
-            <button key={vote} type="button" className="nf-vote__button" data-vote={vote} data-testid={`nf-vote-${vote}`} onClick={() => onInput({ type: 'vote', vote })}>
-              <span aria-hidden="true">{VOTE_MARKS[vote]}</span> {VOTE_NAMES[vote]}
-            </button>
-          ))}
-        </div>
       )}
+      <div className="nf-vote" role="group" aria-label={`Did ${names[turn.speaker]} name 3 with no filler?`}>
+        {(['clean', 'filler'] as Vote[]).map((vote) => (
+          <button
+            key={vote}
+            type="button"
+            className="nf-vote__button"
+            data-vote={vote}
+            aria-pressed={mine === undefined ? undefined : mine === vote}
+            data-testid={`nf-vote-${vote}`}
+            onClick={() => mine !== vote && onInput({ type: 'vote', vote })}
+          >
+            <span aria-hidden="true">{VOTE_MARKS[vote]}</span> {VOTE_NAMES[vote]}
+          </button>
+        ))}
+      </div>
       {count}
     </>
   )

@@ -120,6 +120,32 @@ describe('the race', () => {
     expect(totals(state).ana.points).toBe(results.ana.points + 2)
   })
 
+  it('lets a player give their answer back during the race: it is free again and a new answer gets a new time', () => {
+    const state = play(racing(), [
+      ['ana', { type: 'answer', text: 'Rugratz' }, 5000],
+      ['bo', { type: 'answer', text: 'Rugratz' }, 6000],
+      ['ana', { type: 'unlock' }, 7000],
+      ['ana', { type: 'answer', text: 'Rugrats' }, 9000],
+      ['cy', { type: 'answer', text: 'Rugratz' }, 9500],
+    ])
+    const round = currentRound(state)
+    expect(round.claims).toEqual([
+      { player: 'ana', text: 'Rugrats', at: 8000 },
+      { player: 'cy', text: 'Rugratz', at: 8500 },
+    ])
+    expect(scoreRound(state.players, round).ana.dibsBonus).toBe(0)
+  })
+
+  it("lets a player take back I'm out during the race, and ignores an unlock from someone still racing", () => {
+    const racingState = racing()
+    expect(play(racingState, [['ana', { type: 'unlock' }, 5000]])).toBe(racingState)
+    const state = play(racingState, [
+      ['ana', { type: 'out' }, 5000],
+      ['ana', { type: 'unlock' }, 6000],
+    ])
+    expect(currentRound(state).out).toEqual([])
+  })
+
   it('says Taken for the singular or plural of an answer already claimed', () => {
     const state = play(racing(), [
       ['ana', { type: 'answer', text: 'Rugrats' }, 5000],

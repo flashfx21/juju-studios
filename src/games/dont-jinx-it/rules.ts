@@ -47,8 +47,10 @@ export interface Turn {
   /** When writing began, in milliseconds, for the skip window. */
   writeStartedAt: number
   skipUsed: boolean
-  /** Each writer's clues, lowercase, final once submitted. A writer who never submits counts as blank. */
+  /** Each writer's clues, lowercase. A writer who never submits counts as blank. */
   clues: Record<PlayerId, string[]>
+  /** Writers who took their clues back to change them. Until they send new ones, the earlier clues still count. */
+  rewriting?: PlayerId[]
   guess: string | null
   result: GuessResult | null
 }
@@ -73,6 +75,7 @@ export interface DontJinxItState {
 
 export type DontJinxItInput =
   | { type: 'clues'; words: string[] }
+  | { type: 'rewrite' }
   | { type: 'skip' }
   | { type: 'guess'; word: string }
   | { type: 'pass' }
@@ -203,16 +206,28 @@ function judgeGuess(guess: string, word: string): GuessResult {
   return guess === word || sameWordForm(guess, word) ? 'correct' : 'miss'
 }
 
+/** Whether this writer's clues are in and they aren't changing them. */
+export function hasSentClues(turn: Turn, player: PlayerId): boolean {
+  return player in turn.clues && !(turn.rewriting ?? []).includes(player)
+}
+
+/** While clues are still being written, a writer may take theirs back to change them. */
+function rewriteClues(state: DontJinxItState, player: PlayerId): DontJinxItState {
+  const turn = currentTurn(state)
+  if (!hasSentClues(turn, player)) return state
+  return withTurn(state, { rewriting: [...(turn.rewriting ?? []), player] })
+}
+
 function submitClues(state: DontJinxItState, player: PlayerId, words: string[]): DontJinxItState {
   const turn = currentTurn(state)
   const writers = writersFor(state, turn)
-  if (!writers.includes(player) || player in turn.clues) return state
+  if (!writers.includes(player) || hasSentClues(turn, player)) return state
   if (words.length !== cluesPerWriter(state.players.length)) return state
   if (clueProblems(words, turn.word).some((problem) => problem !== null)) return state
 
   const clues = { ...turn.clues, [player]: words.map(normalize) }
-  const updated = withTurn(state, { clues })
-  return writers.every((writer) => writer in clues) ? { ...updated, phase: 'pile' } : updated
+  const updated = withTurn(state, { clues, rewriting: (turn.rewriting ?? []).filter((id) => id !== player) })
+  return writers.every((writer) => hasSentClues(currentTurn(updated), writer)) ? { ...updated, phase: 'pile' } : updated
 }
 
 function skipWord(state: DontJinxItState, player: PlayerId, now: number): DontJinxItState {
@@ -220,7 +235,7 @@ function skipWord(state: DontJinxItState, player: PlayerId, now: number): DontJi
   if (!writersFor(state, turn).includes(player) || turn.skipUsed) return state
   if (now - turn.writeStartedAt >= SKIP_WINDOW_SECONDS * 1000 || state.spareWords.length === 0) return state
   const [word, ...spareWords] = state.spareWords
-  return { ...withTurn(state, { word, clues: {}, skipUsed: true }), spareWords }
+  return { ...withTurn(state, { word, clues: {}, rewriting: [], skipUsed: true }), spareWords }
 }
 
 function finishGuess(state: DontJinxItState, guess: string | null): DontJinxItState {
@@ -263,6 +278,7 @@ export const rules: GameRules<DontJinxItState, DontJinxItSettings, DontJinxItInp
     const turn = currentTurn(state)
     if (state.phase === 'write') {
       if (input.type === 'clues') return submitClues(state, player, input.words)
+      if (input.type === 'rewrite') return rewriteClues(state, player)
       if (input.type === 'skip') return skipWord(state, player, ctx.now)
       return state
     }
@@ -338,6 +354,8 @@ export interface PlayerView {
   skip: SkipState
   /** This writer's own clues once sent; null for the guesser. */
   myClues: string[] | null
+  /** True while this writer has taken their clues back to change them; myClues still count until new ones are sent. */
+  rewriting: boolean
   /** Every clue with its writer: non-guessers from the pile on, the guesser only at the reveal. */
   pile: PileClue[] | null
   /** Surviving clue words, no writers, for everyone from the guess on. */
@@ -375,7 +393,7 @@ export interface TvView {
 }
 
 function writerProgress(state: DontJinxItState, turn: Turn): WriterProgress[] {
-  return writersFor(state, turn).map((player) => ({ player, submitted: player in turn.clues }))
+  return writersFor(state, turn).map((player) => ({ player, submitted: hasSentClues(turn, player) }))
 }
 
 function verdictParts(state: DontJinxItState, turn: Turn) {
@@ -404,6 +422,7 @@ export function playerView(state: DontJinxItState, player: PlayerId, now: number
     progress: writerProgress(state, turn),
     skip,
     myClues: isGuesser ? null : (turn.clues[player] ?? null),
+    rewriting: (turn.rewriting ?? []).includes(player),
     pile: reached(state, isGuesser ? 'reveal' : 'pile') ? resolvePile(state, turn) : null,
     survivors: reached(state, 'guess') ? survivors(state, turn) : null,
     ...verdictParts(state, turn),

@@ -151,6 +151,7 @@ export interface DibsState {
 export type DibsInput =
   | { type: 'answer'; text: string }
   | { type: 'out' }
+  | { type: 'unlock' }
   | { type: 'challenge'; author: PlayerId }
   | { type: 'withdraw' }
   | { type: 'done' }
@@ -389,6 +390,19 @@ function onWithdraw(state: DibsState, player: PlayerId): DibsState {
   return withChallenges(state, challenges)
 }
 
+/**
+ * While the race is on, a player may give up their answer (or their I'm out) and race again. The answer is free for
+ * anyone, a new one gets a new time, and nobody who bounced off the old one counts toward a Dibs bonus.
+ */
+function backInTheRace(state: DibsState, player: PlayerId): DibsState {
+  const round = currentRound(state)
+  return withCurrentRound(state, {
+    claims: round.claims.filter((claim) => claim.player !== player),
+    out: round.out.filter((id) => id !== player),
+    bounces: round.bounces.filter((bounce) => bounce.owner !== player),
+  })
+}
+
 function isDoneRacing(round: Round, player: PlayerId): boolean {
   return round.out.includes(player) || round.claims.some((claim) => claim.player === player)
 }
@@ -417,6 +431,7 @@ export const rules: GameRules<DibsState, DibsSettings, DibsInput> = {
     if (!state.players.includes(player)) return state
     const round = currentRound(state)
     if (state.phase === 'race') {
+      if (input.type === 'unlock') return isDoneRacing(round, player) ? backInTheRace(state, player) : state
       if (isDoneRacing(round, player)) return state
       let next = state
       if (input.type === 'answer' && typeof input.text === 'string') next = onAnswer(state, player, input.text, ctx)

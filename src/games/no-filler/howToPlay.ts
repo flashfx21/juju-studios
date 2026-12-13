@@ -27,6 +27,7 @@ export const howToPlay: HowToPlay = {
     'You pick the difficulty before you see the card. No skipping a card.',
     'Tap Done when you have named 3 to stop the clock.',
     "The vote stays open 8 seconds. A vote that isn't in by then doesn't count, and if nobody votes it goes to the speaker.",
+    'Voted too fast? Tap the other choice to change your vote while the vote is still open.',
     'After each vote, everyone sees who voted what.',
   ],
   hostPicks: [

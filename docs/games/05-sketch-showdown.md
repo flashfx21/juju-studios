@@ -15,6 +15,7 @@ Two teams, one clue, two drawers. Each team watches only its own drawer and race
 **Teams and turns**
 - Two teams. The engine splits players at random; the host can swap players, then locks teams
 - Setting "Turns": everyone draws once (default) or twice
+- Setting "Guesses per drawing" (Dec 13, Julian): no limit (default), 3 each or 1 each, per guesser per drawing, so rapid-fire guessing can't beat one careful guess. A guesser who runs out watches the rest of that drawing; if every guesser on both teams runs out, the round ends with no winner
 - Rounds = the bigger team's size, times 1 or 2. On the smaller team, one random player draws an extra time; in twice mode, a different player takes the second extra turn when possible
 - The first drawer on each team is picked at random (the TV can run a quick spin). Each team's order then cycles; twice mode repeats the same order. Example: A B C vs X Y Z, B and Z picked first: B, C, A and Z, X, Y
 - Drawers never guess

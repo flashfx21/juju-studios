@@ -196,6 +196,7 @@ export function Playtest() {
         isKnownWord={dictionary ? (word) => dictionary.has(word) : null}
         standings={rules.isOver(game) ? rules.finishingOrder(game) : null}
         onClues={(words) => send({ type: 'clues', words })}
+        onRewrite={() => send({ type: 'rewrite' })}
         onSkip={() => send({ type: 'skip' })}
         onGuess={(word) => send({ type: 'guess', word })}
         onPass={() => send({ type: 'pass' })}

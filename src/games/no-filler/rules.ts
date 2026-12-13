@@ -288,7 +288,8 @@ export const rules: GameRules<NoFillerState, NoFillerSettings, NoFillerInput> = 
     }
     if (state.phase === 'vote' && input.type === 'vote') {
       const voters = votersFor(state)
-      if (!voters.includes(player) || player in turn.votes) return state
+      // A voter may change their vote until the last vote comes in or the clock closes the vote.
+      if (!voters.includes(player)) return state
       if (input.vote !== 'clean' && input.vote !== 'filler') return state
       const votes = { ...turn.votes, [player]: input.vote }
       const next = { ...state, turn: { ...turn, votes } }

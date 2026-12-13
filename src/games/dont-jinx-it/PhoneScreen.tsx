@@ -2,6 +2,7 @@
 // ABOUTME: writing clues, the guesser's wait, the pile, survivors and the guess, the verdict, your result, final standings.
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Field } from '../../ui/TextField'
+import { PhoneClock } from '../room/PhoneClock'
 import type { FinishingOrder, PlayerId } from '../types'
 import { clock, jinxedBy, nameList, ordinal, pointsText, standingOf } from './format'
 import { Chip, WordTiles, type Seat } from './Pieces'
@@ -21,6 +22,8 @@ interface PhoneScreenProps {
   /** Final standings, once the game is over. */
   standings: FinishingOrder | null
   onClues: (words: string[]) => void
+  /** Takes sent clues back while others are still writing, so they can change. */
+  onRewrite: () => void
   onSkip: () => void
   onGuess: (word: string) => void
   onPass: () => void
@@ -61,9 +64,7 @@ function Timer({ label, secondsLeft }: { label: string; secondsLeft: number | nu
   return (
     <div className="dji-timer">
       <span className="dji-label">{label}</span>
-      <span className="dji-tote" role="timer" aria-label={`${label}: ${secondsLeft} seconds`} data-testid="dji-timer">
-        {clock(secondsLeft)}
-      </span>
+      <PhoneClock secondsLeft={secondsLeft} testId="dji-timer" text={clock(secondsLeft)} />
     </div>
   )
 }
@@ -230,7 +231,7 @@ function Write({ view, word, secondsLeft, isKnownWord, onClues, onSkip }: WriteP
   )
 }
 
-function Submitted({ view, word, secondsLeft }: { view: PlayerView; word: string; secondsLeft: number | null }) {
+function Submitted({ view, word, secondsLeft, onRewrite }: { view: PlayerView; word: string; secondsLeft: number | null; onRewrite: () => void }) {
   return (
     <>
       <div className="dji-word-row">
@@ -254,6 +255,9 @@ function Submitted({ view, word, secondsLeft }: { view: PlayerView; word: string
           {inCount(view)}
         </p>
         <Loader />
+        <button type="button" className="phone-button phone-button--secondary" data-testid="dji-rewrite" onClick={onRewrite}>
+          {view.myClues && view.myClues.length > 1 ? 'Change clues' : 'Change clue'}
+        </button>
       </div>
     </>
   )
@@ -614,9 +618,15 @@ export function PhoneScreen(props: PhoneScreenProps) {
     body = <Survivors view={view} seats={seats} secondsLeft={secondsLeft} onGuess={onGuess} onPass={onPass} />
   else if (view.isGuesser || word === null) body = <GuesserWait view={view} seat={seats[player]} />
   else if (view.phase === 'pile') body = <Pile key={view.turnIndex} view={view} word={word} seats={seats} />
-  else if (view.myClues) body = <Submitted view={view} word={word} secondsLeft={secondsLeft} />
+  else if (view.myClues && !view.rewriting) body = <Submitted view={view} word={word} secondsLeft={secondsLeft} onRewrite={props.onRewrite} />
   else
     body = (
+      <>
+        {view.myClues && (
+          <p className="dji-note" role="status" data-testid="dji-rewriting">
+            Still counts unless you send something new: {view.myClues.join(', ')}
+          </p>
+        )}
       <Write
         key={`${view.turnIndex}-${word}`}
         view={view}
@@ -626,6 +636,7 @@ export function PhoneScreen(props: PhoneScreenProps) {
         onClues={onClues}
         onSkip={onSkip}
       />
+      </>
     )
 
   return (

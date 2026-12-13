@@ -167,6 +167,24 @@ describe('writing clues', () => {
     expect(samplePile().phase).toBe('pile')
   })
 
+  it('lets a writer take a sent clue back and send another while others are still writing', () => {
+    let state = clue(game(), 'bo', 'sand')
+    state = rules.onInput(state, 'bo', { type: 'rewrite' }, { now: 0, random: Math.random })
+    expect(playerView(state, 'bo', 0).rewriting).toBe(true)
+    expect(playerView(state, 'bo', 0).progress.find((p) => p.player === 'bo')?.submitted).toBe(false)
+    state = clue(state, 'bo', 'waves')
+    expect(currentTurn(state).clues.bo).toEqual(['waves'])
+    expect(playerView(state, 'bo', 0).rewriting).toBe(false)
+  })
+
+  it('keeps the earlier clue when time runs out on a writer who was changing it', () => {
+    let state = clue(game(), 'bo', 'sand')
+    state = rules.onInput(state, 'bo', { type: 'rewrite' }, { now: 0, random: Math.random })
+    state = timeUp(state)
+    expect(state.phase).toBe('pile')
+    expect(currentTurn(state).clues.bo).toEqual(['sand'])
+  })
+
   it('opens the pile when writing time runs out, with missing clues left blank', () => {
     const state = timeUp(clue(game(), 'bo', 'sand'))
     expect(state.phase).toBe('pile')
