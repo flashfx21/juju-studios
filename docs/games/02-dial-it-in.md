@@ -14,6 +14,8 @@ A hidden target sits on a spectrum between two opposites. The clue giver gives a
 - Number entry is the base input
 - Range by agreed difficulty: 1 to 50 or 1 to 100
 - Experiment: a dial on top of number entry, especially for touch screens
+- A locked-in guess can be unlocked with Change guess while the round is still open; the earlier guess counts unless a new one is locked in (Dec 13, from the Dec 11 game night)
+- Each word shows the number at its end of the dial (1, and 100 or 50), on the phone and the TV (Dec 13, same night)
 
 ## Open questions
 - Score each player by closeness, or average into one team guess?

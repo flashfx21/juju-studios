@@ -13,7 +13,7 @@ export const howToPlay: HowToPlay = {
     'A card shows two opposites, like Cold and Hot, on a dial from 1 to 100.',
     'Only the clue giver sees the secret target number.',
     "The clue giver says a clue out loud that lands near the target. Not the number!",
-    'Everyone else turns the dial (or types a number) and sends their guess. A guess is final.',
+    'Everyone else turns the dial (or types a number) and locks in a guess. Change your mind while the clock is running? Tap Change guess; your first guess counts unless you lock in another.',
     'Time runs out or everyone has guessed: the target is revealed and points go up.',
   ],
   scoring: [

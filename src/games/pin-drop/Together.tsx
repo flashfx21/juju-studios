@@ -174,6 +174,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         secondsLeft={secondsLeft}
         onPin={(pin) => send({ type: 'pin', round, ...pin })}
         onLock={(pin) => send({ type: 'lock', round, ...pin })}
+        onUnlock={() => send({ type: 'unlock', round })}
         onFlag={() => send({ type: 'flag', round })}
         onNext={() => send({ type: 'next', round, phase: state.phase })}
         above={<RoundPhoto key={photo.id} photo={photo} />}

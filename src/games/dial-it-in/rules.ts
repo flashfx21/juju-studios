@@ -38,8 +38,10 @@ export interface Round {
   card: SpectrumCard
   /** Secret until the reveal. Only the clue giver's phone may show it during guessing. */
   target: number
-  /** Guesses by player id. A guess is final once submitted. */
+  /** Guesses by player id. A guess holds once submitted, unless the guesser unlocks it to change it. */
   guesses: Record<string, number>
+  /** Guessers who unlocked their guess and haven't locked in again. Their guess counts as it stands if time runs out. */
+  changing: PlayerId[]
   /** Points by guesser id, filled in at the reveal. Guessers who never answered score 0. */
   points: Record<string, number>
 }
@@ -57,7 +59,7 @@ export interface DialItInState {
   phase: Phase
 }
 
-export type DialItInInput = { type: 'guess'; value: number }
+export type DialItInInput = { type: 'guess'; value: number } | { type: 'unlock' }
 
 export const BULLSEYE_POINTS = 10
 
@@ -74,6 +76,11 @@ export function closenessPoints(guess: number, target: number, range: DialRange)
 
 export function currentRound(state: DialItInState): Round {
   return state.rounds[state.roundIndex]
+}
+
+/** Whether this guesser has a guess in and isn't changing it. */
+export function isLockedIn(round: Round, player: PlayerId): boolean {
+  return player in round.guesses && !round.changing.includes(player)
 }
 
 /** Everyone except this round's clue giver. */
@@ -132,25 +139,38 @@ export const rules: GameRules<DialItInState, DialItInSettings, DialItInInput> = 
       card: cards[i],
       target: 1 + Math.floor(ctx.random() * settings.range),
       guesses: {},
+      changing: [],
       points: {},
     }))
     return { players, range: settings.range, rounds, roundIndex: 0, phase: 'guessing' }
   },
 
-  /** Ignores anything that isn't a fresh, in-range guess from a guesser during guessing. */
+  /**
+   * guess: an in-range guess from a guesser who isn't locked in. unlock: while the round is still open, a locked-in guesser
+   * may change their guess; the earlier one counts if time runs out first. The round reveals once every guesser is locked in.
+   */
   onInput(state, player, input) {
-    if (state.phase !== 'guessing' || input.type !== 'guess') return state
+    if (state.phase !== 'guessing') return state
     const round = currentRound(state)
     const guessers = guessersFor(state, round)
     if (!guessers.includes(player)) return state
-    if (player in round.guesses) return state
+    const withRound = (change: Partial<Round>): DialItInState => ({
+      ...state,
+      rounds: state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, ...change } : r)),
+    })
+
+    if (input.type === 'unlock') {
+      return isLockedIn(round, player) ? withRound({ changing: [...round.changing, player] }) : state
+    }
+    if (input.type !== 'guess' || isLockedIn(round, player)) return state
     if (!isValidGuess(input.value, state.range)) return state
 
-    const guesses = { ...round.guesses, [player]: input.value }
-    const rounds = state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, guesses } : r))
-    const updated = { ...state, rounds }
-    const everyoneGuessed = guessers.every((guesser) => guesser in guesses)
-    return everyoneGuessed ? revealRound(updated) : updated
+    const updated = withRound({
+      guesses: { ...round.guesses, [player]: input.value },
+      changing: round.changing.filter((id) => id !== player),
+    })
+    const everyoneLockedIn = guessers.every((guesser) => isLockedIn(currentRound(updated), guesser))
+    return everyoneLockedIn ? revealRound(updated) : updated
   },
 
   /** Guessing time up: reveal. Reveal time up: next clue giver, or the game ends. */

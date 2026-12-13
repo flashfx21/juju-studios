@@ -23,7 +23,7 @@ A photo appears on the TV. Everyone drops a pin on a map on their phone. Closest
 
 ### Round flow
 1. Photo appears on the TV. Each phone shows a world map, zoomed out
-2. Players tap to place a pin and drag to move it. Lock in is optional and final; the round ends early when everyone has locked in
+2. Players tap to place a pin and drag to move it. Lock in is optional; the round ends early when everyone has locked in. While the round is still open a locked-in player can tap Change pin to move it again (Dec 13, from the Dec 11 game night); the pin counts where it stands if time runs out
 3. Last 10 seconds count down on the TV
 4. A placed pin counts when time runs out, locked or not. No pin = no score for the round
 5. Reveal (plays by itself): photo shrinks to a corner; map zooms out to all pins and the answer; pins drop one by one, farthest to closest, each with initials, color, a line to the answer and the distance; drum roll during the drop; then a close-up of the answer and closest pin with place name, "Closest: [name], [distance]" and full credit

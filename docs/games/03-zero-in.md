@@ -42,7 +42,7 @@ History, Science & Nature, Space, Animals, Human Body, Food & Drink, Sports, Mus
 ## How a round plays
 1. The TV shows the lane, topic, question and unit. Phones show the same question with a number pad
 2. The unit sits in the entry box ($ before; cents, years, feet and so on after). Phones add commas as you type
-3. A player can change their guess until they tap Lock It In. A locked guess is final
+3. A player can change their guess until they tap Lock It In. A locked guess holds, but while the question is still open the player can tap Change guess to unlock it (Dec 13, from the Dec 11 game night); the number stays as typed and counts if time runs out
 4. The round ends when everyone has locked in or the Pace timer runs out. A typed but unlocked guess is submitted automatically; an empty box is "No guess"
 5. Reveal, with round points and running totals on the same screen (Julian, Nov 16): from round 2, a Total column sits beside the round's points
 6. The host taps Next once to start the next question. The host can pause at any point, including during the reveal

@@ -50,6 +50,7 @@ export function Playtest() {
             names={NAMES}
             clue={round && round.clueGiver !== YOU ? botClue(round.card, round.target, state!.range) : undefined}
             onGuess={(value) => setState(rules.onInput(state, YOU, { type: 'guess', value }, context()))}
+            onUnlock={() => setState(rules.onInput(state, YOU, { type: 'unlock' }, context()))}
             summaryAction={
               <button type="button" className="phone-button" data-testid="dii-play-again" onClick={() => setState(null)}>
                 Play again

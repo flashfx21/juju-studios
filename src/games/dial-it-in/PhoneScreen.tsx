@@ -7,6 +7,7 @@ import { GuessDial } from './GuessDial'
 import {
   currentRound,
   guessersFor,
+  isLockedIn,
   rules,
   totalScores,
   type DialItInState,
@@ -21,6 +22,8 @@ interface PhoneScreenProps {
   /** Display names by player id. */
   names: Record<PlayerId, string>
   onGuess: (value: number) => void
+  /** Takes a locked-in guess back while the round is still open, so it can change. */
+  onUnlock: () => void
   /** Shown under the final standings, such as the playtest's Play again button. */
   summaryAction?: ReactNode
   /** Shown under a round's reveal, such as the room host's Next round. */
@@ -54,15 +57,21 @@ interface SpectrumProps {
 }
 
 /**
- * The card's two opposites with the dial between them, 1 on the left and the range on the right. With nothing to mark yet
- * (a guesser before locking in) only the opposites show: the guess dial below has the numbers, and short phones need the room.
+ * The card's two opposites, each beside the number at its end of the dial (1 on the left, the range on the right), with the
+ * dial between them. With nothing to mark yet (a guesser before locking in) the dial is left out: short phones need the room.
  */
 function Spectrum({ round, range, marks }: SpectrumProps) {
   return (
     <div className="dii-spectrum" data-testid="dii-spectrum">
       <div className="dii-spectrum__ends">
-        <span data-testid="dii-left">{round.card.left}</span>
-        <span data-testid="dii-right">{round.card.right}</span>
+        <span className="dii-spectrum__end">
+          <span className="dii-spectrum__number">1</span>
+          <span data-testid="dii-left">{round.card.left}</span>
+        </span>
+        <span className="dii-spectrum__end dii-spectrum__end--right">
+          <span data-testid="dii-right">{round.card.right}</span>
+          <span className="dii-spectrum__number">{range}</span>
+        </span>
       </div>
       {marks.length > 0 && (
         <>
@@ -75,10 +84,6 @@ function Spectrum({ round, range, marks }: SpectrumProps) {
               />
             ))}
           </div>
-          <div className="dii-spectrum__scale" aria-hidden="true">
-            <span>1</span>
-            <span>{range}</span>
-          </div>
           <p className="visually-hidden">{marks.map((mark) => `${mark.label}: ${mark.value}`).join('. ')}</p>
         </>
       )}
@@ -88,6 +93,8 @@ function Spectrum({ round, range, marks }: SpectrumProps) {
 
 interface GuessFormProps {
   range: number
+  /** The guess to start from, such as the one being changed; the middle of the dial without one. */
+  start?: number
   onGuess: (value: number) => void
 }
 
@@ -97,10 +104,10 @@ function readGuess(typed: string, range: number): number | null {
   return typed.trim() !== '' && Number.isInteger(value) && value >= 1 && value <= range ? value : null
 }
 
-/** The dial and the typed box always show the same guess; the dial starts in the middle. */
-function GuessForm({ range, onGuess }: GuessFormProps) {
-  const [dialed, setDialed] = useState(Math.round(range / 2))
-  const [typed, setTyped] = useState(String(Math.round(range / 2)))
+/** The dial and the typed box always show the same guess. */
+function GuessForm({ range, start = Math.round(range / 2), onGuess }: GuessFormProps) {
+  const [dialed, setDialed] = useState(start)
+  const [typed, setTyped] = useState(String(start))
   const [error, setError] = useState('')
 
   function submit(event: FormEvent) {
@@ -169,10 +176,10 @@ function SpokenClue({ name, clue }: { name: string; clue: string }) {
   )
 }
 
-function Guessing({ state, player, names, onGuess, clue }: PhoneScreenProps) {
+function Guessing({ state, player, names, onGuess, onUnlock, clue }: PhoneScreenProps) {
   const round = currentRound(state)
   const guessers = guessersFor(state, round)
-  const lockedIn = guessers.filter((guesser) => guesser in round.guesses).length
+  const lockedIn = guessers.filter((guesser) => isLockedIn(round, guesser)).length
   const waiting = `${lockedIn} of ${guessers.length} locked in`
 
   if (player === round.clueGiver) {
@@ -197,6 +204,7 @@ function Guessing({ state, player, names, onGuess, clue }: PhoneScreenProps) {
   }
 
   const myGuess = round.guesses[player]
+  const locked = isLockedIn(round, player)
   return (
     <>
       <p className="dii-role" data-testid="dii-role">
@@ -206,11 +214,9 @@ function Guessing({ state, player, names, onGuess, clue }: PhoneScreenProps) {
       <Spectrum
         round={round}
         range={state.range}
-        marks={myGuess === undefined ? [] : [{ value: myGuess, kind: 'guess', label: 'Your guess' }]}
+        marks={locked && myGuess !== undefined ? [{ value: myGuess, kind: 'guess', label: 'Your guess' }] : []}
       />
-      {myGuess === undefined ? (
-        <GuessForm key={state.roundIndex} range={state.range} onGuess={onGuess} />
-      ) : (
+      {locked ? (
         <>
           <p className="dii-locked" data-testid="dii-locked">
             Locked in: {myGuess}
@@ -218,6 +224,18 @@ function Guessing({ state, player, names, onGuess, clue }: PhoneScreenProps) {
           <p className="dii-status" role="status" data-testid="dii-status">
             {waiting}
           </p>
+          <button type="button" className="phone-button phone-button--secondary" data-testid="dii-unlock" onClick={onUnlock}>
+            Change guess
+          </button>
+        </>
+      ) : (
+        <>
+          {myGuess !== undefined && (
+            <p className="dii-status" role="status" data-testid="dii-changing">
+              Your guess stays {myGuess} unless you lock in a new one.
+            </p>
+          )}
+          <GuessForm key={`${state.roundIndex}-${myGuess}`} range={state.range} start={myGuess} onGuess={onGuess} />
         </>
       )}
     </>

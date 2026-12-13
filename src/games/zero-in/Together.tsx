@@ -144,6 +144,9 @@ function useDraftSender(send: (input: RoomInput) => void, deadline: number | nul
       clearTimeout(timer.current)
       send({ type: 'lock', value })
     },
+    unlock() {
+      send({ type: 'unlock' })
+    },
   }
 }
 
@@ -179,6 +182,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         secondsLeft={secondsLeft}
         onDraft={guesses.draft}
         onLock={guesses.lock}
+        onUnlock={guesses.unlock}
         onNext={() => send({ type: 'next' })}
         summaryAction={
           <>

@@ -109,7 +109,11 @@ export interface PinDropState {
 }
 
 /** A lock-in can carry the pin, so it counts even if the phone's last pin move hasn't reached the host. */
-export type PinDropInput = { type: 'pin'; lat: number; lng: number } | { type: 'lock'; lat?: number; lng?: number } | { type: 'flag' }
+export type PinDropInput =
+  | { type: 'pin'; lat: number; lng: number }
+  | { type: 'lock'; lat?: number; lng?: number }
+  | { type: 'unlock' }
+  | { type: 'flag' }
 
 /** Straight-line distance over the curve of the earth, in kilometers. */
 export function distanceKm(a: Pin, b: Pin): number {
@@ -241,8 +245,9 @@ export const rules: GameRules<PinDropState, PinDropSettings, PinDropInput> = {
   },
 
   /**
-   * pin: place or move your pin until you lock in. lock: your pin (or the one sent with it) is final; when everyone has locked in
-   * the round reveals early. flag: during the reveal or standings, flag this round's photo, once per game.
+   * pin: place or move your pin until you lock in. lock: your pin (or the one sent with it) is set; when everyone has locked in
+   * the round reveals early. unlock: while the round is still open, a locked-in player may move their pin again; it counts where it
+   * stands if time runs out first. flag: during the reveal or standings, flag this round's photo, once per game.
    */
   onInput(state, player, input) {
     if (!state.players.includes(player)) return state
@@ -252,6 +257,11 @@ export const rules: GameRules<PinDropState, PinDropSettings, PinDropInput> = {
       if (state.phase !== 'reveal' && state.phase !== 'standings') return state
       if (player in state.flags) return state
       return { ...state, flags: { ...state.flags, [player]: round.photo.id } }
+    }
+
+    if (input.type === 'unlock') {
+      if (state.phase !== 'guessing' || !round.locked.includes(player)) return state
+      return withCurrentRound(state, { locked: round.locked.filter((id) => id !== player) })
     }
 
     if (state.phase !== 'guessing' || round.locked.includes(player)) return state

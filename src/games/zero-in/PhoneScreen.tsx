@@ -20,6 +20,8 @@ interface PhoneScreenProps {
   /** The guess as typed so far, so it still counts if time runs out before Lock it in. */
   onDraft: (value: number | null) => void
   onLock: (value: number) => void
+  /** Takes a lock-in back while the question is still open, so the guess can change. */
+  onUnlock: () => void
   onNext: () => void
   /** Shown under the final standings, such as Play again. */
   summaryAction?: ReactNode
@@ -130,7 +132,7 @@ function GuessEntry({ question, start, onDraft, onLock }: GuessEntryProps) {
   )
 }
 
-function Guessing({ state, player, onDraft, onLock }: PhoneScreenProps) {
+function Guessing({ state, player, onDraft, onLock, onUnlock }: PhoneScreenProps) {
   const round = currentRound(state)
   const locked = round.locked.includes(player)
   const mine = round.guesses[player]
@@ -143,9 +145,14 @@ function Guessing({ state, player, onDraft, onLock }: PhoneScreenProps) {
           Getting your guess
         </p>
       ) : locked && mine !== undefined ? (
-        <p className="zi-headline" data-testid="zi-locked">
-          Locked in: {amountText(mine, round.question)}
-        </p>
+        <>
+          <p className="zi-headline" data-testid="zi-locked">
+            Locked in: {amountText(mine, round.question)}
+          </p>
+          <button type="button" className="phone-button phone-button--secondary" data-testid="zi-unlock" onClick={onUnlock}>
+            Change guess
+          </button>
+        </>
       ) : (
         <GuessEntry key={state.roundIndex} question={round.question} start={mine} onDraft={onDraft} onLock={onLock} />
       )}

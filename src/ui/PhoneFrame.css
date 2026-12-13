@@ -121,6 +121,9 @@
   height: 100dvh;
   min-height: 0;
   overflow: hidden;
+  /* A game screen is exactly one screen tall, so a stray pinch or double tap that zooms the page pushes its buttons
+     out of reach. Lists inside still scroll; maps and canvases handle their own pinches. */
+  touch-action: pan-x pan-y;
 }
 
 :root[data-theme] .phone-frame[data-fit] .phone-frame__inner {

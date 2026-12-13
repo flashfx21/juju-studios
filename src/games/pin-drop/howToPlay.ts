@@ -13,7 +13,7 @@ export const howToPlay: HowToPlay = {
   steps: [
     "A photo appears. It's a real place somewhere in the world: a landmark, a mountain, a city street, a market.",
     'Tap the map to drop your pin. Drag it to move it, and pinch to zoom.',
-    "Tap Lock in when you're sure. Locking in is optional, but you can't change your pin after.",
+    "Tap Lock in when you're sure. Locking in is optional. Change your mind while the clock is running? Tap Change pin.",
     'When time runs out, whatever pin you placed counts, locked or not. No pin, no points.',
     'The answer is revealed. Pins drop from farthest to closest, each with its distance.',
     'Check your distance and place on your phone, then see the standings.',

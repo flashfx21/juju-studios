@@ -32,6 +32,7 @@ import {
   DEFAULT_SETTINGS,
   DIAL_RANGES,
   guessersFor,
+  isLockedIn,
   rules,
   TURNS_EACH,
   type DialItInInput,
@@ -155,6 +156,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         player={self.uid}
         names={names}
         onGuess={(value) => send({ type: 'guess', value })}
+        onUnlock={() => send({ type: 'unlock' })}
         guessingNote={
           secondsLeft !== null && (
             <p className="diit-clock" role="timer" aria-live={secondsLeft <= 10 ? 'polite' : 'off'} data-testid="diit-clock">
@@ -198,7 +200,7 @@ function botsGuess(code: string, game: RoomGame, deadline: number | null): DialI
   const round = currentRound(state)
   const waiting = guessersFor(state, round).filter((id) => botFor(id) && !(id in round.guesses))
   if (waiting.length === 0 || deadline === null) return state
-  const peopleDone = guessersFor(state, round).every((id) => botFor(id) || id in round.guesses)
+  const peopleDone = guessersFor(state, round).every((id) => botFor(id) || isLockedIn(round, id))
   const seconds = PACE_SECONDS[pace]
   const startedAt = deadline - seconds * 1000
   let next = state

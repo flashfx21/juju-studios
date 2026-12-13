@@ -94,8 +94,11 @@ export interface ZeroInState {
   phase: Phase
 }
 
-/** A draft can still change, and clearing the box takes it back; a lock is final and carries the guess with it. */
-export type ZeroInInput = { type: 'draft'; value: number } | { type: 'clear' } | { type: 'lock'; value: number }
+/**
+ * A draft can still change, and clearing the box takes it back; a lock carries the guess with it and holds it. An unlock,
+ * while the question is still open, makes a locked guess a draft again.
+ */
+export type ZeroInInput = { type: 'draft'; value: number } | { type: 'clear' } | { type: 'lock'; value: number } | { type: 'unlock' }
 
 export function currentRound(state: ZeroInState): Round {
   return state.rounds[state.roundIndex]
@@ -250,10 +253,17 @@ export const rules: GameRules<ZeroInState, ZeroInSettings, ZeroInInput> = {
     return { players, settings, rounds, roundIndex: 0, phase: 'guessing' }
   },
 
-  /** Drafts change (or are cleared) until the player locks in; a lock is final. The round reveals once everyone has locked in. */
+  /**
+   * Drafts change (or are cleared) until the player locks in. A locked guess holds unless the player unlocks it, which keeps
+   * the number as a draft, so it still counts if time runs out. The round reveals once everyone has locked in.
+   */
   onInput(state, player, input) {
     const round = currentRound(state)
-    if (state.phase !== 'guessing' || !state.players.includes(player) || round.locked.includes(player)) return state
+    if (state.phase !== 'guessing' || !state.players.includes(player)) return state
+    if (input.type === 'unlock') {
+      return round.locked.includes(player) ? withCurrentRound(state, { locked: round.locked.filter((id) => id !== player) }) : state
+    }
+    if (round.locked.includes(player)) return state
     if (input.type === 'clear') {
       if (!(player in round.guesses)) return state
       return withCurrentRound(state, { guesses: Object.fromEntries(Object.entries(round.guesses).filter(([id]) => id !== player)) })

@@ -9,7 +9,11 @@ export type SampleView = 'phone' | 'tv'
 export const SHARED_PIECES = 'shared'
 
 export const SAMPLE_GAMES: Record<string, () => Promise<ScreenSample[]>> = {
+  'no-filler': () => import('../games/no-filler/samples').then((module) => module.SAMPLES),
+  'dial-it-in': () => import('../games/dial-it-in/samples').then((module) => module.SAMPLES),
+  'zero-in': () => import('../games/zero-in/samples').then((module) => module.SAMPLES),
   'pin-drop': () => import('../games/pin-drop/samples').then((module) => module.SAMPLES),
+  dibs: () => import('../games/dibs/samples').then((module) => module.SAMPLES),
   [SHARED_PIECES]: () => import('../ui/samples').then((module) => module.SAMPLES),
 }
 

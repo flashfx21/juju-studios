@@ -180,6 +180,32 @@ describe('guessing', () => {
     expect(currentRound(state).guesses.bo).toBe(10)
   })
 
+  it('lets a locked-in guesser unlock and lock in a different guess while the round is open', () => {
+    let state = guess(newGame(), 'bo', 10)
+    state = rules.onInput(state, 'bo', { type: 'unlock' }, CTX)
+    expect(currentRound(state).guesses.bo).toBe(10)
+    state = guess(state, 'bo', 90)
+    expect(currentRound(state).guesses.bo).toBe(90)
+    expect(currentRound(state).changing).toEqual([])
+  })
+
+  it('waits for a guesser who is changing their guess, and counts the earlier guess when time runs out', () => {
+    let state = withTargets(newGame(), [50, 50, 50])
+    state = guess(state, 'bo', 50)
+    state = rules.onInput(state, 'bo', { type: 'unlock' }, CTX)
+    state = guess(state, 'cy', 40)
+    expect(state.phase).toBe('guessing')
+    state = rules.onTimer(state, CTX)
+    expect(currentRound(state).points).toEqual({ bo: 10, cy: 5 })
+  })
+
+  it('ignores an unlock from someone with no guess in, and after the reveal', () => {
+    const open = newGame()
+    expect(rules.onInput(open, 'bo', { type: 'unlock' }, CTX)).toBe(open)
+    const revealed = guess(guess(open, 'bo', 10), 'cy', 20)
+    expect(rules.onInput(revealed, 'bo', { type: 'unlock' }, CTX)).toBe(revealed)
+  })
+
   it.each([0, 101, 50.5, Number.NaN])('ignores an out-of-range or non-whole guess (%s)', (value) => {
     const start = newGame()
     expect(guess(start, 'bo', value)).toBe(start)

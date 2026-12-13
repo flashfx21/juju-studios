@@ -12,7 +12,7 @@ export const howToPlay: HowToPlay = {
   ],
   steps: [
     'A question appears: an old price, the year something happened, or a number like how many keys are on a piano.',
-    'Type your guess on your phone. Whole numbers only. You can change it until you tap Lock it in.',
+    "Type your guess on your phone. Whole numbers only. Tap Lock it in when you're sure. Change your mind while the clock is running? Tap Change guess.",
     'When everyone has locked in, or time runs out, the answer is revealed. A typed guess you never locked still counts.',
     "See how far off everyone was, with this round's points and the running totals. The host taps Next for the next question.",
     "The last round is Don't Go Over: the closest guess without going over wins. Go over and you bust.",

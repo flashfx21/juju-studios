@@ -70,6 +70,7 @@ function phone(start: PinDropState): ComponentType {
         secondsLeft={state.phase === 'guessing' ? SECONDS_LEFT : null}
         onPin={(pin) => apply({ type: 'pin', ...pin })}
         onLock={(pin) => apply({ type: 'lock', ...pin })}
+        onUnlock={() => apply({ type: 'unlock' })}
         onFlag={() => apply({ type: 'flag' })}
         onNext={() => setState(tick)}
         above={<RoundPhoto key={currentRound(state).photo.id} photo={currentRound(state).photo} />}

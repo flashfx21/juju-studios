@@ -141,6 +141,29 @@ describe('guessing', () => {
     expect(rules.onInput(state, 'zed', { type: 'lock', value: 5 }, ctx())).toBe(state)
   })
 
+  it('lets a locked-in player unlock while the question is open; the guess stays as typed', () => {
+    let state = rules.onInput(newGame(), 'ana', { type: 'lock', value: 130 }, ctx())
+    state = rules.onInput(state, 'ana', { type: 'unlock' }, ctx())
+    expect(currentRound(state).locked).toEqual([])
+    expect(currentRound(state).guesses.ana).toBe(130)
+    state = rules.onInput(state, 'ana', { type: 'draft', value: 140 }, ctx())
+    expect(currentRound(state).guesses.ana).toBe(140)
+  })
+
+  it('counts an unlocked guess as it stands when time runs out', () => {
+    let state = rules.onInput(newGame(), 'ana', { type: 'lock', value: 130 }, ctx())
+    state = rules.onInput(state, 'ana', { type: 'unlock' }, ctx())
+    state = rules.onTimer(state, ctx())
+    expect(currentRound(state).results!.ana.guess).toBe(130)
+  })
+
+  it('ignores an unlock from a player who has not locked in, and after the reveal', () => {
+    const open = rules.onInput(newGame(), 'ana', { type: 'draft', value: 5 }, ctx())
+    expect(rules.onInput(open, 'ana', { type: 'unlock' }, ctx())).toBe(open)
+    const revealed = rules.onTimer(rules.onInput(open, 'ana', { type: 'lock', value: 5 }, ctx()), ctx())
+    expect(rules.onInput(revealed, 'ana', { type: 'unlock' }, ctx())).toBe(revealed)
+  })
+
   it('reveals as soon as everyone has locked in', () => {
     let state = newGame()
     for (const p of PLAYERS) state = rules.onInput(state, p, { type: 'lock', value: 10 }, ctx())

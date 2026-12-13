@@ -158,6 +158,30 @@ describe('pins and lock-ins', () => {
     expect(currentRound(pin(state, 'ana', 10, 190)).pins.ana).toEqual({ lat: 10, lng: -170 })
   })
 
+  it('lets a locked-in player unlock while the round is open, keeping the pin where it was', () => {
+    let state = lock(pin(newGame(), 'ana', 10, 20), 'ana')
+    state = rules.onInput(state, 'ana', { type: 'unlock' }, CTX)
+    expect(currentRound(state).locked).not.toContain('ana')
+    expect(currentRound(state).pins.ana).toEqual({ lat: 10, lng: 20 })
+    state = pin(state, 'ana', 30, 40)
+    expect(currentRound(state).pins.ana).toEqual({ lat: 30, lng: 40 })
+  })
+
+  it('counts an unlocked pin where it stands when time runs out', () => {
+    let state = answersInParis(newGame())
+    state = lock(pin(state, 'ana', LONDON.lat, LONDON.lng), 'ana')
+    state = rules.onInput(state, 'ana', { type: 'unlock' }, CTX)
+    state = rules.onTimer(state, CTX)
+    expect(currentRound(state).results?.ana.km).toBeCloseTo(distanceKm(LONDON, PARIS))
+  })
+
+  it('ignores an unlock from a player who has not locked in, and after the reveal', () => {
+    const open = pin(newGame(), 'ana', 10, 20)
+    expect(rules.onInput(open, 'ana', { type: 'unlock' }, CTX)).toBe(open)
+    const revealed = rules.onTimer(lock(open, 'ana'), CTX)
+    expect(rules.onInput(revealed, 'ana', { type: 'unlock' }, CTX)).toBe(revealed)
+  })
+
   it('reveals early once everyone has locked in', () => {
     let state = newGame()
     for (const player of PLAYERS) state = lock(pin(state, player, 1, 1), player)

@@ -67,6 +67,7 @@ export function Playtest() {
         isHost
         onPin={(pin) => apply((s) => rules.onInput(s, YOU, { type: 'pin', ...pin }, context()))}
         onLock={(pin) => apply((s) => rules.onInput(s, YOU, { type: 'lock', ...pin }, context()))}
+        onUnlock={() => apply((s) => rules.onInput(s, YOU, { type: 'unlock' }, context()))}
         onFlag={() => apply((s) => rules.onInput(s, YOU, { type: 'flag' }, context()))}
         onNext={() => apply((s) => rules.onTimer(s, context()))}
         above={<RoundPhoto key={currentRound(state).photo.id} photo={currentRound(state).photo} />}

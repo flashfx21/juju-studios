@@ -48,6 +48,7 @@ export function Playtest() {
             isHost
             onDraft={(value) => setState(rules.onInput(state, YOU, value === null ? { type: 'clear' } : { type: 'draft', value }, context()))}
             onLock={(value) => setState(rules.onInput(state, YOU, { type: 'lock', value }, context()))}
+            onUnlock={() => setState(rules.onInput(state, YOU, { type: 'unlock' }, context()))}
             onNext={() => setState(rules.onTimer(state, context()))}
             summaryAction={
               <button type="button" className="phone-button" data-testid="zi-play-again" onClick={() => setState(null)}>

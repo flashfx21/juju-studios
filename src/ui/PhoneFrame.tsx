@@ -1,6 +1,6 @@
 // ABOUTME: The page around every phone screen: portrait layout, the style's background, and spacing from the design.
-// ABOUTME: With cardTag, the rec room wraps the screen in its cream card; with fit, it never scrolls; the top row holds the menu and badge.
-import { useContext, type ReactNode } from 'react'
+// ABOUTME: With cardTag, the rec room wraps the screen in its cream card; with fit, it never scrolls or zooms; the top row holds the menu and badge.
+import { useContext, useEffect, type ReactNode } from 'react'
 import { ExitGameItem } from './ExitGameItem'
 import { FrameTop } from './FrameMenu'
 import { GameExitContext } from './gameExit'
@@ -17,6 +17,15 @@ interface PhoneFrameProps {
 
 export function PhoneFrame({ label, cardTag, fit, children }: PhoneFrameProps) {
   const inGame = useContext(GameExitContext) !== null
+
+  // iPhones zoom the whole page on a pinch whatever the CSS says, unless the pinch gesture itself is refused.
+  useEffect(() => {
+    if (!fit) return
+    const refuse = (event: Event) => event.preventDefault()
+    document.addEventListener('gesturestart', refuse)
+    return () => document.removeEventListener('gesturestart', refuse)
+  }, [fit])
+
   const screen = <FrameTop fixedItems={inGame ? <ExitGameItem /> : undefined}>{children}</FrameTop>
   return (
     <main

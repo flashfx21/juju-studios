@@ -30,6 +30,8 @@ interface PhoneScreenProps {
   onPin: (pin: Pin) => void
   /** Locks in this pin: the one on this phone's map, which the host may not have yet. */
   onLock: (pin: Pin) => void
+  /** Takes a lock-in back while the round is still open, so the pin can move again. */
+  onUnlock: () => void
   onFlag: () => void
   onNext: () => void
   /** Shown above the map, such as the playtest's stand-in for the TV photo. */
@@ -70,7 +72,7 @@ function GuessingInfo({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | '
   )
 }
 
-function Guessing({ state, player, looks, onPin, onLock }: PhoneScreenProps) {
+function Guessing({ state, player, looks, onPin, onLock, onUnlock }: PhoneScreenProps) {
   const round = currentRound(state)
   const mapPlayers = useMapPlayers(state, looks)
   // The pin on this phone's map shows and can be locked at once, before the host's copy comes back.
@@ -103,7 +105,11 @@ function Guessing({ state, player, looks, onPin, onLock }: PhoneScreenProps) {
         <p className="pd-status" role="status" data-testid="pd-status">
           {status}
         </p>
-        {!locked && (
+        {locked ? (
+          <button type="button" className="phone-button phone-button--secondary pd-actions__button" data-testid="pd-unlock" onClick={onUnlock}>
+            Change pin
+          </button>
+        ) : (
           <button
             type="button"
             className="phone-button pd-actions__button"
