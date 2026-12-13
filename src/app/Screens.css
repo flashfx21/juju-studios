@@ -1,0 +1,159 @@
+/* ABOUTME: The admin Screens page: a plain tool layout (controls, the list of moments, the previews), the same in every lobby style */
+/* ABOUTME: so the previews are the only styled thing on the page. */
+.screens {
+  min-height: 100dvh;
+  padding: 16px 20px 40px;
+  background: #1b1d21;
+  color: #f1f1ee;
+  font: 15px/1.4 system-ui, sans-serif;
+}
+
+.screens a {
+  color: #9fd0ff;
+}
+
+.screens :focus-visible {
+  outline: 3px solid #ffd84d;
+  outline-offset: 2px;
+}
+
+.screens__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+  margin-bottom: 12px;
+}
+
+.screens__title {
+  margin: 0;
+  font-size: 22px;
+}
+
+.screens__intro {
+  margin: 0;
+  flex: 1 1 260px;
+  color: #c9cbd0;
+}
+
+.screens__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.screens__row .screens__row {
+  margin-bottom: 0;
+}
+
+.screens__chip {
+  padding: 6px 12px;
+  border: 1px solid #6b7079;
+  border-radius: 6px;
+  background: #2a2d33;
+  color: #f1f1ee;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.screens a.screens__chip {
+  color: #f1f1ee;
+}
+
+.screens__chip[aria-current],
+.screens__sample[aria-current] {
+  border-color: #ffd84d;
+  background: #ffd84d;
+  color: #1b1d21;
+  font-weight: 700;
+}
+
+.screens a.screens__chip[aria-current],
+.screens a.screens__sample[aria-current] {
+  color: #1b1d21;
+}
+
+.screens__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-inline: 8px 0;
+}
+
+.screens__field select {
+  padding: 5px 8px;
+  font: inherit;
+}
+
+.screens__body {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+
+.screens__samples {
+  display: flex;
+  flex: 0 0 230px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.screens__sample {
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.screens a.screens__sample {
+  color: #f1f1ee;
+}
+
+.screens__sample:hover {
+  border-color: #6b7079;
+}
+
+.screens__previews {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 20px;
+  min-width: 0;
+}
+
+.screens__preview {
+  margin: 0;
+}
+
+.screens__preview figcaption {
+  margin-bottom: 6px;
+  color: #c9cbd0;
+}
+
+.screens__frame {
+  overflow: hidden;
+  border: 1px solid #6b7079;
+  background: #000;
+}
+
+.screens__frame iframe {
+  display: block;
+  border: 0;
+  transform-origin: top left;
+}
+
+/* A narrow window stacks the list of moments above the previews. */
+@media (max-width: 760px) {
+  .screens__body {
+    flex-direction: column;
+  }
+
+  .screens__samples {
+    flex-basis: auto;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+}

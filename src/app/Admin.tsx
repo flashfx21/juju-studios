@@ -162,6 +162,9 @@ function AdminPage({ selfUid, style, onStyleChange }: { selfUid: string } & Admi
         <a href={href('home')} data-testid="admin-back">
           Home
         </a>
+        <a href={href('screens')} data-testid="admin-screens">
+          Screens
+        </a>
       </MenuItems>
     </PhoneFrame>
   )
