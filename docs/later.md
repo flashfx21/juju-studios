@@ -10,9 +10,10 @@ Ideas and features deliberately left out for now. Each line says why it waits.
 ## Waiting on another piece
 
 - **Dec 11 game-night feedback, still open** (Dec 13, 2026):
-  - **Dibs challenge reform.** Today's challenge rules become a pre-game "Chaos mode" setting and a reformed version becomes the default. Waiting on Julian's description of the reform.
   - **Dibs point values.** The Dibs bonus (+1 per player who gets Taken on your answer) is a placeholder; Julian wants to revisit points per action.
-  - **Round results in the other four games.** Pin Drop, Dial It In, Zero In and Dibs use the shared result block (`src/games/room/RoundSummary.tsx`). Chainword, Sketch Showdown, Don't Jinx It and No Filler still have their own; seen in the audit: Don't Jinx It's Next turn button fills the rest of the screen and its arcade title and score wrap; Sketch Showdown shows "You draw" or "You guess" on the vote and game-over screens; Chainword's phone clock keeps counting after everyone finishes; Zero In writes "1 hearts"; Dibs orders tied players differently on the phone and the TV.
+  - **Left from the results audit.** Chainword's phone clock may keep counting after everyone finishes (read from the code); Dibs orders tied players differently on the phone and the TV; no sample screens yet for Don't Jinx It with two clues each, No Filler's sudden-death reveal or Sketch Showdown's "You got it".
+  - **Teams.** A host reload on the roster screen resets Turns, Pace and Guesses per drawing (they live on the host's phone); storing them with the roster would fix it. The live flow has not been played in a real room.
+  - **Dibs.** On a 375x548 phone in the rec room style the line under the vote buttons is cut off; the solo playtest reads "You's challenge failed".
   - **Clock.** Every phone clock is the shared one or, for No Filler's big speaking clock, the same alert color. TV clocks were not touched.
   - **Page zoom on iPhones.** Game screens refuse a pinch or double-tap zoom (`PhoneFrame` with `fit`); not yet checked on a real iPhone. A page already zoomed before a game starts can't be zoomed back out from the game screen.
   - **Samples that copy room markup.** Dial It In's and Chainword's samples repeat pieces that live in `Together.tsx` (the clock line, Next round, the finished list). Exporting those pieces with plain props would stop them drifting.
