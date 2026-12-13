@@ -2,6 +2,7 @@
 // ABOUTME: timeline, stopped at each moment worth checking. Typing on a sample carries on with the real rules.
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { seededRandom } from '../../engine/seededRandom'
+import { PhoneClock } from '../room/PhoneClock'
 import { PlayerDot } from '../room/RoomPage'
 import { SAMPLE_ME, samplePlayerIds, useSampleLooks } from '../room/samplePlayers'
 import { TvFrame } from '../room/TvFrame'
@@ -144,9 +145,7 @@ function finishedCount(shared: Record<PlayerId, Progress>): number {
 function infoLine(shared: Record<PlayerId, Progress>, now: number): ReactNode {
   return (
     <p className="cwt-info" data-testid="cwt-info">
-      <span role="timer" data-testid="cwt-clock">
-        {timeText(secondsLeftAt(now) * 1000)} left
-      </span>
+      <PhoneClock secondsLeft={secondsLeftAt(now)} testId="cwt-clock" text={timeText(secondsLeftAt(now) * 1000)} />
       <span role="status" data-testid="cwt-finished">
         {finishedCount(shared)} of {PLAYERS.length} done
       </span>

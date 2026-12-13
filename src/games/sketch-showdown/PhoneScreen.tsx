@@ -2,6 +2,7 @@
 // ABOUTME: and guess box, the team guess strip, the reveal of both drawings, the sudden-death vote and the result. Takes only playerView().
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
+import { PhoneClock } from '../room/PhoneClock'
 import { cleanAnswer } from '../../engine/textMatch'
 import { SketchCanvas } from './SketchCanvas'
 import { BRUSH_SIZES, SWATCHES, TEAM_INDEXES, TOOLS, type BrushSize, type PlayerView, type Stroke, type TeamGuess, type TeamIndex, type Tool } from './rules'
@@ -483,9 +484,7 @@ export function PhoneScreen(props: PhoneScreenProps) {
           </span>
         )}
         {props.secondsLeft != null && (
-          <span className="ss-top__round" role="timer" aria-live={props.secondsLeft <= 10 ? 'polite' : 'off'} data-testid="ss-clock">
-            {props.secondsLeft} s
-          </span>
+          <PhoneClock secondsLeft={props.secondsLeft} testId="ss-clock" />
         )}
       </div>
       <p className="ss-role">

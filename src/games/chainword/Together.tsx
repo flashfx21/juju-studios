@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { clearPlay, startPlay, writePlay, writeProgress, type Room } from '../../engine/net/rooms'
 import { sharedNow } from '../../engine/net/clock'
+import { PhoneClock } from '../room/PhoneClock'
 import { recentlyDealt, rememberDealt } from '../../engine/recentlyDealt'
 import { OptionRow } from '../../ui/OptionRow'
 import { botFor } from '../room/bots'
@@ -203,9 +204,7 @@ function InfoLine({ room, play }: { room: Room; play: ChainPlay }) {
   return (
     <p className="cwt-info" data-testid="cwt-info">
       {secondsLeft !== null && (
-        <span role="timer" aria-live={secondsLeft <= 30 && secondsLeft % 10 === 0 ? 'polite' : 'off'} data-testid="cwt-clock">
-          {timeText(secondsLeft * 1000)} left
-        </span>
+        <PhoneClock secondsLeft={secondsLeft} testId="cwt-clock" text={timeText(secondsLeft * 1000)} />
       )}
       <span role="status" data-testid="cwt-finished">
         {finished} of {play.players.length} done

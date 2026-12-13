@@ -3,6 +3,7 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { MenuItems } from '../../ui/FrameMenu'
 import type { PlayerId } from '../types'
+import { PhoneClock } from '../room/PhoneClock'
 import {
   DIFFICULTY_NAMES,
   nameList,
@@ -331,9 +332,7 @@ function Info({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | 'secondsL
     <p className="nf-info" data-testid="nf-info">
       <span>{STEP_NAMES[state.phase]}</span>
       {clocked && (
-        <span role="timer" aria-live="off" data-testid="nf-small-clock">
-          {secondsLeft} s left
-        </span>
+        <PhoneClock secondsLeft={secondsLeft} testId="nf-small-clock" lowAt={3} />
       )}
     </p>
   )

@@ -1,0 +1,48 @@
+/* ABOUTME: The phone countdown: always on the style's alert color so it stands out from the words around it, */
+/* ABOUTME: and flashing between its two colors in the last seconds (still, with a ring, when motion is reduced). */
+
+.phone-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 8px;
+  background: var(--color-danger);
+  color: var(--color-danger-ink);
+  font-family: var(--font-label);
+  font-size: 19px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.phone-clock__mark {
+  flex: none;
+  width: 1em;
+  height: 1em;
+}
+
+.phone-clock[data-low] {
+  outline: 3px solid var(--color-danger);
+  outline-offset: 2px;
+  animation: phone-clock-flash 1s steps(1) infinite;
+}
+
+@keyframes phone-clock-flash {
+  50% {
+    background: var(--color-danger-ink);
+    color: var(--color-danger);
+  }
+}
+
+:root[data-theme='arcade'] .phone-clock {
+  font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone-clock[data-low] {
+    animation: none;
+  }
+}

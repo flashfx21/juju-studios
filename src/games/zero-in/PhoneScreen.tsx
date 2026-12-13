@@ -2,6 +2,7 @@
 // ABOUTME: round points and totals under the host's one Next button, the final round's don't-go-over warning, and the final standings.
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
+import { PhoneClock } from '../room/PhoneClock'
 import { amountText, distanceText, placeText, readGuess, tidyTyped } from './format'
 import { currentRound, finalIsNext, roundOrder, rules, totals, type Question, type RoundResult, type ZeroInState } from './rules'
 import { HIDDEN_GUESS } from './roomViews'
@@ -318,9 +319,7 @@ function GuessingInfo({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | '
   return (
     <p className="zi-info" data-testid="zi-info">
       {secondsLeft !== undefined && secondsLeft !== null && (
-        <span role="timer" aria-live={secondsLeft <= 5 ? 'polite' : 'off'} data-testid="zi-clock">
-          {secondsLeft} s left
-        </span>
+        <PhoneClock secondsLeft={secondsLeft} testId="zi-clock" />
       )}
       <span role="status" data-testid="zi-locked-count">
         {currentRound(state).locked.length} of {state.players.length} locked in

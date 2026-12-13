@@ -3,6 +3,7 @@
 import { useState, type ComponentType } from 'react'
 import { seededRandom } from '../../engine/seededRandom'
 import { SAMPLE_ME, SAMPLE_NAMES, sampleContext, samplePlayerIds, useSampleLooks } from '../room/samplePlayers'
+import { PhoneClock } from '../room/PhoneClock'
 import { TvFrame } from '../room/TvFrame'
 import type { ScreenSample } from '../screenSamples'
 import type { PlayerId } from '../types'
@@ -101,8 +102,8 @@ function phone(start: DialItInState, secondsLeft: number): ComponentType {
         onGuess={(value) => setState((s) => guess(s, SAMPLE_ME, value))}
         onUnlock={() => setState((s) => rules.onInput(s, SAMPLE_ME, { type: 'unlock' }, sampleContext()))}
         guessingNote={
-          <p className="diit-clock" role="timer" aria-live={secondsLeft <= 10 ? 'polite' : 'off'} data-testid="diit-clock">
-            {secondsLeft} s left
+          <p className="diit-clock">
+            <PhoneClock secondsLeft={secondsLeft} testId="diit-clock" />
           </p>
         }
         revealAction={

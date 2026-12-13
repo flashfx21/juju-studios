@@ -19,6 +19,7 @@ import { seededRandom } from '../../engine/seededRandom'
 import { OptionRow } from '../../ui/OptionRow'
 import { botFor } from '../room/bots'
 import { EndGameEarly } from '../room/EndGameEarly'
+import { PhoneClock } from '../room/PhoneClock'
 import { isPractice, saveFinishedGame } from '../room/saveFinishedGame'
 import { BackToLobby, PracticeNote, RoomPage, WaitingRoom, type RoomScreenProps } from '../room/RoomPage'
 import { usePlayerLooks } from '../room/usePlayerLooks'
@@ -159,8 +160,8 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         onUnlock={() => send({ type: 'unlock' })}
         guessingNote={
           secondsLeft !== null && (
-            <p className="diit-clock" role="timer" aria-live={secondsLeft <= 10 ? 'polite' : 'off'} data-testid="diit-clock">
-              {secondsLeft} s left
+            <p className="diit-clock">
+              <PhoneClock secondsLeft={secondsLeft} testId="diit-clock" />
             </p>
           )
         }

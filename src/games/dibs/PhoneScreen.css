@@ -41,11 +41,6 @@
   text-transform: uppercase;
 }
 
-.db-info [data-low] {
-  font-weight: 700;
-  text-decoration: underline;
-}
-
 .db-headline {
   margin: 0;
   font-family: var(--font-display);

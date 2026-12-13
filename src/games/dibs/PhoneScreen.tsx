@@ -2,6 +2,7 @@
 // ABOUTME: with challenges, the votes and verdicts, the round's points with the host's Next, and the final standings.
 import { useEffect, useState, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
+import { PhoneClock } from '../room/PhoneClock'
 import {
   canDealAgain,
   CHALLENGES_PER_ROUND,
@@ -557,9 +558,7 @@ function Info({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | 'secondsL
     <p className="db-info" data-testid="db-info">
       <span>{STEP_NAMES[state.phase]}</span>
       {secondsLeft !== undefined && secondsLeft !== null && (
-        <span role="timer" aria-live={secondsLeft <= 5 ? 'polite' : 'off'} data-testid="db-clock" data-low={secondsLeft <= 5 ? 'true' : undefined}>
-          {secondsLeft} s left
-        </span>
+        <PhoneClock secondsLeft={secondsLeft} testId="db-clock" lowAt={5} />
       )}
     </p>
   )

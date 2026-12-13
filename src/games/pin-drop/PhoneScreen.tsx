@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from 'react'
 import type { PlayerSymbolId } from '../../ui/playerSymbols'
 import type { PlayerId } from '../types'
+import { PhoneClock } from '../room/PhoneClock'
 import { distanceText } from './format'
 import { PinMap } from './PinMap'
 import { currentRound, rules, totals, type Pin, type PinDropState } from './rules'
@@ -61,9 +62,7 @@ function GuessingInfo({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | '
   return (
     <p className="pd-info" data-testid="pd-info">
       {secondsLeft !== undefined && secondsLeft !== null && (
-        <span role="timer" aria-live={secondsLeft <= 10 ? 'polite' : 'off'} data-testid="pd-clock">
-          {secondsLeft} s left
-        </span>
+        <PhoneClock secondsLeft={secondsLeft} testId="pd-clock" />
       )}
       <span role="status" data-testid="pd-locked-count">
         {lockedCount} of {state.players.length} locked in
