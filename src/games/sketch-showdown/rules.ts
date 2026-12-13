@@ -16,15 +16,23 @@ export const CLUES: readonly Clue[] = cluePack.clues
 export type Turns = 'once' | 'twice'
 
 export const TURNS: readonly Turns[] = ['once', 'twice']
+
+/** How many guesses each guesser gets per drawing. */
+export type GuessLimit = 'unlimited' | 'three' | 'one'
+
+export const GUESS_LIMITS: readonly GuessLimit[] = ['unlimited', 'three', 'one']
+export const GUESSES_ALLOWED: Record<GuessLimit, number> = { unlimited: Infinity, three: 3, one: 1 }
 export { PACES, type Pace }
 
 export interface SketchShowdownSettings {
   /** Everyone draws once, or twice. */
   turns: Turns
   pace: Pace
+  /** Guesses per guesser per drawing, so a careful guess can beat a burst of quick ones. */
+  guessLimit: GuessLimit
 }
 
-export const DEFAULT_SETTINGS: SketchShowdownSettings = { turns: 'once', pace: DEFAULT_PACE }
+export const DEFAULT_SETTINGS: SketchShowdownSettings = { turns: 'once', pace: DEFAULT_PACE, guessLimit: 'unlimited' }
 
 /** Seconds a race lasts at each pace. */
 export const RACE_SECONDS: Record<Pace, number> = { quick: 90, normal: 120, relaxed: 180 }
@@ -161,7 +169,15 @@ export function phaseSeconds(state: SketchShowdownState): number | null {
 }
 
 /** Why a guess can't be sent right now, or null if it can. The phone shows this; the rules ignore refused guesses. */
-export type GuessProblem = 'locked-out' | 'already-guessed' | 'empty' | 'not-guessing'
+export type GuessProblem = 'locked-out' | 'already-guessed' | 'empty' | 'not-guessing' | 'out-of-guesses'
+
+/** Guesses this player has left on the current drawing; Infinity when guesses aren't limited. */
+export function guessesLeft(state: SketchShowdownState, player: PlayerId): number {
+  const team = teamOf(state, player)
+  if (team === null) return 0
+  const used = currentRound(state).guesses[team].filter((guess) => guess.player === player).length
+  return Math.max(0, GUESSES_ALLOWED[state.settings.guessLimit] - used)
+}
 
 export function guessProblem(state: SketchShowdownState, player: PlayerId, text: string, now: number): GuessProblem | null {
   const team = teamOf(state, player)
@@ -171,6 +187,7 @@ export function guessProblem(state: SketchShowdownState, player: PlayerId, text:
   }
   const cleaned = cleanAnswer(text)
   if (!cleaned) return 'empty'
+  if (guessesLeft(state, player) === 0) return 'out-of-guesses'
   if (now < (round.lockedUntil[player] ?? 0)) return 'locked-out'
   if (round.guesses[team].some((guess) => cleanAnswer(guess.text) === cleaned)) return 'already-guessed'
   return null
@@ -274,7 +291,10 @@ function guess(state: SketchShowdownState, player: PlayerId, text: string, ctx: 
   if (guessMatches(text, round.clue!, isWord)) {
     return { ...withRound(state, { guesses, winner: team, winningGuess: entry }), phase: 'reveal' as const }
   }
-  return withRound(state, { guesses, lockedUntil: { ...round.lockedUntil, [player]: ctx.now + LOCKOUT_MS } })
+  const next = withRound(state, { guesses, lockedUntil: { ...round.lockedUntil, [player]: ctx.now + LOCKOUT_MS } })
+  // With guesses limited, the race is over once nobody on either team has a guess left.
+  const guessers = next.teams.flatMap((members, t) => members.filter((member) => member !== round.drawers[t]))
+  return guessers.every((guesser) => guessesLeft(next, guesser) === 0) ? { ...next, phase: 'reveal' as const } : next
 }
 
 /** Most votes wins; a tied vote, or no votes, is a random pick among the tied (or the whole team). */
@@ -420,6 +440,8 @@ export interface PlayerView {
   howChosen: HowChosen | null
   startedAt: number | null
   lockedUntil: number
+  /** Guesses you have left on this drawing; null when guesses aren't limited. */
+  guessesLeft: number | null
   winner: TeamIndex | null
   winningGuess: TeamGuess | null
   wins: [number, number]
@@ -452,6 +474,7 @@ export function playerView(state: SketchShowdownState, player: PlayerId): Player
     howChosen: drawing || revealed ? round.howChosen : null,
     startedAt: round.startedAt,
     lockedUntil: round.lockedUntil[player] ?? 0,
+    guessesLeft: state.settings.guessLimit === 'unlimited' ? null : guessesLeft(state, player),
     winner: round.winner,
     winningGuess: round.winningGuess,
     wins: roundWins(state),

@@ -13,6 +13,7 @@ import {
   COUNTDOWN_SECONDS,
   currentRound,
   DEFAULT_SETTINGS,
+  type GuessLimit,
   playerView,
   sketchShowdownRules,
   TEAM_INDEXES,
@@ -232,6 +233,11 @@ function sample(id: string, name: string, at: Moment, options: SampleOptions = {
 
 const game = moments()
 
+/** The same moment in a game where the host limited guesses per drawing. */
+function limited(at: Moment, guessLimit: GuessLimit): Moment {
+  return { ...at, state: { ...at.state, settings: { ...at.state.settings, guessLimit } } }
+}
+
 function roundOf(round: RoundMoments): string {
   return `round ${round.pick.state.rounds.length}`
 }
@@ -242,6 +248,8 @@ export const SAMPLES: ScreenSample[] = [
   sample('countdown', 'Countdown as the drawer, 3 seconds left', game.drawing.countdown),
   sample('race-drawer', 'Race as the drawer: tools, a drawing and the team guess strip', game.drawing.race),
   sample('race-guesser', `Race as a guesser, wrong guesses in the strip (${roundOf(game.guessing)})`, game.guessing.race),
+  sample('race-limit', 'Race as a guesser, 3 guesses each: guesses left', limited(game.guessing.race, 'three')),
+  sample('race-limit-one', 'Race as a guesser, 1 guess each', limited(game.guessing.race, 'one')),
   sample('race-locked', 'Race as a guesser, just guessed wrong: locked out for 2 seconds', game.guessing.race, { firstGuess: game.guessing.spareGuess }),
   sample('reveal-won', `Reveal: my team got it (${roundOf(game.won)})`, game.won.reveal),
   sample('reveal-lost', `Reveal: the other team got it (${roundOf(game.lost)})`, game.lost.reveal),

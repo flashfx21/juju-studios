@@ -42,6 +42,7 @@ const PROBLEM_TEXT = {
   'already-guessed': 'Already guessed',
   empty: 'Type a guess',
   'not-guessing': 'Not guessing right now',
+  'out-of-guesses': 'No guesses left on this drawing',
 }
 
 function context(): RulesContext {

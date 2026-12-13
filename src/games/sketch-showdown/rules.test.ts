@@ -11,6 +11,7 @@ import {
   CLUES,
   currentRound,
   DEFAULT_SETTINGS,
+  guessesLeft,
   guessProblem,
   inkUsed,
   LOCKOUT_MS,
@@ -227,6 +228,39 @@ describe('guessing', () => {
     expect(guessProblem(state, player, 'apple', 2000 + LOCKOUT_MS - 1)).toBe('locked-out')
     expect(send(state, player, 'apple', 2000 + LOCKOUT_MS - 1)).toBe(state)
     expect(guessProblem(state, player, 'apple', 2000 + LOCKOUT_MS)).toBeNull()
+  })
+
+  it('limits each guesser to the guesses the host set, per drawing', () => {
+    const race = racing(newGame({ guessLimit: 'one' }))
+    const player = guesserOn(race, 0)
+    expect(guessesLeft(race, player)).toBe(1)
+    const state = send(race, player, 'banana', 2000)
+    expect(guessesLeft(state, player)).toBe(0)
+    expect(guessProblem(state, player, 'apple', 2000 + LOCKOUT_MS)).toBe('out-of-guesses')
+    expect(send(state, player, 'apple', 2000 + LOCKOUT_MS)).toBe(state)
+    expect(playerView(state, player).guessesLeft).toBe(0)
+    expect(playerView(racing(newGame()), player).guessesLeft).toBeNull()
+  })
+
+  it('ends the race with no winner once every guesser on both teams is out of guesses', () => {
+    let state = racing(newGame({ guessLimit: 'one' }))
+    const guessers = state.teams.flatMap((members, t) => members.filter((p) => p !== currentRound(state).drawers[t]))
+    guessers.forEach((player, i) => {
+      expect(state.phase).toBe('race')
+      state = send(state, player, `wrong guess ${i}`, 2000 + i)
+    })
+    expect(state.phase).toBe('reveal')
+    expect(currentRound(state).winner).toBeNull()
+  })
+
+  it('gives everyone their guesses back on the next drawing', () => {
+    let state = racing(newGame({ guessLimit: 'three' }))
+    const player = guesserOn(state, 0)
+    state = send(state, player, 'banana', 2000)
+    expect(guessesLeft(state, player)).toBe(2)
+    state = rules.onTimer(rules.onTimer(state, at(200000)), at(200000))
+    const next = state.teams[0].find((p) => p !== currentRound(state).drawers[0])!
+    expect(guessesLeft(state, next)).toBe(3)
   })
 
   it("refuses a guess a teammate already sent, with no lockout, but not the other team's", () => {

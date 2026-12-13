@@ -39,7 +39,7 @@ function starPoints(cx: number, cy: number, outer: number, inner: number): strin
 }
 
 /** Circles of radius `size` spaced evenly on a ring around (cx, cy), such as the tufts of a mane. */
-function ringOfCircles(cx: number, cy: number, ring: number, size: number, count: number): string {
+export function ringOfCircles(cx: number, cy: number, ring: number, size: number, count: number): string {
   return Array.from({ length: count }, (_, i) => {
     const angle = (i * 2 * Math.PI) / count
     return `<circle cx="${(cx + ring * Math.cos(angle)).toFixed(2)}" cy="${(cy + ring * Math.sin(angle)).toFixed(2)}" r="${size}"/>`
@@ -232,7 +232,10 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
   },
 }
 
-export const PLAYER_SYMBOL_IDS = Object.keys(PLAYER_SYMBOLS) as PlayerSymbolId[]
+/** Every symbol, in alphabetical order by name: the order the picker shows them in. */
+export const PLAYER_SYMBOL_IDS = (Object.keys(PLAYER_SYMBOLS) as PlayerSymbolId[]).sort((a, b) =>
+  PLAYER_SYMBOLS[a].name.localeCompare(PLAYER_SYMBOLS[b].name),
+)
 
 export function isPlayerSymbolId(value: unknown): value is PlayerSymbolId {
   return typeof value === 'string' && value in PLAYER_SYMBOLS

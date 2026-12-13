@@ -45,6 +45,8 @@ import {
   teamOf,
   TEAM_INDEXES,
   TURNS,
+  GUESS_LIMITS,
+  type GuessLimit,
   tvView,
   type Phase,
   type PlayerView,
@@ -57,6 +59,7 @@ import {
 } from './rules'
 
 const TURN_NAMES: Record<Turns, string> = { once: 'Draw once', twice: 'Draw twice' }
+const GUESS_LIMIT_NAMES: Record<GuessLimit, string> = { unlimited: 'No limit', three: '3 each', one: '1 each' }
 const PACE_NAMES = paceLabels(RACE_SECONDS)
 
 /** Setting up and ranking a finished game check no guesses, so they need no word list. */
@@ -134,6 +137,13 @@ function SketchWaitingRoom({ room, isHost }: RoomScreenProps) {
         <>
           <OptionRow label="Turns" options={TURNS} names={TURN_NAMES} value={settings.turns} onChoose={(turns) => setSettings({ ...settings, turns })} />
           <OptionRow label="Pace" options={PACES} names={PACE_NAMES} value={settings.pace} onChoose={(pace) => setSettings({ ...settings, pace })} />
+          <OptionRow
+            label="Guesses per drawing"
+            options={GUESS_LIMITS}
+            names={GUESS_LIMIT_NAMES}
+            value={settings.guessLimit}
+            onChoose={(guessLimit) => setSettings({ ...settings, guessLimit })}
+          />
           <p className="room-status">
             Teams are picked at random when the game starts. Bots can't draw, so they play as their own team. With 2 or 3 people and no bots, 2 bots
             join as the other team.

@@ -219,11 +219,13 @@ function GuessRace({ view, names, onGuess }: PhoneScreenProps) {
   const lockedOut = useLockedOut(view.lockedUntil)
   const guesses = view.guesses[view.team] ?? []
   const drawer = view.drawers[view.team]
+  const out = view.guessesLeft === 0
 
   function submit(event: FormEvent) {
     event.preventDefault()
     const cleaned = cleanAnswer(typed)
     setTyped('')
+    if (out) return
     if (!cleaned) setNote('Type a guess')
     else if (lockedOut) setNote('Wait: locked out for 2 seconds after a wrong guess')
     else if (guesses.some((guess) => cleanAnswer(guess.text) === cleaned)) setNote('Already guessed')
@@ -261,13 +263,18 @@ function GuessRace({ view, names, onGuess }: PhoneScreenProps) {
           data-testid="ss-guess-input"
           onChange={(event) => setTyped(event.target.value)}
         />
-        <button type="submit" className="phone-button ss-guess__send" data-testid="ss-guess-send" aria-disabled={lockedOut ? 'true' : undefined}>
+        <button type="submit" className="phone-button ss-guess__send" data-testid="ss-guess-send" aria-disabled={lockedOut || out ? 'true' : undefined}>
           Guess
         </button>
       </form>
       <p className="ss-status" role="status" data-testid="ss-guess-note">
-        {lockedOut ? 'Locked out for 2 seconds after a wrong guess' : note}
+        {out ? 'No guesses left on this drawing. Your teammates can still get it.' : lockedOut ? 'Locked out for 2 seconds after a wrong guess' : note}
       </p>
+      {view.guessesLeft !== null && !out && (
+        <p className="ss-status ss-guesses-left" data-testid="ss-guesses-left">
+          {view.guessesLeft === 1 ? '1 guess left: make it count' : `${view.guessesLeft} guesses left`}
+        </p>
+      )}
     </>
   )
 }
