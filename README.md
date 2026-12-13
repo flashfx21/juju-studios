@@ -113,6 +113,10 @@ An admin is a signed-in account with `admins/{uid}: true` in the database. There
 
 **Who can do what.** Anyone who has signed up (a verified email and a profile) can join a room by its code and play whatever that room plays. **Host** (`hosts/{uid}`, set on the Admin Players tab) lets a player open rooms, and so save their results; the rules refuse a room from anyone else. **Playtest** (`playtesters/{uid}`) shows a player the games still in testing: Solo play, and the rooms they open are marked `testing`, which puts those games in the lobby for everyone in the room. A host without Playtest gets a lobby with no games until a game is released. Admins always have both.
 
+### Screens page
+
+Admins can open `#/screens` (linked from the Admin page's menu) to see any game screen without playing a game: pick a game, a moment ("Round result, round 3") and phone or TV, and the real screen shows in all three styles side by side, at a choice of phone sizes. Buttons inside a preview play on with the real rules. Each game lists its moments in `src/games/<game-id>/samples.tsx`, built by driving the real rules with seeded moves; `src/app/sampleGames.ts` lists the games. On a development server (`npm run dev`) the page opens without signing in. Samples are made-up games drawn on the device: nothing is read from or written to the database.
+
 ## Deploy
 
 Every push to `main` runs `.github/workflows/deploy.yml`, which lints, builds and publishes `dist/` to GitHub Pages. Progress shows under the repo's **Actions** tab. The build reads the Firebase settings from the repo's Actions secrets (the same `VITE_FIREBASE_*` lines as `.env.local`); after changing `.env.local`, run `gh secret set -f .env.local` to update them.
