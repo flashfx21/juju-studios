@@ -1,0 +1,101 @@
+/* ABOUTME: The round result block: two labeled facts (right answer, your answer) over the points earned, which sit in the */
+/* ABOUTME: block's own colors swapped so they are the first thing seen. Colors come from the style's card tokens. */
+
+.round-summary {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--color-secondary);
+  color: var(--color-secondary-ink);
+  box-shadow: var(--shadow-card);
+}
+
+.round-summary__facts {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: 12px;
+}
+
+.round-summary__fact {
+  min-width: 0;
+}
+
+.round-summary__label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.round-summary__value {
+  margin: 2px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.round-summary__note {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.round-summary__score {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The figure the player is looking for: the block's two colors swapped. */
+.round-summary__earned {
+  flex: none;
+  min-width: 2.2em;
+  padding: 4px 12px;
+  background: var(--color-secondary-ink);
+  color: var(--color-secondary);
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.round-summary__words {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.round-summary__total {
+  font-weight: 700;
+}
+
+:root[data-theme='arcade'] .round-summary {
+  border: 2px solid currentColor;
+}
+
+:root[data-theme='arcade'] .round-summary__value {
+  font-size: 15px;
+}
+
+:root[data-theme='arcade'] .round-summary__earned {
+  font-size: 20px;
+}
+
+:root[data-theme='arcade'] .round-summary__words,
+:root[data-theme='arcade'] .round-summary__note {
+  font-size: 12px;
+}
+
+:root[data-theme='arcade'] .round-summary__label {
+  font-size: 10px;
+}

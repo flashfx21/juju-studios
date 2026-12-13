@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
+import { RoundSummary } from '../room/RoundSummary'
 import { amountText, distanceText, placeText, readGuess, tidyTyped } from './format'
 import { currentRound, finalIsNext, roundOrder, rules, totals, type Question, type RoundResult, type ZeroInState } from './rules'
 import { HIDDEN_GUESS } from './roomViews'
@@ -248,23 +249,24 @@ function Reveal(props: PhoneScreenProps) {
   const round = currentRound(state)
   const mine = round.results![player]
   const everyoneBust = round.final && state.players.every((id) => round.results![id].bust || round.results![id].guess === null)
-  let headline: string
-  if (!mine) headline = 'The answer'
-  else if (mine.guess === null) headline = "Time's up: no guess"
-  else if (mine.bust) headline = `Bust! ${amountText(mine.guess, round.question)} went over`
-  else if (mine.exact) headline = `On the Mark! ${pointsText(mine.points)}`
-  else headline = `${distanceText(mine.distance!, round.question)}: ${mine.place === null ? '' : placeText(mine.place) + ', '}${pointsText(mine.points)}`
+  let note: string | undefined
+  if (!mine || mine.guess === null) note = undefined
+  else if (mine.bust) note = 'Bust: went over'
+  else if (mine.exact) note = 'On the Mark!'
+  else note = distanceText(mine.distance!, round.question)
 
   return (
     <>
-      <p className="zi-answer" data-testid="zi-answer">
-        <span className="zi-answer__label">{round.final ? 'Final answer' : 'The answer'}</span>
-        <span className="zi-answer__value">{amountText(round.question.answer, round.question)}</span>
-      </p>
+      <RoundSummary
+        testId="zi-result"
+        answer={{ label: round.final ? 'Final answer' : 'The answer', value: amountText(round.question.answer, round.question) }}
+        mine={mine && { label: 'Your guess', value: mine.guess === null ? 'No guess' : amountText(mine.guess, round.question), note }}
+        earned={`+${mine?.points ?? 0}`}
+        earnedLabel="Round points"
+        detail={mine && mine.place !== null ? `${placeText(mine.place)} closest` : undefined}
+        total={mine && `Total ${pointsText(totals(state)[player].points)}`}
+      />
       {round.question.fact && <p className="zi-fact">{round.question.fact}</p>}
-      <p className="zi-headline" role="status" data-testid="zi-result" data-exact={mine?.exact ? 'true' : undefined}>
-        {headline}
-      </p>
       {everyoneBust && (
         <p className="zi-status" data-testid="zi-everyone-bust">
           Everybody busted! Nobody scores this round.

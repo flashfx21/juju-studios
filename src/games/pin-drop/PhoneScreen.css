@@ -53,22 +53,43 @@
   min-height: 0;
 }
 
+/* The heading row and every player's row share one set of columns: player, this round, total. */
+.pd-list__head,
 .pd-list__row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 14px;
-  padding: 8px 4px;
+  grid-template-columns: minmax(0, 1fr) 5.2em 5.2em;
+  gap: 10px;
+  padding: 8px 6px;
+}
+
+.pd-list__head {
+  margin: 0;
+  padding-block: 0;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pd-list__row {
   border-bottom: 1px solid currentColor;
   font-size: 18px;
 }
 
-.pd-list__row span:last-child {
-  min-width: 5.5em;
+.pd-list__head span:not(:first-child),
+.pd-list__round,
+.pd-list__total {
   text-align: right;
 }
 
-.pd-list__round {
-  font-size: 16px;
+.pd-list__total {
+  font-weight: 700;
+}
+
+/* This phone's player: heavier words on a tinted row, so it isn't color alone. */
+.pd-list__row[data-me] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-weight: 700;
 }
 
 :root[data-theme='arcade'] .pd-top__round {
@@ -117,4 +138,10 @@
 
 :root[data-theme='arcade'] .pd-actions__button {
   font-size: 14px;
+}
+
+/* Arcade's pixel label font runs wide; the column headings shrink to stay inside their columns. */
+:root[data-theme='arcade'] .pd-list__head {
+  font-size: 8px;
+  letter-spacing: 0;
 }

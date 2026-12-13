@@ -211,20 +211,69 @@
   list-style: none;
   display: flex;
   flex-direction: column;
+  /* On a screen that never scrolls, a long list scrolls inside itself so the button under it stays in view. */
+  flex: 0 1 auto;
+  min-height: 3.2em;
+  overflow-y: auto;
 }
 
 .dii-list__row {
+  flex: none;
+}
+
+/* A short screen has no room for the dial on the result: the block under it already gives the target and the guess. */
+@media (max-height: 700px) {
+  .dii-phone[data-phase='reveal'] .dii-spectrum__dial {
+    display: none;
+  }
+
+  .dii-phone[data-phase='reveal'] {
+    gap: 8px;
+  }
+}
+
+/* The heading row and every player's row share one set of columns: player, guess, round points, total. */
+.dii-list__head,
+.dii-list__row {
   display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 14px;
-  padding: 8px 4px;
+  grid-template-columns: minmax(0, 1fr) 3.4em 3.4em 3.4em;
+  gap: 10px;
+  padding: 8px 6px;
+}
+
+.dii-list__head {
+  margin: 0;
+  padding-block: 0;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dii-list__row {
   border-bottom: 1px solid currentColor;
   font-size: 18px;
 }
 
-.dii-list__row span:last-child {
-  min-width: 5.5em;
+.dii-list__head span:not(:first-child),
+.dii-list__row span:not(:first-child) {
   text-align: right;
+}
+
+.dii-list__total {
+  font-weight: 700;
+}
+
+/* The clue giver has no guess or round points: the note spans both columns. */
+.dii-list__clue {
+  grid-column: 2 / span 2;
+  font-size: 15px;
+}
+
+/* This phone's player: heavier words on a tinted row, so it isn't color alone. */
+.dii-list__row[data-me] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-weight: 700;
 }
 
 /* Arcade's pixel label font runs wide; keep the top row on one line. */
@@ -237,4 +286,10 @@
 :root[data-theme='arcade'] .dii-locked {
   font-size: 18px;
   line-height: 1.4;
+}
+
+/* Arcade's pixel label font runs wide; the column headings shrink to stay inside their columns. */
+:root[data-theme='arcade'] .dii-list__head {
+  font-size: 8px;
+  letter-spacing: 0;
 }

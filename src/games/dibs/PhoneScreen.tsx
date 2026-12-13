@@ -3,6 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
+import { RoundSummary } from '../room/RoundSummary'
 import {
   canDealAgain,
   CHALLENGES_PER_ROUND,
@@ -445,9 +446,13 @@ function Scores({ state, player, names, isHost, onNext }: PhoneScreenProps) {
   const last = state.roundIndex + 1 >= state.rounds.length
   return (
     <>
-      <p className="db-headline" role="status" data-testid="db-my-result">
-        {reasonText(results[player])}
-      </p>
+      <RoundSummary
+        testId="db-my-result"
+        mine={{ label: 'Your answer', value: results[player].answer ?? 'No answer', note: reasonText(results[player]) }}
+        earned={roundNet(results[player]) >= 0 ? `+${roundNet(results[player])}` : String(roundNet(results[player]))}
+        earnedLabel="Round points"
+        total={`Total ${scores[player].points} ${scores[player].points === 1 ? 'point' : 'points'}`}
+      />
       <table className="db-table" data-testid="db-table">
         <caption className="visually-hidden">Round {state.roundIndex + 1} points and totals</caption>
         <thead>

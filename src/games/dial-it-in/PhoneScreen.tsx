@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { Field } from '../../ui/TextField'
 import type { PlayerId } from '../types'
+import { RoundSummary } from '../room/RoundSummary'
 import { GuessDial } from './GuessDial'
 import {
   currentRound,
@@ -248,27 +249,55 @@ function Reveal({ state, player, names, revealAction, clue }: PhoneScreenProps) 
   const marks: SpectrumProps['marks'] = [{ value: round.target, kind: 'target', label: 'Target' }]
   if (myGuess !== undefined) marks.push({ value: myGuess, kind: 'guess', label: 'Your guess' })
 
-  let headline: string
-  if (player === round.clueGiver) headline = 'You gave the clue'
-  else if (myGuess === undefined) headline = 'No guess: 0 points'
-  else headline = `You guessed ${myGuess}: ${pointsText(round.points[player])}`
+  const gaveClue = player === round.clueGiver
+  const totals = totalScores(state)
 
   return (
     <>
-      <p className="dii-role">Target: {round.target}</p>
       {clue && <SpokenClue name={names[round.clueGiver]} clue={clue} />}
       <Spectrum round={round} range={state.range} marks={marks} />
-      <p className="dii-headline" role="status" data-testid="dii-reveal">
-        {headline}
+      <RoundSummary
+        testId="dii-reveal"
+        answer={{ label: 'Target', value: String(round.target) }}
+        mine={
+          gaveClue
+            ? undefined
+            : {
+                label: 'Your guess',
+                value: myGuess === undefined ? 'No guess' : String(myGuess),
+                note: myGuess === undefined ? undefined : `${Math.abs(myGuess - round.target)} away`,
+              }
+        }
+        earned={gaveClue ? '-' : `+${round.points[player]}`}
+        earnedLabel={gaveClue ? 'You gave the clue' : 'Round points'}
+        total={`Total ${pointsText(totals[player])}`}
+      />
+      <p className="dii-list__head" aria-hidden="true">
+        <span>Player</span>
+        <span>Guess</span>
+        <span>Round</span>
+        <span>Total</span>
       </p>
-      <ul className="dii-list" aria-label="This round">
+      <ul className="dii-list" aria-label="This round's guesses, points and totals">
         {guessersFor(state, round).map((guesser) => (
-          <li key={guesser} className="dii-list__row" data-testid={`dii-round-${guesser}`}>
-            <span>{names[guesser]}</span>
-            <span>{round.guesses[guesser] ?? 'No guess'}</span>
-            <span>{pointsText(round.points[guesser])}</span>
+          <li key={guesser} className="dii-list__row" data-me={guesser === player || undefined} data-testid={`dii-round-${guesser}`}>
+            <span>
+              {names[guesser]}
+              {guesser === player && <span className="visually-hidden"> (you)</span>}
+            </span>
+            <span>{round.guesses[guesser] ?? 'None'}</span>
+            <span>+{round.points[guesser]}</span>
+            <span className="dii-list__total">{totals[guesser]}</span>
           </li>
         ))}
+        <li className="dii-list__row" data-me={gaveClue || undefined} data-testid={`dii-round-${round.clueGiver}`}>
+          <span>
+            {names[round.clueGiver]}
+            {gaveClue && <span className="visually-hidden"> (you)</span>}
+          </span>
+          <span className="dii-list__clue">Gave the clue</span>
+          <span className="dii-list__total">{totals[round.clueGiver]}</span>
+        </li>
       </ul>
       {revealAction}
     </>
@@ -303,7 +332,7 @@ function Standings({ state, names, summaryAction }: PhoneScreenProps) {
 export function PhoneScreen(props: PhoneScreenProps) {
   const { state } = props
   return (
-    <div className="dii-phone">
+    <div className="dii-phone" data-phase={state.phase}>
       <div className="dii-top">
         <DialItInTitle />
         {state.phase !== 'over' && (

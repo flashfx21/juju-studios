@@ -4,7 +4,8 @@ import { useMemo, useState, type ReactNode } from 'react'
 import type { PlayerSymbolId } from '../../ui/playerSymbols'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
-import { distanceText } from './format'
+import { RoundSummary } from '../room/RoundSummary'
+import { distanceText, placeText } from './format'
 import { PinMap } from './PinMap'
 import { currentRound, rules, totals, type Pin, type PinDropState } from './rules'
 import { useMapPlayers } from './useMapPlayers'
@@ -168,21 +169,23 @@ function Reveal(props: PhoneScreenProps) {
   const result = round.results?.[player]
   const units = state.settings.units
 
-  let headline: string
-  if (!result || result.km === null) headline = 'No pin this round: 0 points'
-  else if (state.settings.scoring === 'match') {
-    headline = `${distanceText(result.km, units)} away. Place ${result.place}: ${pointsText(result.points)}`
-  } else headline = `${distanceText(result.km, units)} away. Place ${result.place}`
+  const match = state.settings.scoring === 'match'
+  const pinned = result !== undefined && result.km !== null
+  const place = result?.place ?? null
+  const mine = totals(state)[player]
 
   return (
     <>
-      <p className="pd-place" data-testid="pd-answer">
-        {round.photo.place}
-      </p>
       <PinMap label="Results map" pins={round.pins} players={mapPlayers} answer={round.photo} />
-      <p className="pd-headline" role="status" data-testid="pd-result">
-        {headline}
-      </p>
+      <RoundSummary
+        testId="pd-result"
+        answer={{ label: 'The place', value: round.photo.place }}
+        mine={{ label: 'Your pin', value: pinned ? `${distanceText(result.km!, units)} away` : 'No pin' }}
+        earned={match ? `+${result?.points ?? 0}` : place === null ? '-' : placeText(place)}
+        earnedLabel={match ? 'Round points' : 'This round'}
+        detail={match && place !== null ? `${placeText(place)} closest` : undefined}
+        total={match ? `Total ${pointsText(mine.points)}` : `Total ${distanceText(mine.km, units)}`}
+      />
       <FlagButton {...props} />
       <HostNext isHost={isHost} onNext={onNext} label="Standings" />
     </>
@@ -194,7 +197,15 @@ function rankOf(places: PlayerId[][], index: number): number {
   return 1 + places.slice(0, index).reduce((sum, place) => sum + place.length, 0)
 }
 
-function StandingsList({ state, looks, final }: { state: PinDropState; looks: Record<PlayerId, PlayerLook>; final: boolean }) {
+interface StandingsListProps {
+  state: PinDropState
+  player: PlayerId
+  looks: Record<PlayerId, PlayerLook>
+  final: boolean
+}
+
+/** Everyone in standings order under a heading row, this phone's player marked. Between rounds, the round sits beside the total. */
+function StandingsList({ state, player, looks, final }: StandingsListProps) {
   const scores = totals(state)
   const places = rules.finishingOrder(state)
   const round = currentRound(state)
@@ -203,7 +214,13 @@ function StandingsList({ state, looks, final }: { state: PinDropState; looks: Re
   const label = final ? 'Final standings' : 'Standings'
 
   return (
-    <ol className="pd-list" aria-label={label}>
+    <>
+      <p className="pd-list__head" aria-hidden="true">
+        <span>Player</span>
+        <span>{final ? '' : 'Round'}</span>
+        <span>Total</span>
+      </p>
+      <ol className="pd-list" aria-label={label}>
       {places.map((place, i) =>
         place.map((id) => {
           const result = round.results?.[id]
@@ -213,39 +230,40 @@ function StandingsList({ state, looks, final }: { state: PinDropState; looks: Re
               ? 'No pin'
               : distanceText(result.km, units)
           return (
-            <li key={id} className="pd-list__row" data-testid={`pd-standing-${id}`}>
+            <li key={id} className="pd-list__row" data-me={id === player || undefined} data-testid={`pd-standing-${id}`}>
               <span>
                 {place.length > 1 ? `Tied ${rankOf(places, i)}` : rankOf(places, i)}. {looks[id].name}
+                {id === player && <span className="visually-hidden"> (you)</span>}
               </span>
-              {!final && <span className="pd-list__round">{roundText}</span>}
-              <span>{match ? pointsText(scores[id].points) : distanceText(scores[id].km, units)}</span>
+              <span className="pd-list__round">{final ? '' : roundText}</span>
+              <span className="pd-list__total">{match ? scores[id].points : distanceText(scores[id].km, units)}</span>
             </li>
           )
         }),
       )}
-    </ol>
+      </ol>
+    </>
   )
 }
 
 function Standings(props: PhoneScreenProps) {
-  const { state, looks, isHost, onNext } = props
+  const { state, player, looks, isHost, onNext } = props
   const lastRound = state.roundIndex === state.rounds.length - 1
   return (
     <>
       <p className="pd-headline">Round {state.roundIndex + 1} standings</p>
-      <p className="pd-hint">{state.settings.scoring === 'match' ? 'Round points, then total' : 'This round, then total distance'}</p>
-      <StandingsList state={state} looks={looks} final={false} />
+      <StandingsList state={state} player={player} looks={looks} final={false} />
       <FlagButton {...props} />
       <HostNext isHost={isHost} onNext={onNext} label={lastRound ? 'Final standings' : 'Next round'} />
     </>
   )
 }
 
-function Final({ state, looks, summaryAction }: PhoneScreenProps) {
+function Final({ state, player, looks, summaryAction }: PhoneScreenProps) {
   return (
     <>
       <p className="pd-headline">Final standings</p>
-      <StandingsList state={state} looks={looks} final />
+      <StandingsList state={state} player={player} looks={looks} final />
       {summaryAction}
     </>
   )
