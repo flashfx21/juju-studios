@@ -1,9 +1,15 @@
-// ABOUTME: Sketch Showdown's instructions on a room's TV before the game starts: the steps from its How to play page and who's in.
+// ABOUTME: Sketch Showdown's instructions on a room's TV before the game starts: the steps from its How to play page and who's in, with their team.
 // ABOUTME: Display only: the host picks the settings and starts the game on their phone.
-import type { Room } from '../../engine/net/rooms'
+import { playerIds, type Room } from '../../engine/net/rooms'
 import { TvInstructions } from '../room/TvInstructions'
 import { howToPlay } from './howToPlay'
+import { playsBots } from './roomTeams'
+import { TEAM_LOOKS } from './teams'
 
 export function Instructions({ room }: { room: Room }) {
-  return <TvInstructions room={room} title="Sketch Showdown" steps={howToPlay.steps} scoring="The team that wins more rounds wins the game." />
+  // Against bots nobody picks a team, so no team shows beside a name.
+  const teams = playsBots(playerIds(room), room.teams.bots) ? undefined : { looks: TEAM_LOOKS, picks: room.teams.picks }
+  return (
+    <TvInstructions room={room} title="Sketch Showdown" steps={howToPlay.steps} scoring="The team that wins more rounds wins the game." teams={teams} />
+  )
 }

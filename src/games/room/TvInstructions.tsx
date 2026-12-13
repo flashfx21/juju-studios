@@ -1,7 +1,9 @@
 // ABOUTME: A game's instructions on a room's TV before it starts: the steps from its How to play page, a scoring line,
-// ABOUTME: and who's in the room. The host picks the settings and starts the game on their phone.
+// ABOUTME: and who's in the room (with their team in a team game). The host picks the settings and starts the game on their phone.
 import { playerIds, type Room } from '../../engine/net/rooms'
 import { PlayerDot } from './RoomPage'
+import type { TeamLook, TeamPicks } from './teamPicks'
+import { TeamBadge } from './TeamRoster'
 import { TvFrame } from './TvFrame'
 import { usePlayerLooks } from './usePlayerLooks'
 
@@ -11,9 +13,11 @@ interface TvInstructionsProps {
   steps: readonly string[]
   /** One line on how points work, under the steps. */
   scoring: string
+  /** In a team game, each player's team so far shows beside their name. */
+  teams?: { looks: readonly [TeamLook, TeamLook]; picks: TeamPicks }
 }
 
-export function TvInstructions({ room, title, steps, scoring }: TvInstructionsProps) {
+export function TvInstructions({ room, title, steps, scoring, teams }: TvInstructionsProps) {
   const looks = usePlayerLooks(room)
   return (
     <TvFrame title={title} aside="Getting ready" status="The host picks the settings and starts on their phone">
@@ -34,6 +38,7 @@ export function TvInstructions({ room, title, steps, scoring }: TvInstructionsPr
               <li key={id} className="tv-instructions__person" data-testid={`tv-instructions-player-${id}`}>
                 <PlayerDot look={looks[id]} size={34} />
                 <span className="tv-instructions__name">{looks[id]?.name}</span>
+                {teams && id in teams.picks && <TeamBadge look={teams.looks[teams.picks[id]]} />}
               </li>
             ))}
           </ul>

@@ -1,14 +1,20 @@
 // ABOUTME: Sketch Showdown's sample screens for the admin Screens page: one seeded game played by the real rules, with a doodle
 // ABOUTME: per team, stopped at each moment worth checking. Tapping, drawing or guessing on a sample carries on with the real rules.
+// The waiting room's teams and the roster come first: made-up picks, kept on the sample itself.
 import { useState, type ComponentType } from 'react'
+import type { TeamMode } from '../../engine/net/rooms'
 import { seededRandom } from '../../engine/seededRandom'
 import { SAMPLE_ME, SAMPLE_NAMES, samplePlayerIds, useSampleLooks } from '../room/samplePlayers'
+import { TeamPicker } from '../room/TeamPicker'
+import { pickedTeams, placeUnassigned, shuffledTeams, teamsProblem, type TeamPicks } from '../room/teamPicks'
+import { TeamRoster, TvTeamRoster } from '../room/TeamRoster'
 import { TvFrame } from '../room/TvFrame'
 import type { ScreenSample } from '../screenSamples'
 import type { PlayerId, RulesContext } from '../types'
 import { Gallery } from './Gallery'
 import { guessMatches } from './matching'
-import { PhoneScreen } from './PhoneScreen'
+import { PhoneScreen, SketchShowdownTitle } from './PhoneScreen'
+import { BOT_TEAM_NOTE, TEAM_SIZES } from './roomTeams'
 import {
   COUNTDOWN_SECONDS,
   currentRound,
@@ -25,6 +31,7 @@ import {
   type Stroke,
   type TeamIndex,
 } from './rules'
+import { TEAM_LOOKS } from './teams'
 import { TvScreen } from './TvScreen'
 import { sketchRoundLabel, sketchStatus } from './tvText'
 
@@ -233,6 +240,57 @@ function sample(id: string, name: string, at: Moment, options: SampleOptions = {
 
 const game = moments()
 
+const TEAM_NAMES = [TEAM_LOOKS[0].name, TEAM_LOOKS[1].name] as const
+
+/** The teams in the waiting room, as the host or as a player; taps change the sample's own picks. */
+function teamsSample(id: string, name: string, mode: TeamMode, isHost: boolean, start: TeamPicks, fixed?: string): ScreenSample {
+  function Phone() {
+    const looks = useSampleLooks()
+    const [teams, setTeams] = useState({ mode, picks: start })
+    const picked = pickedTeams(teams.picks, PLAYERS)
+    return (
+      <div className="room-waiting">
+        <TeamPicker
+          teamLooks={TEAM_LOOKS}
+          mode={teams.mode}
+          teams={picked.teams}
+          unassigned={picked.unassigned}
+          looks={looks}
+          me={SAMPLE_ME}
+          isHost={isHost}
+          fixed={fixed}
+          problem={teamsProblem(picked, TEAM_SIZES, TEAM_NAMES, SAMPLE_NAMES)}
+          onMode={(next) => setTeams({ mode: next, picks: next === 'random' ? placeUnassigned(teams.picks, PLAYERS, Math.random) : teams.picks })}
+          onPlace={(player, team) => setTeams({ ...teams, picks: { ...teams.picks, [player]: team } })}
+          onShuffle={() => setTeams({ ...teams, picks: shuffledTeams(PLAYERS, Math.random) })}
+        />
+      </div>
+    )
+  }
+  return { id, name, Phone }
+}
+
+function rosterSample(id: string, name: string, isHost: boolean): ScreenSample {
+  return {
+    id,
+    name,
+    Phone: function Phone() {
+      const looks = useSampleLooks()
+      return <TeamRoster Title={SketchShowdownTitle} teamLooks={TEAM_LOOKS} roster={TEAMS} looks={looks} me={SAMPLE_ME} isHost={isHost} onStart={() => {}} onBack={() => {}} />
+    },
+    Tv: function Tv() {
+      const looks = useSampleLooks()
+      return <TvTeamRoster title="Sketch Showdown" teamLooks={TEAM_LOOKS} roster={TEAMS} looks={looks} />
+    },
+  }
+}
+
+const SPLIT: TeamPicks = Object.fromEntries([...TEAMS[0].map((id) => [id, 0]), ...TEAMS[1].map((id) => [id, 1])])
+/** Two people haven't picked yet, the shown player among them. */
+const HALF_PICKED: TeamPicks = Object.fromEntries(Object.entries(SPLIT).filter(([id]) => id !== SAMPLE_ME && id !== TEAMS[1][2]))
+/** Everyone is placed, with Crayons one short of a team. */
+const LOPSIDED: TeamPicks = { ...Object.fromEntries(PLAYERS.map((id) => [id, 0])), [TEAMS[1][0]]: 1 }
+
 /** The same moment in a game where the host limited guesses per drawing. */
 function limited(at: Moment, guessLimit: GuessLimit): Moment {
   return { ...at, state: { ...at.state, settings: { ...at.state.settings, guessLimit } } }
@@ -243,6 +301,13 @@ function roundOf(round: RoundMoments): string {
 }
 
 export const SAMPLES: ScreenSample[] = [
+  teamsSample('teams-random', 'Waiting room teams, host: random split with Shuffle', 'random', true, SPLIT),
+  teamsSample('teams-pick', 'Waiting room teams, a player: players pick, two with no team yet', 'pick', false, HALF_PICKED),
+  teamsSample('teams-pick-host', 'Waiting room teams, host: players pick, two with no team yet', 'pick', true, HALF_PICKED),
+  teamsSample('teams-assign', 'Waiting room teams, host assigns: Crayons too small to start', 'assign', true, LOPSIDED),
+  teamsSample('teams-bots', 'Waiting room teams with bots chosen: nobody picks', 'random', true, SPLIT, BOT_TEAM_NOTE),
+  rosterSample('roster', 'Team roster after Start, host: Start the game or Back', true),
+  rosterSample('roster-player', 'Team roster after Start, a player', false),
   sample('pick', `Drawer picking a clue (${roundOf(game.drawing)})`, game.drawing.pick),
   sample('picked', 'Drawer has picked, waiting for the other drawer', game.drawing.picked),
   sample('countdown', 'Countdown as the drawer, 3 seconds left', game.drawing.countdown),

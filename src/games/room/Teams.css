@@ -1,0 +1,248 @@
+/* ABOUTME: Teams before a team game: the two team cards in the waiting room and on the roster, the host's move and put buttons, */
+/* ABOUTME: and the roster on the TV. Each team shows its own color (--team, --team-ink) beside its badge shape and name. */
+
+.team-badge {
+  display: inline-block;
+  padding: 1px 10px;
+  background: var(--team);
+  color: var(--team-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.team-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.team-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.team-card {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+  border: 3px solid var(--team);
+}
+
+.team-card__name {
+  margin: 0;
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--team);
+  color: var(--team-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.2;
+}
+
+.team-card__count {
+  margin-left: auto;
+}
+
+.team-card__players {
+  margin: 0;
+  padding: 0 4px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.team-card__player {
+  min-width: 0;
+  min-height: 36px;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  text-align: left;
+}
+
+.team-card__player .room-players__dot {
+  width: 26px;
+  height: 26px;
+}
+
+.team-card__player--move {
+  width: 100%;
+  min-height: var(--space-hit-target-min);
+  border: 2px solid currentColor;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.team-card__who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.team-card__who--me {
+  font-weight: 700;
+}
+
+.team-card__arrow {
+  flex: none;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.team-card__empty {
+  min-height: 36px;
+  padding: 2px 4px;
+  display: flex;
+  align-items: center;
+  font-size: 15px;
+  opacity: 0.8;
+}
+
+.team-card__join {
+  flex: none;
+  margin: 2px 4px 0;
+  font-size: 15px;
+}
+
+.team-picker__unassigned {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-picker__waiting {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.team-picker__waiter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.team-picker__waiter .team-card__player {
+  flex: 1;
+}
+
+.team-picker__put {
+  flex: none;
+  min-height: var(--space-hit-target-min);
+  padding: 2px 10px;
+  border: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.team-picker__shuffle {
+  flex: none;
+}
+
+.team-picker__problem {
+  font-weight: 700;
+}
+
+.team-roster {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+}
+
+.team-roster__mine {
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+/* The roster on the TV: two columns in the 1200 by 458 panel, sized to hold a full team of 5. */
+.tv-roster {
+  height: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+}
+
+.tv-roster__team {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 4px solid var(--team);
+  overflow: hidden;
+}
+
+.tv-roster__name {
+  margin: 0;
+  padding: 4px 18px;
+  background: var(--team);
+  color: var(--team-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.25;
+}
+
+.tv-roster__players {
+  margin: 0;
+  padding: 0 18px;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tv-roster__player {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.2;
+}
+
+.tv-roster__who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A player's team beside their name in the TV's "In the room" list. */
+.tv-instructions__person .team-badge {
+  flex: none;
+  font-size: 17px;
+}
+
+/* Arcade shows initials in the dots: sized as PlayerDot sizes them, so three letters fit the small dot. */
+:root[data-theme='arcade'] .team-card__player .room-players__dot {
+  font-size: 9px;
+}

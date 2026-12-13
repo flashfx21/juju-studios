@@ -4,8 +4,15 @@ import { useEffect, useRef, useState } from 'react'
 import { loadDictionary } from '../../engine/dictionary'
 import {
   clearPlay,
+  hideRoster,
+  pickTeam,
+  playerIds,
   readHostGame,
   sendInput,
+  setTeamBots,
+  setTeamMode,
+  setTeamPicks,
+  showRoster,
   startPlay,
   takeInputs,
   watchPlayerView,
@@ -24,13 +31,16 @@ import { botFor } from '../room/bots'
 import { EndGameEarly } from '../room/EndGameEarly'
 import { isPractice, saveFinishedGame } from '../room/saveFinishedGame'
 import { BackToLobby, PracticeNote, RoomPage, WaitingRoom, type RoomScreenProps } from '../room/RoomPage'
+import { TeamPicker } from '../room/TeamPicker'
+import { leftSinceRoster, pickedTeams, placeUnassigned, shuffledTeams, type TwoTeams } from '../room/teamPicks'
+import { TeamRoster } from '../room/TeamRoster'
 import { usePlayerLooks } from '../room/usePlayerLooks'
 import { useSecondsLeft } from '../room/useSecondsLeft'
 import type { PlayerId, RulesContext } from '../types'
 import { Gallery } from './Gallery'
 import { manifest } from './manifest'
 import { PhoneScreen, SketchShowdownTitle } from './PhoneScreen'
-import { botRacePlan, splitTeams, withBotTeam } from './roomTeams'
+import { BOT_TEAM_NOTE, botRacePlan, FEW_PEOPLE_NOTE, lineUp, playsBots, splitTeams, withBotTeam } from './roomTeams'
 import {
   currentRound,
   DEFAULT_SETTINGS,
@@ -57,6 +67,7 @@ import {
   type Turns,
   type TvView,
 } from './rules'
+import { TEAM_LOOKS } from './teams'
 
 const TURN_NAMES: Record<Turns, string> = { once: 'Draw once', twice: 'Draw twice' }
 const GUESS_LIMIT_NAMES: Record<GuessLimit, string> = { unlimited: 'No limit', three: '3 each', one: '1 each' }
@@ -101,61 +112,212 @@ export function Together() {
       {(props) => (
         <>
           {props.isHost && props.room.play && <HostRunner room={props.room} />}
-          {props.room.play ? <Game {...props} /> : <SketchWaitingRoom {...props} />}
+          {props.room.play ? <Game {...props} /> : <BeforeGame {...props} />}
         </>
       )}
     </RoomPage>
   )
 }
 
-function SketchWaitingRoom({ room, isHost }: RoomScreenProps) {
+/** Before the game: the waiting room, then the team roster once the host taps Start. The host's settings last across both. */
+function BeforeGame(props: RoomScreenProps) {
   const [settings, setSettings] = useState<SketchShowdownSettings>(DEFAULT_SETTINGS)
-  const [problem, setProblem] = useState('')
+  const { room } = props
+
+  /** Host only: deals a game for these teams and starts it. */
+  async function start(teams: TwoTeams): Promise<void> {
+    const state = DEALER.setup([...teams[0], ...teams[1]], settings, { ...context(), recent: recentlyDealt(manifest.id) }, teams)
+    // The clues offered over the regular rounds: three a round, from the top of the deck.
+    rememberDealt(
+      manifest.id,
+      state.deck.slice(0, state.drawOrder[0].length * OPTIONS_PER_PICK).map((clue) => clue.answer),
+    )
+    await publish(room, state, deadlineFor(state), { json: null }, true)
+  }
+
+  return room.teams.roster ? (
+    <SketchRoster {...props} roster={room.teams.roster} onStart={start} />
+  ) : (
+    <SketchWaitingRoom {...props} settings={settings} onSettings={setSettings} onStart={start} />
+  )
+}
+
+interface SketchWaitingRoomProps extends RoomScreenProps {
+  settings: SketchShowdownSettings
+  onSettings: (settings: SketchShowdownSettings) => void
+  onStart: (teams: TwoTeams) => Promise<void>
+}
+
+function SketchWaitingRoom({ room, self, isHost, settings, onSettings, onStart }: SketchWaitingRoomProps) {
+  /** Why the last tap on Start game was refused. */
+  const [refusal, setRefusal] = useState('')
+  // A room whose database rules don't take team choices plays without them: random teams at Start, and no roster.
+  const [unstored, setUnstored] = useState(false)
+  const [ownBots, setOwnBots] = useState<PlayerId[]>([])
+  const people = playerIds(room)
+  const bots = unstored ? ownBots : room.teams.bots.filter((id) => botFor(id))
+  const looks = usePlayerLooks(room, bots)
+  const names = Object.fromEntries(people.map((id) => [id, looks[id].name]))
+  const { mode, picks } = room.teams
+  const versusBots = playsBots(people, bots)
+  const picked = pickedTeams(picks, people)
+  const check = unstored ? null : lineUp(people, bots, picks, names, () => 0)
+  const teamsProblem = check && 'problem' in check ? check.problem : ''
+  // Everyone else sees the teams once the room holds some; until then there is nothing to show them.
+  const teamsShown = isHost ? !unstored : versusBots || mode !== 'random' || Object.keys(picks).length > 0
+
+  /** Host only: a refused team write means this room can't keep teams. */
+  function hostSave(write: Promise<void>) {
+    write.catch((error) => {
+      console.error('Saving the teams failed', error)
+      setUnstored(true)
+    })
+  }
+
+  // Random teams: the host's phone places anyone with no team (everyone at first, then each newcomer on the smaller team).
+  const placing = isHost && !unstored && !versusBots && mode === 'random' && picked.unassigned.length > 0
+  useEffect(() => {
+    if (!placing) return
+    setTeamPicks(room.code, placeUnassigned(room.teams.picks, playerIds(room), Math.random)).catch((error) => {
+      console.error('Saving the teams failed', error)
+      setUnstored(true)
+    })
+  }, [placing, room])
+
   return (
     <WaitingRoom
       room={room}
       isHost={isHost}
       Title={SketchShowdownTitle}
       minPlayers={MIN_TEAM_SIZE}
+      botChoice={{
+        chosen: bots,
+        onChange: (chosen) => {
+          setOwnBots(chosen)
+          if (!unstored) hostSave(setTeamBots(room.code, chosen))
+        },
+      }}
       onStart={(chosen) => {
-        const players = withBotTeam(chosen, Math.random)
-        const split = splitTeams(players, Math.random)
+        const split = unstored
+          ? splitTeams(withBotTeam(chosen, Math.random), Math.random)
+          : lineUp(
+              people,
+              chosen.filter((id) => botFor(id)),
+              picks,
+              names,
+              Math.random,
+            )
         if ('problem' in split) {
-          setProblem(split.problem)
+          setRefusal(split.problem)
           return
         }
-        setProblem('')
-        const state = DEALER.setup(players, settings, { ...context(), recent: recentlyDealt(manifest.id) }, split.teams)
-        // The clues offered over the regular rounds: three a round, from the top of the deck.
-        rememberDealt(
-          manifest.id,
-          state.deck.slice(0, state.drawOrder[0].length * OPTIONS_PER_PICK).map((clue) => clue.answer),
-        )
-        void publish(room, state, deadlineFor(state), { json: null }, true)
+        setRefusal('')
+        const begin = () => onStart(split.teams).catch((error) => console.error('Starting the game failed', error))
+        if (unstored) void begin()
+        else {
+          // A room that can't show the roster goes straight into the game.
+          showRoster(room.code, split.teams).catch((error) => {
+            console.error('Showing the roster failed', error)
+            return begin()
+          })
+        }
       }}
+      forEveryone={
+        teamsShown && (
+          <TeamPicker
+            teamLooks={TEAM_LOOKS}
+            mode={mode}
+            teams={picked.teams}
+            unassigned={picked.unassigned}
+            looks={looks}
+            me={self.uid}
+            isHost={isHost}
+            fixed={
+              !versusBots
+                ? undefined
+                : bots.length > 0
+                  ? BOT_TEAM_NOTE
+                  : FEW_PEOPLE_NOTE
+            }
+            problem={teamsProblem}
+            onMode={(next) => hostSave(setTeamMode(room.code, next))}
+            onPlace={(player, team) => {
+              const write = pickTeam(room.code, player, team)
+              if (isHost) hostSave(write)
+              else write.catch((error) => console.error('Picking a team failed', error))
+            }}
+            onShuffle={() => hostSave(setTeamPicks(room.code, shuffledTeams(people, Math.random)))}
+          />
+        )
+      }
       settings={
         <>
-          <OptionRow label="Turns" options={TURNS} names={TURN_NAMES} value={settings.turns} onChoose={(turns) => setSettings({ ...settings, turns })} />
-          <OptionRow label="Pace" options={PACES} names={PACE_NAMES} value={settings.pace} onChoose={(pace) => setSettings({ ...settings, pace })} />
+          <OptionRow label="Turns" options={TURNS} names={TURN_NAMES} value={settings.turns} onChoose={(turns) => onSettings({ ...settings, turns })} />
+          <OptionRow label="Pace" options={PACES} names={PACE_NAMES} value={settings.pace} onChoose={(pace) => onSettings({ ...settings, pace })} />
           <OptionRow
             label="Guesses per drawing"
             options={GUESS_LIMITS}
             names={GUESS_LIMIT_NAMES}
             value={settings.guessLimit}
-            onChoose={(guessLimit) => setSettings({ ...settings, guessLimit })}
+            onChoose={(guessLimit) => onSettings({ ...settings, guessLimit })}
           />
           <p className="room-status">
-            Teams are picked at random when the game starts. Bots can't draw, so they play as their own team. With 2 or 3 people and no bots, 2 bots
-            join as the other team.
+            {unstored ? 'Teams are picked at random when the game starts.' : 'Start game shows everyone the teams first.'} Bots can't draw, so they play
+            as their own team. With 2 or 3 people and no bots, 2 bots join as the other team.
           </p>
           <PracticeNote room={room} />
-          {problem && (
+          {refusal && (unstored || teamsProblem) && (
             <p className="room-status" role="alert" data-testid="sst-team-problem">
-              {problem}
+              {unstored ? refusal : teamsProblem}
             </p>
           )}
         </>
       }
+    />
+  )
+}
+
+interface SketchRosterProps extends RoomScreenProps {
+  roster: TwoTeams
+  onStart: (teams: TwoTeams) => Promise<void>
+}
+
+/** The roster every phone shows once the host taps Start: the host starts the game from it or goes back to change teams. */
+function SketchRoster({ room, self, isHost, roster, onStart }: SketchRosterProps) {
+  const [problem, setProblem] = useState('')
+  const starting = useRef(false)
+  const looks = usePlayerLooks(room, [...roster[0], ...roster[1]])
+  return (
+    <TeamRoster
+      Title={SketchShowdownTitle}
+      teamLooks={TEAM_LOOKS}
+      roster={roster}
+      looks={looks}
+      me={self.uid}
+      isHost={isHost}
+      problem={problem}
+      onStart={() => {
+        if (starting.current) return
+        if (leftSinceRoster(roster, playerIds(room)).length > 0) {
+          setProblem('Someone on these teams left the room. Go back to change teams.')
+          return
+        }
+        starting.current = true
+        setProblem('')
+        onStart(roster)
+          .then(() => hideRoster(room.code))
+          .catch((error) => {
+            console.error('Starting the game failed', error)
+            starting.current = false
+            setProblem("The game didn't start. Check you're online and try again, or go back to change teams.")
+          })
+      }}
+      onBack={() => {
+        hideRoster(room.code).catch((error) => {
+          console.error('Going back to the teams failed', error)
+          setProblem("Couldn't go back. Check you're online and try again.")
+        })
+      }}
     />
   )
 }

@@ -1,9 +1,13 @@
 // ABOUTME: Sketch Showdown teams in a room, and how a bot team plays: bots can't draw, so they always make a team of their own,
-// ABOUTME: and with no bots the people are split at random (2 or 3 people get a bot team). A bot team solves at a moment set by its skill.
+// ABOUTME: and with no bots the people play on the teams the room picked (2 or 3 people get a bot team). A bot team solves at a moment set by its skill.
 import type { BotSkill } from '../room/bots'
 import { botFor, botIds, shuffledBotOrder } from '../room/bots'
+import { pickedTeams, teamsProblem, type TeamPicks, type TeamSizes } from '../room/teamPicks'
 import type { PlayerId } from '../types'
 import { MAX_TEAM_SIZE, MIN_TEAM_SIZE } from './rules'
+import { TEAM_LOOKS } from './teams'
+
+export const TEAM_SIZES: TeamSizes = { min: MIN_TEAM_SIZE, max: MAX_TEAM_SIZE }
 
 export type TeamSplit = { teams: [PlayerId[], PlayerId[]] } | { problem: string }
 
@@ -56,4 +60,35 @@ export function botRacePlan(skill: BotSkill, random: () => number): BotRacePlan 
   const [chance, earliest, latest] = skill === 'sharp' ? [0.75, 0.25, 0.65] : [0.5, 0.45, 0.9]
   const solves = random() < chance
   return { solves, share: earliest + (latest - earliest) * random() }
+}
+
+/** Why nobody picks a team once the host chooses bots, in the waiting room's words. */
+export const BOT_TEAM_NOTE = "Bots can't draw, so they play as their own team: everyone here plays the bots. With no bots, teams can be picked."
+
+/** Why nobody picks a team while too few people are in the room. */
+export const FEW_PEOPLE_NOTE = `Fewer than ${MIN_TEAM_SIZE * 2} people play a team of bots (2 bots join 2 or 3 people). Teams can be picked with ${MIN_TEAM_SIZE * 2} or more people.`
+
+/**
+ * People against bots: the host chose bots, or there are too few people for two teams (2 or 3 get a bot team).
+ * Nobody picks a team then.
+ */
+export function playsBots(people: readonly PlayerId[], bots: readonly PlayerId[]): boolean {
+  return bots.length > 0 || people.length < MIN_TEAM_SIZE * 2
+}
+
+/**
+ * The two teams to show on the roster. Against bots, or with more people than two teams hold, the split and its messages
+ * are splitTeams' own; otherwise the teams are the room's picks, refused with a reason while they don't fit the game.
+ */
+export function lineUp(
+  people: readonly PlayerId[],
+  bots: readonly PlayerId[],
+  picks: TeamPicks,
+  names: Readonly<Record<PlayerId, string>>,
+  random: () => number,
+): TeamSplit {
+  if (playsBots(people, bots) || people.length > MAX_TEAM_SIZE * 2) return splitTeams(withBotTeam([...people, ...bots], random), random)
+  const picked = pickedTeams(picks, people)
+  const problem = teamsProblem(picked, TEAM_SIZES, [TEAM_LOOKS[0].name, TEAM_LOOKS[1].name], names)
+  return problem ? { problem } : { teams: picked.teams }
 }

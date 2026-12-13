@@ -123,6 +123,27 @@
         "createdAt": {
           ".validate": "newData.val() === now"
         },
+        "teams": {
+          ".write": "auth != null && data.parent().child('host').val() === auth.uid",
+          "mode": {
+            ".validate": "newData.isString() && newData.val().matches(/^(random|pick|assign)$/)"
+          },
+          "picks": {
+            "$id": {
+              ".write": "auth != null && auth.token.email_verified === true && auth.uid === $id && data.parent().parent().parent().child('players').child(auth.uid).exists() && data.parent().parent().child('mode').val() === 'pick' && !data.parent().parent().child('roster').exists()",
+              ".validate": "$id.length <= 128 && newData.isNumber() && (newData.val() === 0 || newData.val() === 1)"
+            }
+          },
+          "bots": {
+            ".validate": "newData.isString() && newData.val().length <= 60 && newData.val().matches(/^bot-(casual|sharp)-[0-9]{1,2}(,bot-(casual|sharp)-[0-9]{1,2})*$/)"
+          },
+          "roster": {
+            ".validate": "newData.isString() && newData.val().length <= 2000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
         "$other": {
           ".validate": false
         }

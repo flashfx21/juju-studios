@@ -50,6 +50,22 @@ export interface Room {
   progress: Record<string, string>
   /** A lobby room's night: how many games were planned, the games finished so far, and whether the host ended it. */
   session: Session
+  /** A team game's teams before it starts: how they are chosen, who is on which, and the roster once the host shows it. */
+  teams: RoomTeams
+}
+
+/** How a team game's teams are chosen: split at random, each player picks their own, or the host places everyone. */
+export type TeamMode = 'random' | 'pick' | 'assign'
+export const TEAM_MODES: readonly TeamMode[] = ['random', 'pick', 'assign']
+
+export interface RoomTeams {
+  mode: TeamMode
+  /** Each player's team (0 or 1), by player id. Someone with no entry has no team yet. */
+  picks: Record<string, 0 | 1>
+  /** The bots the host chose, so every phone knows they are playing. */
+  bots: string[]
+  /** The two teams as the host showed them to the room; null while teams can still change. */
+  roster: [string[], string[]] | null
 }
 
 /** One finished game in a lobby room's night. */
@@ -195,6 +211,7 @@ export function watchRoom(code: string, onChange: (room: Room | null) => void, o
           games: value.session?.games ?? {},
           ended: value.session?.ended === true,
         },
+        teams: roomTeams(value.teams),
       })
   }
   const stopRoom = onValue(
@@ -210,6 +227,30 @@ export function watchRoom(code: string, onChange: (room: Room | null) => void, o
   return () => {
     stopRoom()
     stopClock()
+  }
+}
+
+function isIdList(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((id) => typeof id === 'string')
+}
+
+/** A room's teams as stored, with anything missing or garbled read as not set. */
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function roomTeams(value: any): RoomTeams {
+  const picks: Record<string, 0 | 1> = {}
+  for (const [id, team] of Object.entries(value?.picks ?? {})) if (team === 0 || team === 1) picks[id] = team
+  let roster: RoomTeams['roster'] = null
+  try {
+    const stored: unknown = typeof value?.roster === 'string' ? JSON.parse(value.roster) : null
+    if (Array.isArray(stored) && stored.length === 2 && isIdList(stored[0]) && isIdList(stored[1])) roster = [stored[0], stored[1]]
+  } catch {
+    // A garbled roster is read as none.
+  }
+  return {
+    mode: TEAM_MODES.includes(value?.mode) ? value.mode : 'random',
+    picks,
+    bots: typeof value?.bots === 'string' ? value.bots.split(',') : [],
+    roster,
   }
 }
 
@@ -316,6 +357,36 @@ export function endSession(code: string): Promise<void> {
 /** In a lobby room: this player's vote for the next game. */
 export function castVote(code: string, uid: string, game: string): Promise<void> {
   return set(roomRef(code, `votes/${uid}`), game)
+}
+
+/** Host only: how the room's teams are chosen. */
+export function setTeamMode(code: string, mode: TeamMode): Promise<void> {
+  return set(roomRef(code, 'teams/mode'), mode)
+}
+
+/** In "players pick" mode: this player's own team. */
+export function pickTeam(code: string, uid: string, team: 0 | 1): Promise<void> {
+  return set(roomRef(code, `teams/picks/${uid}`), team)
+}
+
+/** Host only: everyone's teams at once, replacing what was there. */
+export function setTeamPicks(code: string, picks: Record<string, 0 | 1>): Promise<void> {
+  return set(roomRef(code, 'teams/picks'), picks)
+}
+
+/** Host only: the bots chosen for a team game (none clears them), so every phone knows they are playing. */
+export function setTeamBots(code: string, bots: readonly string[]): Promise<void> {
+  return set(roomRef(code, 'teams/bots'), bots.length > 0 ? bots.join(',') : null)
+}
+
+/** Host only: shows these two teams to the room as the roster; while it is up, players can't change teams. */
+export function showRoster(code: string, teams: readonly [readonly string[], readonly string[]]): Promise<void> {
+  return set(roomRef(code, 'teams/roster'), JSON.stringify(teams))
+}
+
+/** Host only: takes the roster down, so teams can change again (or because the game has started). */
+export function hideRoster(code: string): Promise<void> {
+  return remove(roomRef(code, 'teams/roster'))
 }
 
 /** Shares a player's own progress (as JSON). A player writes their own; the host also writes for bots. */

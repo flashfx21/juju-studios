@@ -1,7 +1,7 @@
 # Sketch Showdown
 
 **Game ID:** `sketch-showdown`  
-**Status:** Development (rules final Nov 11, 2026). Launch phase 2 here; the idea log says phase 3 (see open questions). Built: rules, guess matching, views, tests, clue pack, drawing canvas, drawer and guesser phone screens, a drawer-only playtest, and rooms on phones (Nov 14): random teams (bots as their own team), strokes sent as each one is finished, private views per player, host End round and Next, gallery on phones. TV screen for rooms shown at `#/tv` and Instructions on the TV before the game built Nov 17: teams and drawers, the race with an ink meter and wrong-guess count per team (no drawing until the reveal), both drawings side by side at the reveal, and every round's drawings at the end. Team swap, mid-stroke sync, the first-drawer spin and a paged gallery to do  
+**Status:** Development (rules final Nov 11, 2026). Launch phase 2 here; the idea log says phase 3 (see open questions). Built: rules, guess matching, views, tests, clue pack, drawing canvas, drawer and guesser phone screens, a drawer-only playtest, and rooms on phones (Nov 14): random teams (bots as their own team), and since Dec 13 teams chosen in the waiting room (random with Shuffle, players pick, or host assigns; the host can move anyone) with a team roster on every phone and the TV before the game starts, strokes sent as each one is finished, private views per player, host End round and Next, gallery on phones. TV screen for rooms shown at `#/tv` and Instructions on the TV before the game built Nov 17: teams and drawers, the race with an ink meter and wrong-guess count per team (no drawing until the reveal), both drawings side by side at the reveal, and every round's drawings at the end. Mid-stroke sync, the first-drawer spin and a paged gallery to do  
 **Players:** 4 to 10 (2 teams of 2 to 5; uneven teams allowed). In a room, 2 or 3 people with no bots get 2 bots as the other team; 2 people is a practice game, not saved to the leaderboard  
 **Length:** about 5 to 10 min (3 v 3, draw once) up to 15 to 30 min (5 v 5, draw twice). Claude's estimate, not playtested  
 **Modes:** Teams
@@ -14,6 +14,9 @@ Two teams, one clue, two drawers. Each team watches only its own drawer and race
 ## Decided
 **Teams and turns**
 - Two teams. The engine splits players at random; the host can swap players, then locks teams
+- Picking teams and the roster (Dec 13, 2026, Julian): the host's "Teams" setting in the waiting room is Random (default, with Shuffle), Players pick (each person taps a team on their own phone and can switch until the host starts) or Host assigns. In all three the host can move anyone. Start game first shows a team roster on every phone and the TV (team name and badge, each player's color and symbol, "You are on Pencils" on your phone); the game begins when the host taps Start the game there, or the host goes Back to change teams
+- Start game is refused with the reason while teams don't fit ("Crayons needs at least 2 players", "Angie needs a team")
+- With bots in the game (chosen, or the 2 that join 2 or 3 people) the people are one team and the bots the other, so nobody picks; the waiting room says why
 - Setting "Turns": everyone draws once (default) or twice
 - Setting "Guesses per drawing" (Dec 13, Julian): no limit (default), 3 each or 1 each, per guesser per drawing, so rapid-fire guessing can't beat one careful guess. A guesser who runs out watches the rest of that drawing; if every guesser on both teams runs out, the round ends with no winner
 - Rounds = the bigger team's size, times 1 or 2. On the smaller team, one random player draws an extra time; in twice mode, a different player takes the second extra turn when possible
@@ -73,6 +76,17 @@ Two teams, one clue, two drawers. Each team watches only its own drawer and race
 **Scoring**
 - The game reports a finishing order only (team with more round wins first). Round wins are for display
 
+**Build decisions (teams and roster, Dec 13, 2026)**
+- Team choices live on the room, at `rooms/{code}/teams`: `mode`, `picks` (player id to team 0 or 1), `bots` (the host's chosen bots, so every phone knows nobody picks) and `roster` (the two teams as shown; while it is there the room shows the roster and nobody's team changes). The database rules let the host write all of it and a player only their own pick, only in Players pick mode with no roster up
+- The shared pieces are in `src/games/room/` for the next team game: `teamPicks.ts` (pure logic), `TeamPicker.tsx` (waiting room), `TeamRoster.tsx` (phone and TV roster). Sketch Showdown's own limits and bot rules stay in `roomTeams.ts`
+- Random: the host's phone places anyone with no team, everyone at first and each newcomer on the smaller team (Pencils when level). Switching to Random keeps the teams people already have
+- Players pick and Host assigns: a newcomer has no team until they pick or are placed. Someone who leaves is dropped from their team; their pick is kept, so they are back on it if they rejoin
+- Teams, mode and bots stay with the room after a game, so Play again starts from the same teams
+- The roster is fixed while it shows: someone who joins then waits for the next game, and if someone on it leaves, Start the game is refused until the host goes back
+- The host's Turns, Pace and Guesses settings are kept on the host's phone only: reloading the host's phone on the roster puts them back to the defaults
+- A room whose database rules don't know `teams` plays without them: random teams at Start game and no roster
+- On the TV before Start game, each name in "In the room" shows its team so far
+
 ## Decided against
 - Seeing the other team's sketch during the race
 - Any hint for guessers (blanks, letter counts, "part of it" notes)
@@ -95,7 +109,7 @@ Two teams, one clue, two drawers. Each team watches only its own drawer and race
 - Tablets (engine): today a wide landscape screen always gets the TV screens (`docs/later.md`), so a landscape tablet that joins becomes the TV. Needs the "join makes you a player on any device" change
 
 ## Engine pieces it needs
-- Teams (split, swap, lock; shared with Don't Jinx It team mode)
+- Teams (split, swap, lock; shared with Don't Jinx It team mode): built for rooms Dec 13, in `src/games/room/`
 - Live drawing sent from the drawer's phone to teammates' phones; full stroke sets sent to every screen at the reveal and the gallery
 - Private per-team data (the other team's sketch, guesses and the clue options never reach your phone)
 - Guess matching (shared dictionary and word forms)

@@ -365,15 +365,21 @@ interface WaitingRoomProps {
   bots?: boolean
   /** The game's own setup choices, shown to the host above the bot choices. */
   settings?: ReactNode
+  /** Shown on every phone under the players, such as a team game's teams. */
+  forEveryone?: ReactNode
+  /** A team game keeps the bot choice in the room, so every phone knows who plays; without it the host's phone keeps its own. */
+  botChoice?: { chosen: PlayerId[]; onChange: (chosen: PlayerId[]) => void }
   /** Starts the game with these players: everyone in the room, then the chosen bots. */
   onStart: (players: PlayerId[]) => void
 }
 
 /** The room code, who has joined, and (for the host) the game's choices, bots and Start game. */
-export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = true, settings, onStart }: WaitingRoomProps) {
-  const [chosenBots, setChosenBots] = useState<PlayerId[]>([])
+export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = true, settings, forEveryone, botChoice, onStart }: WaitingRoomProps) {
+  const [ownBots, setOwnBots] = useState<PlayerId[]>([])
+  const chosenBots = botChoice?.chosen ?? ownBots
+  const setChosenBots = botChoice?.onChange ?? setOwnBots
   const ids = playerIds(room)
-  const bots = isHost ? chosenBots : []
+  const bots = isHost || botChoice ? chosenBots : []
   const looks = usePlayerLooks(room, BOT_SKILLS.flatMap(allBotIds))
   const enough = ids.length + bots.length >= minPlayers
 
@@ -381,6 +387,7 @@ export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = 
     <div className="room-waiting">
       <Title />
       <RoomHeader room={room} looks={looks} extra={bots} />
+      {forEveryone}
       {isHost ? (
         <>
           {settings}
