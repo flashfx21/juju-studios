@@ -18,6 +18,10 @@ export type PlayerSymbolId =
   | 'lion'
   | 'fish'
   | 'octopus'
+  | 'shark'
+  | 'dragon'
+  | 'flower'
+  | 'robot'
   | 'star'
   | 'moon'
   | 'rocket'
@@ -39,7 +43,7 @@ function starPoints(cx: number, cy: number, outer: number, inner: number): strin
 }
 
 /** Circles of radius `size` spaced evenly on a ring around (cx, cy), such as the tufts of a mane. */
-export function ringOfCircles(cx: number, cy: number, ring: number, size: number, count: number): string {
+function ringOfCircles(cx: number, cy: number, ring: number, size: number, count: number): string {
   return Array.from({ length: count }, (_, i) => {
     const angle = (i * 2 * Math.PI) / count
     return `<circle cx="${(cx + ring * Math.cos(angle)).toFixed(2)}" cy="${(cy + ring * Math.sin(angle)).toFixed(2)}" r="${size}"/>`
@@ -206,6 +210,48 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
       '<path d="M12 1.8c4.6 0 7.8 3.4 7.8 7.6 0 2.2-.9 4.2-2.2 5.4H6.4C5.1 13.6 4.2 11.6 4.2 9.4c0-4.2 3.2-7.6 7.8-7.6z"/>' +
       '<circle class="cut" cx="9.2" cy="8.8" r="1.4"/><circle class="cut" cx="14.8" cy="8.8" r="1.4"/>' +
       '<path class="cut-line" d="M10.4 11.8q1.6 1.2 3.2 0" stroke-width="0.9"/>',
+  },
+  shark: {
+    name: 'Shark',
+    markup:
+      // Side view, swimming left: a long body, a tall back fin, a forked tail, a side fin, an eye and gills.
+      '<path d="M17.6 12.4l5-5.6-1.4 5.6 1.4 5.2z"/>' +
+      '<path d="M10.6 8.8l4-6 .8 6.4z"/>' +
+      '<path d="M8.6 15.4l2.6 5 1.6-4.6z"/>' +
+      '<path d="M1.2 13C3.8 9.4 8.8 8 13 8.4c2.6.2 4.4 1.8 5.8 3.8-1.6 2.6-4.2 4-7.2 4.2-4 .3-7.8-.8-10.4-3.4z"/>' +
+      '<circle class="cut" cx="5.6" cy="11.6" r="0.9"/>' +
+      '<path class="cut-line" d="M8.8 10.2v3.2M10.4 10v3.4M2.8 13.8q1.8.9 3.4.3" stroke-width="0.7"/>',
+  },
+  dragon: {
+    name: 'Dragon',
+    markup:
+      // Head in profile, facing left: a long snout with a toothed jaw, two swept-back horns, a ridge of spikes down the neck.
+      '<path d="M18.8 9.6l3.6-1.6-1.6 3.6zM20.4 13.6l3-.6-1.8 3zM20.6 17.6l2.8.2-2.2 2.4z"/>' +
+      '<path d="M1.6 12.8l5.6-4.6 3.6-1.4L12 1.8l2.4 4.8 3.8-4.4-.6 6.2c2.4 1.8 3.8 4.8 3.6 8.6l-.2 5.2h-8c1.2-2.6.4-4.8-1.8-5.6l-2.4 2.2-1-2.2-2.6.6.8-2.2-3.4-.2-1-1.2z"/>' +
+      '<path class="cut" d="M8.8 10.2l3.6.6-2.8 1.6z"/>' +
+      '<circle class="cut" cx="3.8" cy="12.8" r="0.6"/>' +
+      '<path class="cut-line" d="M2.4 14.4l6.8-.6" stroke-width="0.8"/>',
+  },
+  flower: {
+    name: 'Flower',
+    markup:
+      // Six round petals around a center, on a stem with a leaf each side.
+      `${ringOfCircles(12, 8.4, 4.6, 3, 6)}<circle cx="12" cy="8.4" r="3"/>` +
+      '<circle class="cut" cx="12" cy="8.4" r="2.4"/>' +
+      '<path class="line" d="M12 15.6v7.6" stroke-width="1.6"/>' +
+      '<path d="M12 21c2.2-3 5.2-3.2 6.6-1.8-1.6 2.2-4.4 2.8-6.6 1.8zM12 21c-2.2-3-5.2-3.2-6.6-1.8 1.6 2.2 4.4 2.8 6.6 1.8z"/>',
+  },
+  robot: {
+    name: 'Robot',
+    markup:
+      // A square head with an antenna, round eyes, a grille mouth and a bolt at each side.
+      '<path class="line" d="M12 5.6V2.8" stroke-width="1.4"/><circle cx="12" cy="2.2" r="1.5"/>' +
+      '<rect x="4.4" y="5.6" width="15.2" height="14.4" rx="2.4"/>' +
+      '<rect x="1.6" y="10.4" width="2.2" height="4.8" rx="0.8"/><rect x="20.2" y="10.4" width="2.2" height="4.8" rx="0.8"/>' +
+      '<circle class="cut" cx="8.8" cy="11" r="2"/><circle class="cut" cx="15.2" cy="11" r="2"/>' +
+      '<circle cx="8.8" cy="11" r="0.8"/><circle cx="15.2" cy="11" r="0.8"/>' +
+      '<rect class="cut" x="7.6" y="15.2" width="8.8" height="2.6" rx="0.6"/>' +
+      '<path class="line" d="M10 15.2v2.6M12 15.2v2.6M14 15.2v2.6" stroke-width="0.7"/>',
   },
   star: {
     name: 'Star',
