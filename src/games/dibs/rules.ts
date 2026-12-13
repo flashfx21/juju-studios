@@ -1,5 +1,5 @@
 // ABOUTME: Dibs rules: a category, then a letter; everyone races to claim one answer that fits, first claim keeps it.
-// ABOUTME: Pure logic, no screens: dealing, Taken and wrong-letter bounces, challenges and votes, points, Deal again, finishing order.
+// ABOUTME: Pure logic, no screens: dealing, Taken and wrong-letter bounces, challenges (Civilized or Chaos) and votes, points, Deal again, finishing order.
 
 import categoryPack from '../../../packs/dibs/categories.json'
 import { DEFAULT_PACE, PACES, type Pace } from '../../engine/pace'
@@ -25,8 +25,18 @@ export const LETTERS: readonly string[] = 'ABCDEFGHIJKLMNOPRSTW'.split('')
 export type RoundCount = 5 | 7 | 9
 export type CategoryChoice = 'family' | 'everything'
 
+/**
+ * How challenges work. civilized: a few per game, each with a reason; a failed one costs more and is spent, a
+ * successful one is handed back. chaos: one per round, no reasons, a failed one costs less.
+ */
+export type ChallengeMode = 'civilized' | 'chaos'
+/** Why a challenger thinks an answer should go. There is no reason for typos: spelling doesn't count. */
+export type ChallengeReason = 'doesnt-fit' | 'made-up' | 'padding' | 'duplicate'
+
 export const ROUND_COUNTS: readonly RoundCount[] = [5, 7, 9]
 export const CATEGORY_CHOICES: readonly CategoryChoice[] = ['family', 'everything']
+export const CHALLENGE_MODES: readonly ChallengeMode[] = ['civilized', 'chaos']
+export const CHALLENGE_REASONS: readonly ChallengeReason[] = ['doesnt-fit', 'made-up', 'padding', 'duplicate']
 export { PACES, type Pace }
 
 /** Seconds to race at each pace. */
@@ -43,12 +53,14 @@ export interface DibsSettings {
   pace: Pace
   rounds: RoundCount
   categories: CategoryChoice
+  challenges: ChallengeMode
 }
 
 export const DEFAULT_SETTINGS: DibsSettings = {
   pace: DEFAULT_PACE,
   rounds: 7,
   categories: 'family',
+  challenges: 'civilized',
 }
 
 /** Longest answer a phone sends. */
@@ -57,9 +69,14 @@ export const MAX_ANSWER_LENGTH = 40
 export const VALID_POINTS = 2
 /** Extra for the 1st, 2nd and 3rd answers that survive review. */
 export const SPEED_BONUS = [3, 2, 1]
+/** Chaos: challenges each player gets every round. */
 export const CHALLENGES_PER_ROUND = 1
-/** What a challenge costs the challenger when the vote keeps the answer. */
+/** Chaos: what a challenge costs the challenger when the vote keeps the answer. */
 export const FAILED_CHALLENGE_COST = 1
+/** Civilized: challenges each player gets for the whole game, by its number of rounds. */
+export const CIVILIZED_CHALLENGES_PER_GAME: Record<RoundCount, number> = { 5: 2, 7: 3, 9: 4 }
+/** Civilized: what a challenge costs the challenger when the vote keeps the answer. */
+export const CIVILIZED_FAILED_CHALLENGE_COST = 2
 /** Points a good answer earns for each other player who tried the same answer after it and got Taken. */
 export const DIBS_BONUS = 1
 
@@ -92,6 +109,8 @@ export type VoteMark = Vote | 'hidden'
 export interface Challenge {
   author: PlayerId
   challengers: PlayerId[]
+  /** Civilized: each challenger's reason. Empty in Chaos. */
+  reasons: Record<PlayerId, ChallengeReason>
   votes: Record<PlayerId, VoteMark>
   outcome: Vote | null
 }
@@ -152,8 +171,8 @@ export type DibsInput =
   | { type: 'answer'; text: string }
   | { type: 'out' }
   | { type: 'unlock' }
-  | { type: 'challenge'; author: PlayerId }
-  | { type: 'withdraw' }
+  | { type: 'challenge'; author: PlayerId; reason?: ChallengeReason }
+  | { type: 'withdraw'; author?: PlayerId }
   | { type: 'done' }
   | { type: 'vote'; vote: Vote }
 
@@ -199,7 +218,31 @@ export function challengesMade(round: Round, player: PlayerId): number {
   return round.challenges.filter((challenge) => challenge.challengers.includes(player)).length
 }
 
-export function scoreRound(players: readonly PlayerId[], round: Round): Record<PlayerId, PlayerResult> {
+/** What a challenge costs the challenger when the vote keeps the answer. */
+export function failedChallengeCost(settings: DibsSettings): number {
+  return settings.challenges === 'chaos' ? FAILED_CHALLENGE_COST : CIVILIZED_FAILED_CHALLENGE_COST
+}
+
+/** Challenges a player starts with: for each round in Chaos, for the whole game in Civilized. */
+export function challengeAllowance(settings: DibsSettings): number {
+  return settings.challenges === 'chaos' ? CHALLENGES_PER_ROUND : CIVILIZED_CHALLENGES_PER_GAME[settings.rounds]
+}
+
+/**
+ * Challenges this player can still make. Chaos counts this round's. Civilized counts the game's: a challenge is
+ * spent when its vote keeps the answer, held while it waits for its vote, and handed back when the answer is voted out.
+ */
+export function challengesLeft(state: DibsState, player: PlayerId): number {
+  const allowance = challengeAllowance(state.settings)
+  if (state.settings.challenges === 'chaos') return allowance - challengesMade(currentRound(state), player)
+  const held = state.rounds
+    .slice(0, state.roundIndex + 1)
+    .flatMap((round) => round.challenges)
+    .filter((challenge) => challenge.outcome !== 'not-valid' && challenge.challengers.includes(player)).length
+  return allowance - held
+}
+
+export function scoreRound(players: readonly PlayerId[], round: Round, settings: DibsSettings): Record<PlayerId, PlayerResult> {
   const ruledOut = new Set(round.challenges.filter((c) => c.outcome === 'not-valid').map((c) => c.author))
   const valid = [...round.claims].sort((a, b) => a.at - b.at).filter((claim) => !ruledOut.has(claim.player))
   const results: Record<PlayerId, PlayerResult> = {}
@@ -213,7 +256,7 @@ export function scoreRound(players: readonly PlayerId[], round: Round): Record<P
       speedRank: index >= 0 ? index + 1 : null,
       points: index >= 0 ? VALID_POINTS + (SPEED_BONUS[index] ?? 0) : 0,
       dibsBonus: index >= 0 ? new Set(round.bounces.filter((b) => b.owner === player).map((b) => b.player)).size * DIBS_BONUS : 0,
-      penalty: failed * FAILED_CHALLENGE_COST,
+      penalty: failed * failedChallengeCost(settings),
     }
   }
   return results
@@ -305,7 +348,7 @@ function withCurrentRound(state: DibsState, change: Partial<Round>): DibsState {
 function showScores(state: DibsState): DibsState {
   return {
     ...withCurrentRound(state, {
-      results: scoreRound(state.players, currentRound(state)),
+      results: scoreRound(state.players, currentRound(state), state.settings),
     }),
     phase: 'scores',
   }
@@ -368,24 +411,31 @@ function onAnswer(state: DibsState, player: PlayerId, text: string, ctx: RulesCo
   })
 }
 
-function onChallenge(state: DibsState, player: PlayerId, author: PlayerId): DibsState {
+/** One challenge per answer per challenger, never on their own answer. Civilized needs one of the reasons; Chaos keeps none. */
+function onChallenge(state: DibsState, player: PlayerId, author: PlayerId, reason?: ChallengeReason): DibsState {
   const round = currentRound(state)
+  const civilized = state.settings.challenges !== 'chaos'
   const hasClaim = round.claims.some((claim) => claim.player === author)
-  if (author === player || !hasClaim || challengesMade(round, player) >= CHALLENGES_PER_ROUND) return state
   const existing = round.challenges.find((c) => c.author === author)
+  if (author === player || !hasClaim || existing?.challengers.includes(player) || challengesLeft(state, player) <= 0) return state
+  if (civilized && (reason === undefined || !CHALLENGE_REASONS.includes(reason))) return state
+  const given = civilized ? { [player]: reason! } : {}
   const challenges = existing
-    ? round.challenges.map((c) => (c === existing ? { ...c, challengers: [...c.challengers, player] } : c))
-    : [...round.challenges, { author, challengers: [player], votes: {}, outcome: null }]
+    ? round.challenges.map((c) => (c === existing ? { ...c, challengers: [...c.challengers, player], reasons: { ...c.reasons, ...given } } : c))
+    : [...round.challenges, { author, challengers: [player], reasons: given, votes: {}, outcome: null }]
   return withChallenges(state, challenges)
 }
 
-function onWithdraw(state: DibsState, player: PlayerId): DibsState {
+/** Takes back the player's challenge on one author's answer, or every challenge they made this round when no author is named. */
+function onWithdraw(state: DibsState, player: PlayerId, author?: PlayerId): DibsState {
   const round = currentRound(state)
   const challenges = round.challenges
-    .map((c) => ({
-      ...c,
-      challengers: c.challengers.filter((id) => id !== player),
-    }))
+    .map((c) => {
+      if ((author !== undefined && c.author !== author) || !c.challengers.includes(player)) return c
+      const reasons = { ...c.reasons }
+      delete reasons[player]
+      return { ...c, challengers: c.challengers.filter((id) => id !== player), reasons }
+    })
     .filter((c) => c.challengers.length > 0)
   return withChallenges(state, challenges)
 }
@@ -440,8 +490,8 @@ export const rules: GameRules<DibsState, DibsSettings, DibsInput> = {
       return state.players.every((id) => isDoneRacing(after, id)) ? endRace(next) : next
     }
     if (state.phase === 'review') {
-      if (input.type === 'challenge' && !round.done.includes(player)) return onChallenge(state, player, input.author)
-      if (input.type === 'withdraw' && !round.done.includes(player)) return onWithdraw(state, player)
+      if (input.type === 'challenge' && !round.done.includes(player)) return onChallenge(state, player, input.author, input.reason)
+      if (input.type === 'withdraw' && !round.done.includes(player)) return onWithdraw(state, player, input.author)
       if (input.type !== 'done' || round.done.includes(player)) return state
       const done = [...round.done, player]
       const next = withCurrentRound(state, { done })

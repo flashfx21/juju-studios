@@ -22,12 +22,14 @@ import { isPractice, saveFinishedGame } from '../room/saveFinishedGame'
 import { usePlayerLooks } from '../room/usePlayerLooks'
 import { useSecondsLeft } from '../room/useSecondsLeft'
 import type { RulesContext } from '../types'
+import { CHALLENGE_MODE_NAMES } from './format'
 import { manifest } from './manifest'
 import { DibsTitle, PhoneScreen } from './PhoneScreen'
 import { privateView, publicState, stateForPhone, type PrivateView } from './roomViews'
 import {
   CATEGORY_CHOICES,
   CATEGORY_SECONDS,
+  CHALLENGE_MODES,
   currentRound,
   dealAgain,
   DEFAULT_SETTINGS,
@@ -132,6 +134,13 @@ function DibsWaitingRoom({ room, isHost }: RoomScreenProps) {
             names={CATEGORY_NAMES}
             value={settings.categories}
             onChoose={(v) => choose('categories', v)}
+          />
+          <OptionRow
+            label="Challenges"
+            options={CHALLENGE_MODES}
+            names={CHALLENGE_MODE_NAMES}
+            value={settings.challenges}
+            onChoose={(v) => choose('challenges', v)}
           />
           <PracticeNote room={room} />
         </>

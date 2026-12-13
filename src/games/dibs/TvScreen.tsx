@@ -1,11 +1,11 @@
 // ABOUTME: Dibs on the TV: the category alone with the scoreboard, the letter drop and race (who's in, never what), answers
-// ABOUTME: filling in by claim order with Taken callouts and challenges, each vote and its named verdict, round scores and the final standings.
+// ABOUTME: filling in by claim order with Taken callouts and challenges (with reasons in Civilized), each vote with who has voted so far and its named verdict, round scores and the final standings.
 import { useEffect, useState, type ReactNode } from 'react'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
-import { bounceText, reasonText, secondsAt } from './format'
-import { currentChallenge, currentRound, nearDuplicateOf, roundNet, rules, totals, votersFor, type DibsState, type Round } from './rules'
+import { bounceText, challengersText, reasonText, secondsAt, verdictText } from './format'
+import { currentChallenge, currentRound, failedChallengeCost, nearDuplicateOf, roundNet, rules, totals, votersFor, type DibsState, type Round } from './rules'
 import '../../ui/TvGame.css'
 import './TvScreen.css'
 
@@ -39,6 +39,10 @@ function useSteps(last: number): number {
 
 function namesOf(looks: Record<PlayerId, PlayerLook>, ids: readonly PlayerId[]): string {
   return ids.map((id) => looks[id]?.name).join(', ')
+}
+
+function nameById(looks: Record<PlayerId, PlayerLook>): Record<PlayerId, string> {
+  return Object.fromEntries(Object.entries(looks).map(([id, look]) => [id, look.name]))
 }
 
 function Clock({ secondsLeft }: { secondsLeft: number | null }) {
@@ -128,9 +132,10 @@ function AnswerCard({ round, index, looks }: { round: Round; index: number; look
   const claim = round.claims[index]
   const near = nearDuplicateOf(round, claim)
   const challenge = round.challenges.find((c) => c.author === claim.player)
-  const names = Object.fromEntries(Object.entries(looks).map(([id, look]) => [id, look.name]))
+  const names = nameById(looks)
   const notes = [
     ...bounceText(round, claim, names).map((line) => `Dibs! ${line}`),
+    // Names only: the row is one line. The reasons come up with the vote.
     ...(challenge ? [`Challenged by ${namesOf(looks, challenge.challengers)}`] : []),
   ]
   return (
@@ -156,6 +161,7 @@ function Review({ state, looks, secondsLeft }: TvScreenProps) {
   const shown = useSteps(round.claims.length)
   const missing = state.players.filter((id) => !round.claims.some((c) => c.player === id))
   const columns = round.claims.length > ROWS_PER_COLUMN ? 2 : 1
+  const cost = failedChallengeCost(state.settings)
   return (
     <div className="db-tv-split" data-testid="db-tv-review">
       <div className="db-tv-review">
@@ -174,7 +180,10 @@ function Review({ state, looks, secondsLeft }: TvScreenProps) {
         <span className="tv-label">
           Done · {round.done.length} of {state.players.length}
         </span>
-        <p className="db-tv-note">Think an answer doesn't fit? Challenge it on your phone. A failed challenge costs 1 point.</p>
+        <p className="db-tv-note">
+          Think an answer doesn't fit? Challenge it on your phone. A failed challenge costs {cost} {cost === 1 ? 'point' : 'points'}.
+          {state.settings.challenges !== 'chaos' && " Spelling doesn't count."}
+        </p>
       </div>
     </div>
   )
@@ -196,7 +205,7 @@ function ChallengedAnswer({ state, looks }: Pick<TvScreenProps, 'state' | 'looks
       </p>
       <p className="db-tv-challenge__who">
         <PlayerDot look={looks[challenge.author]} size={40} />
-        {looks[challenge.author]?.name}'s answer, challenged by {namesOf(looks, challenge.challengers)}
+        {looks[challenge.author]?.name}'s answer, challenged by {challengersText(challenge, nameById(looks))}
       </p>
     </div>
   )
@@ -209,7 +218,10 @@ function Vote({ state, looks, secondsLeft }: TvScreenProps) {
     <div className="db-tv-split" data-testid="db-tv-vote">
       <div className="db-tv-main">
         <ChallengedAnswer state={state} looks={looks} />
-        <p className="db-tv-note">Valid or not valid? Vote on your phone. A tie keeps the answer.</p>
+        <p className="db-tv-note">
+          Valid or not valid? Vote on your phone. A tie keeps the answer.
+          {state.settings.challenges !== 'chaos' && " Spelling doesn't count."}
+        </p>
       </div>
       <div className="db-tv-side">
         <Clock secondsLeft={secondsLeft} />
@@ -241,9 +253,7 @@ function Verdict({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
       <div className="db-tv-main">
         <ChallengedAnswer state={state} looks={looks} />
         <p className="db-tv-effect" data-testid="db-tv-verdict-effect">
-          {kept
-            ? `The answer stands. ${namesOf(looks, challenge.challengers)} ${challenge.challengers.length === 1 ? 'loses' : 'each lose'} 1 point.`
-            : `${looks[challenge.author]?.name} scores 0 this round. Everyone after moves up.`}
+          {verdictText(challenge, state.settings, nameById(looks))}
         </p>
       </div>
       <div className="db-tv-side db-tv-side--verdict">

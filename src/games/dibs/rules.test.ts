@@ -1,5 +1,5 @@
 // ABOUTME: Tests for the Dibs rules: dealing, the race (Taken, wrong letter, I'm out, claim times), Deal again,
-// ABOUTME: challenges and votes (ties keep the answer, 2-player votes), points, totals and the finishing order. Run with `npm test`.
+// ABOUTME: challenges and votes in Chaos and Civilized (allowances, reasons, costs, ties, 2-player votes), points, totals and the finishing order. Run with `npm test`.
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '../../engine/seededRandom'
 import type { RulesContext } from '../types'
@@ -7,6 +7,9 @@ import { manifest } from './manifest'
 import {
   CATEGORIES,
   CATEGORY_CHOICES,
+  CHALLENGE_MODES,
+  challengeAllowance,
+  challengesLeft,
   currentChallenge,
   currentRound,
   DEFAULT_SETTINGS,
@@ -20,6 +23,7 @@ import {
   canDealAgain,
   dealAgain,
   type DibsInput,
+  type DibsSettings,
   type DibsState,
 } from './rules'
 
@@ -29,13 +33,15 @@ const ctx = (now = 0, seed = '1'): RulesContext => ({
   random: seededRandom(seed),
 })
 
+const CHAOS: DibsSettings = { ...DEFAULT_SETTINGS, challenges: 'chaos' }
+
 function newGame(players = PLAYERS, settings = DEFAULT_SETTINGS): DibsState {
   return rules.setup(players, settings, ctx(0, '42'))
 }
 
 /** A game in its race at 1000 ms, with the letter set to R. */
-function racing(players = PLAYERS): DibsState {
-  const state = rules.onTimer(newGame(players), ctx(1000))
+function racing(players = PLAYERS, settings = DEFAULT_SETTINGS): DibsState {
+  const state = rules.onTimer(newGame(players, settings), ctx(1000))
   return {
     ...state,
     rounds: state.rounds.map((round, i) => (i === 0 ? { ...round, letter: 'R' } : round)),
@@ -47,8 +53,8 @@ function play(state: DibsState, moves: [string, DibsInput, number?][]): DibsStat
 }
 
 /** Everyone answers (or is out) in this order; the race ends and review starts. */
-function raced(answers: Record<string, string | null>, players = PLAYERS): DibsState {
-  let state = racing(players)
+function raced(answers: Record<string, string | null>, players = PLAYERS, settings = DEFAULT_SETTINGS): DibsState {
+  let state = racing(players, settings)
   let now = 2000
   for (const [player, text] of Object.entries(answers)) {
     state = rules.onInput(state, player, text === null ? { type: 'out' } : { type: 'answer', text }, ctx(now))
@@ -63,6 +69,8 @@ describe('manifest', () => {
     expect(setting('pace')?.options).toEqual(PACES)
     expect(setting('rounds')?.options).toEqual(ROUND_COUNTS)
     expect(setting('categories')?.options).toEqual(CATEGORY_CHOICES)
+    expect(setting('challenges')?.options).toEqual(CHALLENGE_MODES)
+    expect(setting('challenges')?.default).toBe(DEFAULT_SETTINGS.challenges)
     expect(setting('rounds')?.default).toBe(DEFAULT_SETTINGS.rounds)
     expect(setting('categories')?.default).toBe(DEFAULT_SETTINGS.categories)
   })
@@ -113,7 +121,7 @@ describe('the race', () => {
       ['bo', { type: 'answer', text: 'Rugrat' }, 6500],
       ['cy', { type: 'answer', text: 'rugrats' }, 7000],
     ])
-    const results = scoreRound(state.players, currentRound(state))
+    const results = scoreRound(state.players, currentRound(state), state.settings)
     expect(results.ana.dibsBonus).toBe(2)
     expect(results.bo.dibsBonus).toBe(0)
     state = { ...state, rounds: state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, results } : r)) }
@@ -133,7 +141,7 @@ describe('the race', () => {
       { player: 'ana', text: 'Rugrats', at: 8000 },
       { player: 'cy', text: 'Rugratz', at: 8500 },
     ])
-    expect(scoreRound(state.players, round).ana.dibsBonus).toBe(0)
+    expect(scoreRound(state.players, round, state.settings).ana.dibsBonus).toBe(0)
   })
 
   it("lets a player take back I'm out during the race, and ignores an unlock from someone still racing", () => {
@@ -226,8 +234,8 @@ describe('Deal again', () => {
   })
 })
 
-describe('challenges and votes', () => {
-  const reviewing = () => raced({ ana: 'Rugrats', bo: 'Recess', cy: 'Rugratz', di: 'Robin Hood' })
+describe('challenges and votes in Chaos', () => {
+  const reviewing = () => raced({ ana: 'Rugrats', bo: 'Recess', cy: 'Rugratz', di: 'Robin Hood' }, PLAYERS, CHAOS)
 
   it('flags a near duplicate of an earlier claim', () => {
     const round = currentRound(reviewing())
@@ -242,7 +250,7 @@ describe('challenges and votes', () => {
       ['ana', { type: 'challenge', author: 'di' }],
       ['bo', { type: 'challenge', author: 'cy' }],
     ])
-    expect(currentRound(state).challenges).toEqual([{ author: 'cy', challengers: ['ana', 'bo'], votes: {}, outcome: null }])
+    expect(currentRound(state).challenges).toEqual([{ author: 'cy', challengers: ['ana', 'bo'], reasons: {}, votes: {}, outcome: null }])
     const withdrawn = play(state, [['ana', { type: 'withdraw' }]])
     expect(currentRound(withdrawn).challenges[0].challengers).toEqual(['bo'])
   })
@@ -284,7 +292,7 @@ describe('challenges and votes', () => {
   })
 
   it('with 2 players, the author votes too, so a challenge needs both to agree', () => {
-    let state = raced({ ana: 'Rugrats', bo: 'Recess' }, ['ana', 'bo'])
+    let state = raced({ ana: 'Rugrats', bo: 'Recess' }, ['ana', 'bo'], CHAOS)
     state = play(state, [
       ['ana', { type: 'challenge', author: 'bo' }],
       ['ana', { type: 'done' }],
@@ -293,6 +301,165 @@ describe('challenges and votes', () => {
       ['bo', { type: 'vote', vote: 'valid' }],
     ])
     expect(currentChallenge(state)?.outcome).toBe('valid')
+  })
+
+  it('gives 1 challenge back every round, and keeps no reason even when one is sent', () => {
+    let state = play(reviewing(), [['bo', { type: 'challenge', author: 'di', reason: 'padding' }]])
+    expect(currentRound(state).challenges[0].reasons).toEqual({})
+    expect(challengesLeft(state, 'bo')).toBe(0)
+    state = toNextReview(state)
+    expect(challengesLeft(state, 'bo')).toBe(1)
+  })
+})
+
+/** From a review: everyone is done, every vote runs out of time (so each answer stands), and the next round is raced to its review. */
+function toNextReview(review: DibsState): DibsState {
+  let state = play(
+    review,
+    review.players.map((p) => [p, { type: 'done' }] as [string, DibsInput]),
+  )
+  while (state.phase !== 'scores') state = rules.onTimer(state, ctx())
+  state = rules.onTimer(rules.onTimer(state, ctx()), ctx(1000))
+  const letter = currentRound(state).letter
+  return play(
+    state,
+    state.players.map((p, i) => [p, { type: 'answer', text: `${letter} answer ${i}` }, 2000 + i * 1000] as [string, DibsInput, number]),
+  )
+}
+
+describe('challenges and votes in Civilized', () => {
+  const reviewing = (settings = DEFAULT_SETTINGS) => raced({ ana: 'Rugrats', bo: 'Recess', cy: 'Rugratz', di: 'Robin Hood' }, PLAYERS, settings)
+  const everyoneDone = (state: DibsState) =>
+    play(
+      state,
+      state.players.map((p) => [p, { type: 'done' }] as [string, DibsInput]),
+    )
+
+  it('is the default, and gives 2 challenges for 5 rounds, 3 for 7 and 4 for 9', () => {
+    expect(DEFAULT_SETTINGS.challenges).toBe('civilized')
+    expect(challengeAllowance({ ...DEFAULT_SETTINGS, rounds: 5 })).toBe(2)
+    expect(challengeAllowance({ ...DEFAULT_SETTINGS, rounds: 7 })).toBe(3)
+    expect(challengeAllowance({ ...DEFAULT_SETTINGS, rounds: 9 })).toBe(4)
+    expect(challengesLeft(reviewing({ ...DEFAULT_SETTINGS, rounds: 9 }), 'ana')).toBe(4)
+    expect(challengeAllowance({ ...CHAOS, rounds: 9 })).toBe(1)
+  })
+
+  it('allows more than one challenge in a round, each with its reason, and merges challengers on one answer', () => {
+    const state = play(reviewing(), [
+      ['ana', { type: 'challenge', author: 'cy', reason: 'duplicate' }],
+      ['ana', { type: 'challenge', author: 'di', reason: 'doesnt-fit' }],
+      ['bo', { type: 'challenge', author: 'cy', reason: 'made-up' }],
+    ])
+    expect(currentRound(state).challenges).toEqual([
+      { author: 'cy', challengers: ['ana', 'bo'], reasons: { ana: 'duplicate', bo: 'made-up' }, votes: {}, outcome: null },
+      { author: 'di', challengers: ['ana'], reasons: { ana: 'doesnt-fit' }, votes: {}, outcome: null },
+    ])
+    expect(challengesLeft(state, 'ana')).toBe(1)
+    expect(challengesLeft(state, 'bo')).toBe(2)
+  })
+
+  it('refuses a challenge on your own answer, a second on the same answer, and one with no reason or a made-up reason', () => {
+    const review = reviewing()
+    const refused = play(review, [
+      ['ana', { type: 'challenge', author: 'ana', reason: 'padding' }],
+      ['ana', { type: 'challenge', author: 'cy' }],
+      ['ana', { type: 'challenge', author: 'cy', reason: 'typo' as never }],
+    ])
+    expect(refused).toBe(review)
+    const once = play(review, [['ana', { type: 'challenge', author: 'cy', reason: 'padding' }]])
+    expect(play(once, [['ana', { type: 'challenge', author: 'cy', reason: 'duplicate' }]])).toBe(once)
+  })
+
+  it('returns a challenge taken back during review, one answer at a time', () => {
+    const state = play(reviewing(), [
+      ['ana', { type: 'challenge', author: 'cy', reason: 'duplicate' }],
+      ['ana', { type: 'challenge', author: 'di', reason: 'doesnt-fit' }],
+      ['bo', { type: 'challenge', author: 'cy', reason: 'made-up' }],
+      ['ana', { type: 'withdraw', author: 'cy' }],
+    ])
+    expect(currentRound(state).challenges.map((c) => [c.author, c.challengers, c.reasons])).toEqual([
+      ['cy', ['bo'], { bo: 'made-up' }],
+      ['di', ['ana'], { ana: 'doesnt-fit' }],
+    ])
+    expect(challengesLeft(state, 'ana')).toBe(2)
+    const none = play(state, [['ana', { type: 'withdraw' }]])
+    expect(currentRound(none).challenges.map((c) => c.author)).toEqual(['cy'])
+    expect(challengesLeft(none, 'ana')).toBe(3)
+  })
+
+  it('costs 2 points for a failed challenge and spends it; a successful one is handed back with no bonus', () => {
+    let state = play(reviewing(), [
+      ['bo', { type: 'challenge', author: 'cy', reason: 'duplicate' }],
+      ['bo', { type: 'challenge', author: 'di', reason: 'doesnt-fit' }],
+    ])
+    expect(challengesLeft(state, 'bo')).toBe(1)
+    state = everyoneDone(state)
+    // Rugratz is voted out; Robin Hood stands when its vote runs out of time.
+    state = play(state, [
+      ['ana', { type: 'vote', vote: 'not-valid' }],
+      ['bo', { type: 'vote', vote: 'not-valid' }],
+      ['di', { type: 'vote', vote: 'valid' }],
+    ])
+    expect(currentChallenge(state)?.outcome).toBe('not-valid')
+    state = rules.onTimer(rules.onTimer(rules.onTimer(state, ctx()), ctx()), ctx())
+    expect(state.phase).toBe('scores')
+    const results = currentRound(state).results!
+    expect(results.bo).toMatchObject({ speedRank: 2, points: 4, dibsBonus: 0, penalty: 2 })
+    expect(results.cy).toMatchObject({ valid: false, points: 0 })
+    expect(totals(state).bo.points).toBe(2)
+    expect(challengesLeft(state, 'bo')).toBe(2)
+  })
+
+  it('carries spent challenges across rounds until none are left', () => {
+    let state = reviewing({ ...DEFAULT_SETTINGS, rounds: 5 })
+    state = play(state, [['bo', { type: 'challenge', author: 'ana', reason: 'made-up' }]])
+    state = toNextReview(state)
+    expect(challengesLeft(state, 'bo')).toBe(1)
+    state = play(state, [['bo', { type: 'challenge', author: 'ana', reason: 'padding' }]])
+    expect(challengesLeft(state, 'bo')).toBe(0)
+    const refused = play(state, [['bo', { type: 'challenge', author: 'cy', reason: 'padding' }]])
+    expect(refused).toBe(state)
+    state = toNextReview(state)
+    expect(challengesLeft(state, 'bo')).toBe(0)
+    expect(play(state, [['bo', { type: 'challenge', author: 'ana', reason: 'padding' }]])).toBe(state)
+    expect(challengesLeft(state, 'ana')).toBe(2)
+  })
+
+  it('never lets a total drop below 0', () => {
+    let state = raced({ ana: 'Rugrats', bo: null, cy: null, di: null })
+    state = play(state, [['bo', { type: 'challenge', author: 'ana', reason: 'made-up' }]])
+    state = rules.onTimer(rules.onTimer(rules.onTimer(state, ctx()), ctx()), ctx())
+    expect(currentRound(state).results!.bo.penalty).toBe(2)
+    expect(totals(state).bo.points).toBe(0)
+  })
+
+  it('with 2 players, the author votes too: a split vote keeps the answer and the challenge is spent', () => {
+    let state = raced({ ana: 'Rugrats', bo: 'Recess' }, ['ana', 'bo'], { ...DEFAULT_SETTINGS, rounds: 5 })
+    state = play(state, [
+      ['ana', { type: 'challenge', author: 'bo', reason: 'doesnt-fit' }],
+      ['ana', { type: 'done' }],
+      ['bo', { type: 'done' }],
+      ['ana', { type: 'vote', vote: 'not-valid' }],
+      ['bo', { type: 'vote', vote: 'valid' }],
+    ])
+    expect(currentChallenge(state)).toMatchObject({ outcome: 'valid', reasons: { ana: 'doesnt-fit' } })
+    state = rules.onTimer(state, ctx())
+    expect(currentRound(state).results!.ana).toMatchObject({ points: 5, penalty: 2 })
+    expect(challengesLeft(state, 'ana')).toBe(1)
+  })
+
+  it('with 2 players, an answer both vote out hands the challenge back', () => {
+    let state = raced({ ana: 'Rugrats', bo: 'Recess' }, ['ana', 'bo'], { ...DEFAULT_SETTINGS, rounds: 5 })
+    state = play(state, [
+      ['ana', { type: 'challenge', author: 'bo', reason: 'doesnt-fit' }],
+      ['ana', { type: 'done' }],
+      ['bo', { type: 'done' }],
+      ['ana', { type: 'vote', vote: 'not-valid' }],
+      ['bo', { type: 'vote', vote: 'not-valid' }],
+    ])
+    state = rules.onTimer(state, ctx())
+    expect(currentRound(state).results!.ana.penalty).toBe(0)
+    expect(challengesLeft(state, 'ana')).toBe(2)
   })
 })
 
@@ -314,7 +481,7 @@ describe('points and the finish', () => {
   })
 
   it('never lets a total drop below 0', () => {
-    let state = raced({ ana: 'Rugrats', bo: null, cy: null, di: null })
+    let state = raced({ ana: 'Rugrats', bo: null, cy: null, di: null }, PLAYERS, CHAOS)
     state = play(state, [['bo', { type: 'challenge', author: 'ana' }]])
     state = rules.onTimer(rules.onTimer(rules.onTimer(state, ctx()), ctx()), ctx())
     expect(currentRound(state).results!.bo.penalty).toBe(1)

@@ -1,5 +1,5 @@
 /* ABOUTME: Dibs phone styles: the category card and big letter, the answer box and its Taken message, the answer list with */
-/* ABOUTME: challenges, the vote and verdict stamp, the round table and final standings. Colors and fonts come from the style's tokens. */
+/* ABOUTME: challenges and their reasons, the vote and verdict stamp, the round table and final standings. Colors and fonts come from the style's tokens. */
 
 .db-phone {
   flex: 1 1 auto;
@@ -244,6 +244,14 @@
   list-style: none;
   display: flex;
   flex-direction: column;
+  /* A long list scrolls inside itself, so challenges left and Done stay on screen. */
+  flex: 0 1 auto;
+  min-height: 140px;
+  overflow-y: auto;
+}
+
+.db-answers__row {
+  flex: none;
 }
 
 .db-answers__row {
@@ -317,6 +325,27 @@
   cursor: not-allowed;
 }
 
+/* The reasons to pick from, across the row under the answer being challenged. */
+.db-reasons {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.db-reasons__button {
+  flex: 1 1 auto;
+  min-height: var(--space-hit-target-min);
+  padding: 0 8px;
+  border: 2px solid var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+}
+
 /* ---------- Votes ---------- */
 .db-challenge {
   display: flex;
@@ -343,6 +372,10 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.db-vote__rule {
+  font-weight: 700;
 }
 
 .db-stamp {
@@ -498,6 +531,15 @@
 @media (max-height: 600px) {
   .db-race {
     gap: 6px;
+  }
+
+  /* The vote keeps who has voted and both buttons on screen. */
+  .db-challenge {
+    gap: 0;
+  }
+
+  .db-challenge__answer {
+    font-size: 24px;
   }
 
   .db-race__letter {

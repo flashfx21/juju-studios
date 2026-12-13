@@ -1,5 +1,5 @@
 // ABOUTME: Dibs' sample screens for the admin Screens page: one seeded game played by the real rules, with the spec's
-// ABOUTME: Cartoons and R round as round 3, stopped at each moment worth checking. Tapping through a sample carries on with the real rules.
+// ABOUTME: Cartoons and R round as round 3 under Civilized challenges (and once under Chaos), stopped at each moment worth checking. Tapping through a sample carries on with the real rules.
 import { useState, type ComponentType } from 'react'
 import { seededRandom } from '../../engine/seededRandom'
 import { SAMPLE_ME, SAMPLE_NAMES, samplePlayerIds, useSampleLooks } from '../room/samplePlayers'
@@ -88,20 +88,30 @@ function moments() {
   state = answer(state, 'jmohawk', "Rocko's Modern Life", 18)
   const review = answer(state, 'angie', 'Robin Hood', 21.4)
 
-  // Juju challenges Robin Hood, JMohawk challenges Rugratz, and four players are done.
-  let challenged = send(review, SAMPLE_ME, { type: 'challenge', author: 'angie' })
-  challenged = send(challenged, 'jmohawk', { type: 'challenge', author: 'geegee' })
-  for (const player of ['kalibear', 'rubyred', 'sadrique', 'jmohawk']) challenged = send(challenged, player, { type: 'done' })
+  // Juju challenges Robin Hood (a movie), JMohawk and Sadrique challenge Rugratz, and four players are done.
+  const challenge = (start: DibsState) => {
+    let next = send(start, SAMPLE_ME, { type: 'challenge', author: 'angie', reason: 'doesnt-fit' })
+    next = send(next, 'jmohawk', { type: 'challenge', author: 'geegee', reason: 'duplicate' })
+    next = send(next, 'sadrique', { type: 'challenge', author: 'geegee', reason: 'made-up' })
+    for (const player of ['kalibear', 'rubyred', 'sadrique', 'jmohawk']) next = send(next, player, { type: 'done' })
+    return next
+  }
+  const challenged = challenge(review)
 
   // Rugratz goes first, in claim order, and is ruled out 4 to 2. Robin Hood ties 3 to 3 and stands.
-  const vote = votes(votes(everyone(challenged, { type: 'done' }), ['kalibear', 'rubyred'], 'not-valid'), ['sadrique'], 'valid')
+  const startVote = (start: DibsState) => votes(votes(everyone(start, { type: 'done' }), ['kalibear', 'rubyred'], 'not-valid'), ['sadrique'], 'valid')
+  const vote = startVote(challenged)
   const verdictOut = votes(votes(vote, [SAMPLE_ME, 'jmohawk'], 'not-valid'), ['angie'], 'valid')
   const verdictStands = votes(votes(tick(verdictOut), [SAMPLE_ME, 'kalibear', 'geegee'], 'not-valid'), ['rubyred', 'sadrique', 'jmohawk'], 'valid')
   const scores = tick(verdictStands)
 
   // The same review, but KaliBear challenges Juju's answer.
-  const authorReview = send(review, 'kalibear', { type: 'challenge', author: SAMPLE_ME })
+  const authorReview = send(review, 'kalibear', { type: 'challenge', author: SAMPLE_ME, reason: 'doesnt-fit' })
   const voteAuthor = votes(votes(everyone(authorReview, { type: 'done' }), ['kalibear'], 'not-valid'), ['rubyred'], 'valid')
+
+  // The same review under Chaos challenges: one each this round, no reasons, a failed one costs 1 point.
+  const chaosReview = challenge({ ...review, settings: { ...review.settings, challenges: 'chaos' } })
+  const chaosVote = startVote(chaosReview)
 
   // Round 4: everyone taps I'm out.
   const noAnswers = playRound(tick(scores), [])
@@ -131,6 +141,8 @@ function moments() {
     challenged,
     vote,
     voteAuthor,
+    chaosReview,
+    chaosVote,
     verdictOut,
     verdictStands,
     scores,
@@ -193,13 +205,15 @@ export const SAMPLES: ScreenSample[] = [
   sample('race-dealt-again', 'Race, the host dealt a new letter', game.dealtAgain, 29),
   sample('review-first', "Review, round 1: 5 answers, one I'm out, one out of time", game.firstReview),
   sample('review', 'Review, round 3: 7 answers, a Dibs callout and a near duplicate', game.review),
-  sample('review-challenged', 'Review, challenge used, 2 answers challenged, 4 of 7 done', game.challenged, 5),
-  sample('vote', 'Vote, as a voter, 3 of 6 votes in', game.vote),
-  sample('vote-author', 'Vote, your own answer is challenged', game.voteAuthor),
-  sample('verdict-out', 'Verdict, ruled out 4 to 2', game.verdictOut),
-  sample('verdict-stands', 'Verdict, a 3 to 3 tie keeps the answer', game.verdictStands),
+  sample('review-challenged', 'Review, a challenge made with a reason (2 left this game), 2 answers challenged, 4 of 7 done (tap Challenge for the reasons)', game.challenged, 5),
+  sample('vote', 'Vote, as a voter, 3 of 6 votes in by name, two challengers with reasons', game.vote),
+  sample('vote-author', 'Vote, your own answer is challenged, 2 of 6 votes in by name', game.voteAuthor),
+  sample('verdict-out', 'Verdict, voted out 4 to 2: the challenges are handed back', game.verdictOut),
+  sample('verdict-stands', 'Verdict, a 3 to 3 tie keeps the answer: -2 points, challenge spent', game.verdictStands),
+  sample('review-chaos', 'Chaos challenges: review, challenge used, no reasons', game.chaosReview, 5),
+  sample('vote-chaos', 'Chaos challenges: vote, as a voter, 3 of 6 votes in by name', game.chaosVote),
   sample('scores-first', 'Round scores, round 1', game.firstScores),
-  sample('scores', 'Round scores, round 3, with a failed challenge and an answer voted out', game.scores),
+  sample('scores', 'Round scores, round 3, with a failed challenge (-2) and an answer voted out', game.scores),
   sample('scores-none', 'Round scores, round 4, nobody answered', game.noAnswers),
   sample('final', 'Final standings', game.final),
   sample('final-tie', 'Final standings, first place decided on round wins, two shared places', game.finalTie),

@@ -35,13 +35,17 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
    - Order counts only among answers that survive review. If the 1st answer is ruled out, everyone below moves up.
    - **Dibs bonus (Dec 13, from the Dec 11 game night):** a valid answer earns +1 for each other player who tried it after you and got "Taken" (a player counts once per round; placeholder value). An answer voted out earns no bonus.
    - Claim time is the moment an answer was **accepted**. "Taken" and wrong-letter bounces don't count; they only cost time.
-10. **Challenges:**
-    - Each player gets **1 challenge per round** (placeholder). You can't challenge your own answer.
-    - Several challenges on the same answer merge into one vote.
-    - Everyone except the author votes Valid or Not valid, the challenger included. **A tie goes to the author.** (No Filler's spec still has its own tie rule open.) No votes cast also goes to the author.
-    - Not valid: the answer scores 0 for that round.
-    - **A failed challenge costs the challenger 1 point** (placeholder). A total can't drop below 0.
-    - Named vote reveal on the TV after each vote. No Filler will need the same (its judging is still open), so build it as an engine piece.
+10. **Challenges: two modes, a host setting (Dec 13, 2026, Julian, after the Dec 11 game night: good answers were challenged just to take points away, typos were challenged, and with 1 challenge a round some bad answers slipped through).**
+    - In both modes: you can't challenge your own answer, and you challenge an answer once. Several challenges on the same answer merge into one vote. Everyone except the author votes Valid or Not valid, the challengers included. **A tie goes to the author.** (No Filler's spec still has its own tie rule open.) No votes cast also goes to the author. Not valid: the answer scores 0 for that round. A total can't drop below 0.
+    - **Civilized (the default):**
+      - Challenges are per **game**: 2 each for 5 rounds, 3 for 7, 4 for 9. A player may spend more than one in the same round.
+      - **A failed challenge** (the answer stands) **costs each challenger 2 points and the challenge is spent.**
+      - **A successful challenge** (the answer is voted out) **is handed back** to each challenger: it doesn't count against their game allowance. There is no bonus point for it (Julian: don't further incentivize challenging).
+      - Taking a challenge back during review returns it.
+      - The challenger picks a **reason** when challenging: Doesn't fit, Made up, Padding or Duplicate. There is deliberately no typo reason, and the vote screen says "Spelling doesn't count." When several players challenge the same answer, each keeps their own reason and the vote shows them all.
+    - **Chaos:** the rules from before the reform. 1 challenge per player per round, a failed challenge costs the challenger 1 point, no reasons.
+    - **Vote transparency (both modes, phone and TV):** while a vote is open, the screens show the answer, its author, who challenged (with each reason in Civilized) and a running list of who has voted so far by name, with the count ("4 of 6 votes in: KaliBear, Juju, ..."). Names only, never how they voted, until the verdict. The verdict lists the names under Valid and Not valid and spells out the consequence, for example "The answer stands. Juju's challenge failed: -2 points, challenge spent." or "Voted out. GeeGee scores 0 this round. JMohawk gets the challenge back." No Filler will need the same named reveal (its judging is still open), so build it as an engine piece.
+    - The review screen shows how many challenges the player has left (for the game in Civilized: "2 challenges left this game") and what a failed one costs.
 11. **Reasons to vote Not valid:** doesn't fit the category, padding ("Rotten banana" for R in Fruits is still a banana), made up, or a near duplicate of an earlier claim.
 12. **Near duplicates:** the review shows near matches linked with a "?". Only the **later** answer can be challenged as a duplicate. If the challenge wins, the later answer scores 0 and the first claim keeps its points. (Opposite of Don't Jinx It, where close calls wipe both words.)
 13. **No answer:** 0 points, no penalty. The player still challenges and votes. An **"I'm out"** button counts as submitted so the round can end early. It sits above the answer box, away from the keys, and takes two taps (Dec 13: it was hit by accident beside Space).
@@ -52,7 +56,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 18. **Reveal moment:** when someone bounced off a "Taken," the reveal names it: "Rugrats: KaliBear, 3 s before Juju." The secret holds during the race; this is the payoff after.
 
 ## Waiting on Julian (Dec 13)
-- **Challenge reform:** the challenge rules above are to become a pre-game "Chaos mode" setting, with a reformed default. Julian will describe the reform; nothing built yet.
+- Nothing open.
 
 ## Rules text (instructions screen)
 **How to play**
@@ -60,8 +64,8 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 2. Race to type one answer that fits and starts with the letter.
 3. If someone already claimed it, your phone says Taken. Try another. The clock keeps running.
 4. When everyone's in, all answers are revealed.
-5. Think an answer doesn't fit? Challenge it. Everyone votes. A tie goes to the answer.
-6. A failed challenge costs you 1 point.
+5. Think an answer doesn't fit? Challenge it. Everyone votes, and you can see who has voted. A tie goes to the answer. Spelling doesn't count.
+6. Civilized challenges: 2 a game for 5 rounds, 3 for 7, 4 for 9. Pick a reason. Fail and you lose 2 points and the challenge. Win and you get the challenge back. Chaos challenges: 1 every round, no reasons, and a failed challenge costs you 1 point.
 7. Any good answer scores 2. The first three good answers score 5, 4 and 3.
 8. Most points after the last round wins.
 
@@ -74,6 +78,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 | Rounds | 5, 7, 9 | 7 |
 | Pace (race timer) | Quick 20 s, Normal 30 s, Relaxed 45 s | Normal |
 | Categories | Family only, Everything | Family only |
+| Challenges | Civilized, Chaos (rule 10) | Civilized |
 
 That's the whole list. Anything else waits for playtest evidence.
 
@@ -103,14 +108,14 @@ Measure real round times at the first game night and replace this table.
 - Category, then the letter, large. The timer.
 - During the race: who has submitted (initials chips, filled or empty), never what.
 - Reveal: every answer in claim order with author and seconds, Taken callouts, "?" links on near duplicates.
-- Challenge window: challenge markers on answers, countdown, how many are done.
-- Votes: the answer, author and challenger, votes-in count; then the named result.
+- Challenge window: challenge markers on answers (challengers by name), countdown, how many are done.
+- Votes: the answer, author, each challenger with their reason, and who has voted so far by name; then the named result and its consequence in words.
 - Round scores and round X of Y.
 
 **Every phone**
 - Race: category, letter, timer, answer box, Submit, I'm out. Private states: Taken, Must start with R, Locked in.
-- Review: every answer with author and seconds. Challenge buttons on other players' answers, challenges left, Done.
-- Vote: Valid or Not valid, full width. The author sees "Your answer is being challenged" instead.
+- Review: every answer with author and seconds. Challenge buttons on other players' answers (in Civilized, tapping one opens the four reasons and tapping a reason sends the challenge), challenges left, Done.
+- Vote: who has voted so far by name, then Valid or Not valid, full width. The author sees "Your answer is being challenged" instead.
 - Round result: your points this round, total and place.
 
 ## Edge cases
@@ -215,7 +220,7 @@ Shared screens (instructions, pause, game over, leaderboard) come from the suite
 | Player | Answer | Accepted at | What happens | Points |
 |---|---|---|---|---|
 | KaliBear | Rugrats | 4.2 s | 1st valid | 5 |
-| Juju | Recess | 9.0 s | Bounced off Rugrats at 7.1 s; 2nd valid; failed challenge on Robin Hood | 4 - 1 = 3 |
+| Juju | Recess | 9.0 s | Bounced off Rugrats at 7.1 s; 2nd valid; failed challenge on Robin Hood (Civilized: -2) | 4 - 2 = 2 |
 | RubyRed | Ren & Stimpy | 11.3 s | 3rd valid (shows "&" cleanup) | 3 |
 | Sadrique | Road Runner | 12.0 s | Valid | 2 |
 | GeeGee | Rugrat | 14.5 s | Near duplicate of Rugrats; challenged by JMohawk; Not valid | 0 |
@@ -250,7 +255,7 @@ Don't Jinx It is cooperative clue-giving where matching words destroy each other
 ## Open questions
 1. **Hard letters in tiebreakers:** add a one-round sudden-death race on a hard letter between "round wins" and "shared"? Only the tied players race; the rest vote on challenges. Leaning yes, pending playtest.
 2. **2 players (decided Nov 16):** the author votes at 2 players, so a challenge only wins by agreement (a tie keeps the answer). Minimum is 2; a 2-player game is practice and isn't saved.
-3. **Playtest numbers:** race timer, challenge window, vote time, challenge limit (1) and failed-challenge cost (1 point), point values.
+3. **Playtest numbers:** race timer, challenge window, vote time, the challenge allowances and failed-challenge costs of both modes (rule 10), point values.
 4. **Taken speed:** does the phone-to-host-to-phone round trip feel instant on the free Firebase plan?
 5. **Pack size:** grow from 40 to about 100 before Playable; check each new category against the 15-of-20-letters rule. Open from the check: six phrase categories (snow day, first dates, getting old, work meetings, leaving parties, skipping the gym) let any letter through by rewording, and Shows to binge overlaps TV shows.
 6. **Look and brand:** palette, type and the letter-drop moment are open for Visual design.

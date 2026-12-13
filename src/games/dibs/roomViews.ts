@@ -24,7 +24,7 @@ function maskRound(round: Round): Round {
 
 /**
  * The state with every secret masked: rounds not yet played show nothing; the letter stays hidden until it drops;
- * during the race answers show only who has answered; notes are private; votes show who has voted until the verdict.
+ * during the race answers show only who has answered; notes are private; votes show who has voted, never how, until the verdict. Challengers and their reasons are public from the moment they challenge.
  */
 export function publicState(state: DibsState): DibsState {
   return {

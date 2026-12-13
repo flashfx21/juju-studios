@@ -1,4 +1,4 @@
-// ABOUTME: Dibs' cartridge label: title, pitch, player counts and the host's pace, rounds and categories settings.
+// ABOUTME: Dibs' cartridge label: title, pitch, player counts and the host's pace, rounds, categories and challenges settings.
 // ABOUTME: Player count and length come from docs/games/13-dibs.md (length is an estimate, not playtested).
 import type { GameManifest } from '../types'
 
@@ -24,6 +24,12 @@ export const manifest: GameManifest = {
       label: 'Categories',
       options: ['family', 'everything'],
       default: 'family',
+    },
+    {
+      id: 'challenges',
+      label: 'Challenges',
+      options: ['civilized', 'chaos'],
+      default: 'civilized',
     },
   ],
 }

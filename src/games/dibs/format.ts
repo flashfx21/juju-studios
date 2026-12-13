@@ -1,7 +1,16 @@
-// ABOUTME: Dibs words and numbers for screens: claim times as "4.2 s" and why a player scored what they did in a round.
-// ABOUTME: Kept apart from the screens so any screen can use them.
+// ABOUTME: Dibs words and numbers for screens: claim times as "4.2 s", why a player scored what they did in a round,
+// ABOUTME: and a challenge in words: who challenged and why, who has voted so far, and what the verdict means for everyone.
 import type { PlayerId } from '../types'
-import type { Claim, PlayerResult, Round } from './rules'
+import { failedChallengeCost, type Challenge, type ChallengeMode, type ChallengeReason, type Claim, type DibsSettings, type PlayerResult, type Round } from './rules'
+
+export const CHALLENGE_MODE_NAMES: Record<ChallengeMode, string> = { civilized: 'Civilized', chaos: 'Chaos' }
+
+export const REASON_NAMES: Record<ChallengeReason, string> = {
+  'doesnt-fit': "Doesn't fit",
+  'made-up': 'Made up',
+  padding: 'Padding',
+  duplicate: 'Duplicate',
+}
 
 const ORDINALS = ['1st', '2nd', '3rd']
 
@@ -35,4 +44,46 @@ export function bounceText(round: Round, claim: Claim, names: Record<PlayerId, s
   return round.bounces
     .filter((bounce) => bounce.owner === claim.player)
     .map((bounce) => `${secondsAt(bounce.at - claim.at)} before ${names[bounce.player]}`)
+}
+
+/** "Juju", "Juju and JMohawk", "Juju, JMohawk and Angie". */
+function listed(items: string[]): string {
+  return items.length <= 1 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items.at(-1)}`
+}
+
+/** Who challenged an answer, each with their reason when they gave one: "Juju (Doesn't fit), JMohawk (Duplicate)". */
+export function challengersText(challenge: Challenge, names: Record<PlayerId, string>): string {
+  return challenge.challengers
+    .map((id) => {
+      const reason = challenge.reasons?.[id]
+      return reason ? `${names[id]} (${REASON_NAMES[reason]})` : names[id]
+    })
+    .join(', ')
+}
+
+/** Who has voted so far, in the order they voted, never how: "4 of 6 votes in: KaliBear, Juju, Angie, RubyRed". */
+export function votesInText(challenge: Challenge, voters: readonly PlayerId[], names: Record<PlayerId, string>): string {
+  const voted = Object.keys(challenge.votes)
+  const count = `${voted.length} of ${voters.length} votes in`
+  return voted.length === 0 ? count : `${count}: ${voted.map((id) => names[id]).join(', ')}`
+}
+
+/** What a decided challenge means, in words: who scores 0, who loses points, and what happens to the challenge itself. */
+export function verdictText(challenge: Challenge, settings: DibsSettings, names: Record<PlayerId, string>): string {
+  const kept = challenge.outcome === 'valid'
+  const several = challenge.challengers.length > 1
+  const cost = failedChallengeCost(settings)
+  if (settings.challenges === 'chaos') {
+    const challengers = challenge.challengers.map((id) => names[id]).join(', ')
+    return kept
+      ? `The answer stands. ${challengers} ${several ? 'each lose' : 'loses'} ${pointsText(cost)}.`
+      : `${names[challenge.author]} scores 0 this round. Everyone after moves up.`
+  }
+  const challengers = listed(challenge.challengers.map((id) => names[id]))
+  if (kept) {
+    return several
+      ? `The answer stands. ${challengers}'s challenges failed: -${pointsText(cost)} each, challenges spent.`
+      : `The answer stands. ${challengers}'s challenge failed: -${pointsText(cost)}, challenge spent.`
+  }
+  return `Voted out. ${names[challenge.author]} scores 0 this round. ${challengers} ${several ? 'get their challenges back' : 'gets the challenge back'}.`
 }

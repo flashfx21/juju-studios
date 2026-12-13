@@ -6,9 +6,11 @@ import { OptionRow } from '../../ui/OptionRow'
 import { PhoneFrame } from '../../ui/PhoneFrame'
 import { botFor } from '../room/bots'
 import type { PlayerId, RulesContext } from '../types'
+import { CHALLENGE_MODE_NAMES } from './format'
 import { DibsTitle, PhoneScreen } from './PhoneScreen'
 import {
   CATEGORY_CHOICES,
+  CHALLENGE_MODES,
   currentChallenge,
   currentRound,
   dealAgain,
@@ -16,6 +18,7 @@ import {
   rules,
   votersFor,
   type CategoryChoice,
+  type ChallengeMode,
   type DibsInput,
   type DibsState,
   type RoundCount,
@@ -43,6 +46,7 @@ export function Playtest() {
   const [state, setState] = useState<DibsState | null>(null)
   const [rounds, setRounds] = useState<RoundCount>(5)
   const [categories, setCategories] = useState<CategoryChoice>('family')
+  const [challenges, setChallenges] = useState<ChallengeMode>('civilized')
   const apply = (next: DibsState, player: PlayerId, input: DibsInput) => rules.onInput(next, player, input, context())
 
   return (
@@ -73,11 +77,12 @@ export function Playtest() {
           </p>
           <OptionRow label="Rounds" options={ROUND_COUNTS} names={ROUND_NAMES} value={rounds} onChoose={setRounds} />
           <OptionRow label="Categories" options={CATEGORY_CHOICES} names={CATEGORY_NAMES} value={categories} onChoose={setCategories} />
+          <OptionRow label="Challenges" options={CHALLENGE_MODES} names={CHALLENGE_MODE_NAMES} value={challenges} onChoose={setChallenges} />
           <button
             type="button"
             className="phone-button"
             data-testid="db-start"
-            onClick={() => setState(rules.setup(PLAYERS, { pace: DEFAULT_PACE, rounds, categories }, context()))}
+            onClick={() => setState(rules.setup(PLAYERS, { pace: DEFAULT_PACE, rounds, categories, challenges }, context()))}
           >
             Start
           </button>
@@ -149,7 +154,7 @@ function DevBox({ state, apply, onChange }: DevBoxProps) {
               type="button"
               className="playtest-dev__button"
               data-testid="db-dev-challenge"
-              onClick={() => onChange(apply(state, OTHERS[0], { type: 'challenge', author: YOU }))}
+              onClick={() => onChange(apply(state, OTHERS[0], { type: 'challenge', author: YOU, reason: 'doesnt-fit' }))}
             >
               {NAMES[OTHERS[0]]} challenges you
             </button>

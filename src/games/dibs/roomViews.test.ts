@@ -1,5 +1,5 @@
-// ABOUTME: Tests for Dibs' room views: nothing secret reaches the public state (letter, answers, Taken, notes, votes),
-// ABOUTME: and each phone gets its own answer, note and vote back. Run with `npm test`.
+// ABOUTME: Tests for Dibs' room views: nothing secret reaches the public state (letter, answers, Taken, notes, how anyone voted),
+// ABOUTME: who has voted is public by name, and each phone gets its own answer, note and vote back. Run with `npm test`.
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '../../engine/seededRandom'
 import type { RulesContext } from '../types'
@@ -9,8 +9,8 @@ import { currentChallenge, currentRound, DEFAULT_SETTINGS, rules, type DibsInput
 const PLAYERS = ['ana', 'bo', 'cy']
 const ctx = (now = 0): RulesContext => ({ now, random: seededRandom('7') })
 
-function racing(): DibsState {
-  const state = rules.onTimer(rules.setup(PLAYERS, DEFAULT_SETTINGS, ctx()), ctx(1000))
+function racing(players = PLAYERS): DibsState {
+  const state = rules.onTimer(rules.setup(players, DEFAULT_SETTINGS, ctx()), ctx(1000))
   return {
     ...state,
     rounds: state.rounds.map((round, i) => (i === 0 ? { ...round, letter: 'R' } : round)),
@@ -52,7 +52,7 @@ describe('public state', () => {
       ['cy', { type: 'out' }],
     ])
     state = play(state, [
-      ['cy', { type: 'challenge', author: 'ana' }],
+      ['cy', { type: 'challenge', author: 'ana', reason: 'doesnt-fit' }],
       ['ana', { type: 'done' }],
       ['bo', { type: 'done' }],
       ['cy', { type: 'done' }],
@@ -63,6 +63,50 @@ describe('public state', () => {
     })
     const bo = stateForPhone(publicState(state), privateView(state, 'bo'), 'bo')
     expect(currentChallenge(bo)?.votes.bo).toBe('not-valid')
+  })
+
+  it('names who has voted so far, in the order they voted, to the TV and every phone, with no trace of how', () => {
+    const four = [...PLAYERS, 'di']
+    let state = play(racing(four), [
+      ['ana', { type: 'answer', text: 'Rugrats' }],
+      ['bo', { type: 'answer', text: 'Recess' }],
+      ['cy', { type: 'out' }],
+      ['di', { type: 'out' }],
+    ])
+    state = play(state, [
+      ['cy', { type: 'challenge', author: 'ana', reason: 'made-up' }],
+      ['bo', { type: 'challenge', author: 'ana', reason: 'padding' }],
+      ...four.map((id) => [id, { type: 'done' }] as [string, DibsInput]),
+      ['cy', { type: 'vote', vote: 'not-valid' }],
+      ['bo', { type: 'vote', vote: 'valid' }],
+    ])
+    expect(state.phase).toBe('vote')
+    const shown = publicState(state)
+    expect(Object.keys(currentChallenge(shown)!.votes)).toEqual(['cy', 'bo'])
+    expect(JSON.stringify(currentRound(shown).challenges)).not.toContain('valid')
+    // A phone gets its own vote back and nobody else's.
+    const cy = stateForPhone(shown, privateView(state, 'cy'), 'cy')
+    expect(currentChallenge(cy)?.votes).toEqual({ cy: 'not-valid', bo: 'hidden' })
+    const ana = stateForPhone(shown, privateView(state, 'ana'), 'ana')
+    expect(currentChallenge(ana)?.votes).toEqual({ cy: 'hidden', bo: 'hidden' })
+  })
+
+  it('shows who challenged and each reason from review on, and how everyone voted at the verdict', () => {
+    let state = play(racing(), [
+      ['ana', { type: 'answer', text: 'Rugrats' }],
+      ['bo', { type: 'answer', text: 'Recess' }],
+      ['cy', { type: 'out' }],
+    ])
+    state = play(state, [['cy', { type: 'challenge', author: 'ana', reason: 'made-up' }]])
+    expect(currentRound(publicState(state)).challenges[0]).toMatchObject({ challengers: ['cy'], reasons: { cy: 'made-up' } })
+    state = play(state, [
+      ['ana', { type: 'done' }],
+      ['bo', { type: 'done' }],
+      ['cy', { type: 'done' }],
+      ['cy', { type: 'vote', vote: 'not-valid' }],
+      ['bo', { type: 'vote', vote: 'valid' }],
+    ])
+    expect(currentChallenge(publicState(state))).toMatchObject({ outcome: 'valid', votes: { cy: 'not-valid', bo: 'valid' }, reasons: { cy: 'made-up' } })
   })
 })
 
