@@ -14,6 +14,10 @@ export type PlayerSymbolId =
   | 'turtle'
   | 'penguin'
   | 'bee'
+  | 'butterfly'
+  | 'lion'
+  | 'fish'
+  | 'octopus'
   | 'star'
   | 'moon'
   | 'rocket'
@@ -32,6 +36,14 @@ function starPoints(cx: number, cy: number, outer: number, inner: number): strin
     const angle = -Math.PI / 2 + (i * Math.PI) / 5
     return `${(cx + radius * Math.cos(angle)).toFixed(2)},${(cy + radius * Math.sin(angle)).toFixed(2)}`
   }).join(' ')
+}
+
+/** Circles of radius `size` spaced evenly on a ring around (cx, cy), such as the tufts of a mane. */
+function ringOfCircles(cx: number, cy: number, ring: number, size: number, count: number): string {
+  return Array.from({ length: count }, (_, i) => {
+    const angle = (i * 2 * Math.PI) / count
+    return `<circle cx="${(cx + ring * Math.cos(angle)).toFixed(2)}" cy="${(cy + ring * Math.sin(angle)).toFixed(2)}" r="${size}"/>`
+  }).join('')
 }
 
 export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
@@ -153,6 +165,47 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
       '<ellipse cx="12" cy="14.4" rx="4.6" ry="6.6"/>' +
       '<path d="M12 23.4l-1.3-2.4h2.6z"/>' +
       '<path class="cut-line" d="M7.6 12.6h8.8M7.6 16.2h8.8" stroke-width="1.6"/>',
+  },
+  butterfly: {
+    name: 'Butterfly',
+    markup:
+      // Wings spread: two large upper wings with a spot each, two smaller lower wings, a thin body and feelers.
+      '<path class="line" d="M11.6 7.4C11 5 10 3.4 8.4 2.6M12.4 7.4c.6-2.4 1.6-4 3.2-4.8" stroke-width="1"/>' +
+      '<path d="M11.2 11.2C9 5.6 4.5 2.8 2.2 4.6c-2 1.6-.9 6.6 2.6 8.4 2.2 1.1 4.8.6 6.4-.6z"/>' +
+      '<path d="M12.8 11.2c2.2-5.6 6.7-8.4 9-6.6 2 1.6.9 6.6-2.6 8.4-2.2 1.1-4.8.6-6.4-.6z"/>' +
+      '<path d="M11.2 13c-2.6.2-5.6 1.6-6.2 4.4-.5 2.4 1.4 4.4 3.6 3.6 2-.7 2.8-4 2.6-8z"/>' +
+      '<path d="M12.8 13c2.6.2 5.6 1.6 6.2 4.4.5 2.4-1.4 4.4-3.6 3.6-2-.7-2.8-4-2.6-8z"/>' +
+      '<ellipse cx="12" cy="13" rx="1.1" ry="6"/>' +
+      '<circle class="cut" cx="5.8" cy="8" r="1.5"/><circle class="cut" cx="18.2" cy="8" r="1.5"/>',
+  },
+  lion: {
+    name: 'Lion',
+    markup:
+      // Front view: a tufted mane all the way round a plain face.
+      `<circle cx="12" cy="12" r="8.4"/>${ringOfCircles(12, 12, 8.2, 3, 10)}` +
+      '<circle class="cut" cx="12" cy="12.4" r="6.2"/>' +
+      '<circle cx="9.6" cy="11" r="1"/><circle cx="14.4" cy="11" r="1"/>' +
+      '<path d="M10.4 13.4h3.2L12 15.4z"/>' +
+      '<path class="line" d="M12 15.4v1M9.8 16.6q2.2 1.8 4.4 0" stroke-width="0.9"/>',
+  },
+  fish: {
+    name: 'Fish',
+    markup:
+      // Side view, swimming left: body, tail, a fin on top, an eye and a gill line.
+      '<path d="M16.6 12l6.4-5.6v11.2z"/>' +
+      '<path d="M7.6 7.2c2.2-3 5.6-3.4 7.8-1.8l-2 3z"/>' +
+      '<ellipse cx="10.2" cy="12.2" rx="8.4" ry="5.6"/>' +
+      '<circle class="cut" cx="5.8" cy="10.8" r="1.3"/>' +
+      '<path class="cut-line" d="M9.4 8.8q2 3.4 0 6.8" stroke-width="1"/>',
+  },
+  octopus: {
+    name: 'Octopus',
+    markup:
+      // A domed head with two eyes and four curling arms.
+      '<path class="line" d="M7.6 13.6c0 3.2-1 5-3.6 5.6M10.4 14c0 3.6-.4 5.6-2.2 7.4M13.6 14c0 3.6.4 5.6 2.2 7.4M16.4 13.6c0 3.2 1 5 3.6 5.6" stroke-width="2.4"/>' +
+      '<path d="M12 1.8c4.6 0 7.8 3.4 7.8 7.6 0 2.2-.9 4.2-2.2 5.4H6.4C5.1 13.6 4.2 11.6 4.2 9.4c0-4.2 3.2-7.6 7.8-7.6z"/>' +
+      '<circle class="cut" cx="9.2" cy="8.8" r="1.4"/><circle class="cut" cx="14.8" cy="8.8" r="1.4"/>' +
+      '<path class="cut-line" d="M10.4 11.8q1.6 1.2 3.2 0" stroke-width="0.9"/>',
   },
   star: {
     name: 'Star',

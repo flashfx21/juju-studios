@@ -1,33 +1,52 @@
-/* ABOUTME: Symbol picker layout: four rows of four round buttons in the player's color. */
+/* ABOUTME: Symbol picker layout: rows of four round buttons in the player's color, each with its name underneath. */
 /* ABOUTME: The chosen symbol gets a thick ring, so the choice doesn't rely on color. */
 
 .symbol-picker {
   display: grid;
-  grid-template-columns: repeat(4, 56px);
-  justify-content: space-between;
-  gap: 10px 6px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 4px;
 }
 
 .symbol-picker__button {
+  padding: 4px 0;
+  border: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.symbol-picker__circle {
   width: 56px;
   height: 56px;
-  padding: 0;
-  border: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   background: var(--player);
   color: var(--player-ink);
-  cursor: pointer;
 }
 
-.symbol-picker__button[aria-pressed='true'] {
+.symbol-picker__name {
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+.symbol-picker__button[aria-pressed='true'] .symbol-picker__circle {
   box-shadow:
     0 0 0 3px var(--color-background),
     0 0 0 7px var(--color-text);
 }
 
-:root[data-theme='arcade'] .symbol-picker__button {
+.symbol-picker__button[aria-pressed='true'] .symbol-picker__name {
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+:root[data-theme='arcade'] .symbol-picker__circle {
   border-radius: 0;
 }

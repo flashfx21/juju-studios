@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { LINEUP } from '../games/lineup'
 import { LOBBY_STYLES } from '../ui/themes/lobbyStyles'
-import { SAMPLE_GAMES, useSamples, type SampleView } from './sampleGames'
+import { SAMPLE_GAMES, SHARED_PIECES, useSamples, type SampleView } from './sampleGames'
 import { href } from './useHashRoute'
 import { useSampleAccess } from './useSampleAccess'
 import './Screens.css'
@@ -29,7 +29,10 @@ const TV_SIZES: FrameSize[] = [
   { id: 'full', label: 'TV at full size', width: 1280, height: 720, scale: 1 },
 ]
 
-const GAMES = LINEUP.filter((game) => game.id in SAMPLE_GAMES)
+const GAMES = [
+  ...LINEUP.filter((game) => game.id in SAMPLE_GAMES).map((game) => ({ id: game.id, label: `${game.number} ${game.title}` })),
+  { id: SHARED_PIECES, label: 'Shared pieces' },
+]
 
 function Message({ text }: { text: string }) {
   return (
@@ -82,7 +85,7 @@ export function Screens({ gameId, sampleId, view }: { gameId: string; sampleId: 
             aria-current={g.id === game.id ? 'page' : undefined}
             data-testid={`screens-game-${g.id}`}
           >
-            {g.number} {g.title}
+            {g.label}
           </a>
         ))}
       </nav>

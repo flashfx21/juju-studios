@@ -1,12 +1,16 @@
-// ABOUTME: The games with sample screens for the admin Screens page, in lineup order.
+// ABOUTME: The games with sample screens for the admin Screens page, plus the shared pieces that belong to no one game.
 // ABOUTME: Each game's samples load only when opened, so they stay out of the main download.
 import { useEffect, useState } from 'react'
 import type { ScreenSample } from '../games/screenSamples'
 
 export type SampleView = 'phone' | 'tv'
 
+/** The id the shared pieces are listed under, beside the games. */
+export const SHARED_PIECES = 'shared'
+
 export const SAMPLE_GAMES: Record<string, () => Promise<ScreenSample[]>> = {
   'pin-drop': () => import('../games/pin-drop/samples').then((module) => module.SAMPLES),
+  [SHARED_PIECES]: () => import('../ui/samples').then((module) => module.SAMPLES),
 }
 
 /** A game's samples once loaded; null while loading, and an empty list for a game without any. */
