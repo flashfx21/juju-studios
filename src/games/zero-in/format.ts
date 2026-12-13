@@ -7,11 +7,20 @@ export function numberText(value: number, question: Pick<Question, 'lane'>): str
   return question.lane === 'year' ? String(value) : value.toLocaleString('en-US')
 }
 
-/** "$2,495", "8 cents", "1969". */
+/** Units whose word for exactly one isn't the plural without its s. */
+const SINGULAR_UNITS: Record<string, string> = { feet: 'foot', teeth: 'tooth', people: 'person', countries: 'country', stitches: 'stitch' }
+
+/** A question's unit as written after exactly one: "heart" for "hearts", "foot" for "feet". */
+function singularUnit(unit: string): string {
+  return SINGULAR_UNITS[unit] ?? unit.replace(/s$/, '')
+}
+
+/** "$2,495", "8 cents", "1 heart", "1969". */
 export function amountText(value: number, question: Pick<Question, 'lane' | 'unit' | 'unitPosition'>): string {
   const number = numberText(value, question)
   if (!question.unit) return number
-  return question.unitPosition === 'before' ? `${question.unit}${number}` : `${number} ${question.unit}`
+  if (question.unitPosition === 'before') return `${question.unit}${number}`
+  return `${number} ${value === 1 ? singularUnit(question.unit) : question.unit}`
 }
 
 /** What a player typed as a guess: digits only (commas and spaces are fine), up to 9 digits. Null if it isn't one. */

@@ -4,13 +4,13 @@ import type { CSSProperties, ReactNode } from 'react'
 import { MenuItems } from '../../ui/FrameMenu'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
+import { RoundSummary } from '../room/RoundSummary'
 import {
   DIFFICULTY_NAMES,
   nameList,
   placeText,
   pointsText,
   promptLength,
-  resultText,
   stageLabel,
   stoppedText,
   suddenDeathText,
@@ -256,6 +256,18 @@ function VoteScreen({ state, player, names, onInput }: PhoneScreenProps) {
   )
 }
 
+/** A vote with its mark, or that there was none: "✓ Clean", "No vote". */
+function voteText(vote: Vote | undefined): string {
+  return vote ? `${VOTE_MARKS[vote]} ${VOTE_NAMES[vote]}` : 'No vote'
+}
+
+/** The vote as a count, the verdict's side first: "4 votes to 2". */
+function voteCount(state: NoFillerState, outcome: Vote): string {
+  const won = votersBy(state, outcome).length
+  const lost = votersBy(state, outcome === 'clean' ? 'filler' : 'clean').length
+  return `${won} ${won === 1 ? 'vote' : 'votes'} to ${lost}`
+}
+
 function Reveal({ state, player, names }: PhoneScreenProps) {
   const { turn } = state
   const outcome = turn.outcome!
@@ -263,14 +275,31 @@ function Reveal({ state, player, names }: PhoneScreenProps) {
   const next = upNext(state)
   const list = (ids: PlayerId[]) => (ids.length ? ids.map((id) => names[id]).join(', ') : 'nobody')
   const silent = votersBy(state, null)
+  const speaking = turn.speaker === player
+  const myVote = turn.votes[player]
+  const places = rules.finishingOrder(state)
+  const myPlace = places.findIndex((place) => place.includes(player))
+  // Sudden-death points only break the tie, so they are never called a score.
+  const earnedLabel = speaking
+    ? state.suddenDeath ? 'Tiebreak points' : 'Turn points'
+    : state.suddenDeath ? `${names[turn.speaker]}'s tiebreak` : `${names[turn.speaker]} scores`
   return (
     <>
       <p className="nf-stamp" data-vote={outcome} role="status" data-testid="nf-verdict">
         <span aria-hidden="true">{VOTE_MARKS[outcome]}</span> {VOTE_NAMES[outcome]}
       </p>
-      <p className="nf-headline" data-testid="nf-result">
-        {resultText(state, names)}
-      </p>
+      <RoundSummary
+        testId="nf-result"
+        mine={
+          speaking
+            ? { label: 'Verdict', value: voteText(outcome), note: voteCount(state, outcome) }
+            : { label: 'Your vote', value: voteText(myVote === 'clean' || myVote === 'filler' ? myVote : undefined) }
+        }
+        earned={`+${turn.points}`}
+        earnedLabel={earnedLabel}
+        detail={speaking ? `${DIFFICULTY_NAMES[turn.card!.difficulty]} card` : `${VOTE_NAMES[outcome]}, ${voteCount(state, outcome)}`}
+        total={`Your total ${pointsText(state.scores[player])}, ${places[myPlace].length > 1 ? 'tied ' : ''}${placeText(rankOf(places, myPlace))}`}
+      />
       {note && (
         <p className="nf-status" data-testid="nf-verdict-note">
           {note}
@@ -285,10 +314,11 @@ function Reveal({ state, player, names }: PhoneScreenProps) {
         </li>
         {silent.length > 0 && <li>No vote: {list(silent)}</li>}
       </ul>
-      <CardFace card={turn.card!} small />
       <p className="nf-status" data-testid="nf-up-next">
         {next === null ? 'That was the last turn.' : next === player ? "You're up next." : `Up next: ${names[next]}`}
       </p>
+      {/* Last, so on a short phone the only thing below the fold is the card everyone has already read. */}
+      <CardFace card={turn.card!} small />
     </>
   )
 }

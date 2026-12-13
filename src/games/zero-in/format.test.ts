@@ -16,6 +16,16 @@ describe('format', () => {
     expect(amountText(29032, FEET)).toBe('29,032 feet')
   })
 
+  it('writes the unit in the singular after exactly one', () => {
+    expect(amountText(1, CENTS)).toBe('1 cent')
+    expect(amountText(1, FEET)).toBe('1 foot')
+    expect(amountText(1, { ...FEET, unit: 'hearts' })).toBe('1 heart')
+    expect(amountText(1, { ...FEET, unit: 'countries' })).toBe('1 country')
+    expect(amountText(1, PRICE)).toBe('$1')
+    expect(amountText(0, CENTS)).toBe('0 cents')
+    expect(amountText(11, CENTS)).toBe('11 cents')
+  })
+
   it('reads typed guesses with commas or spaces, and refuses anything else', () => {
     expect(readGuess('2,495')).toBe(2495)
     expect(readGuess(' 1 969 ')).toBe(1969)

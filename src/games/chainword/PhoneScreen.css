@@ -229,8 +229,10 @@ button.cw-chain__step:focus-visible {
 }
 
 /* ---------- After a word's last guess ---------- */
+/* Gives up height only once the board has none left to give: everyone's guesses then scroll in what remains. */
 .cw-review {
-  flex: none;
+  flex: 0 1 auto;
+  min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
@@ -242,14 +244,23 @@ button.cw-chain__step:focus-visible {
   margin: 0;
 }
 
-.cw-review__result {
-  font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.15;
+/* The result and everyone's guesses under it scroll as one when they run long, so the button stays on screen and the board keeps some room. */
+/* The padding and matching negative margin keep the result's shadow unclipped. */
+.cw-review__scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 50dvh;
+  overflow-y: auto;
+  margin: 0 -10px -10px 0;
+  padding: 0 10px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
 }
 
-.cw-review__note {
-  font-size: 17px;
+.cw-review .phone-button {
+  flex: none;
 }
 
 /* ---------- Final summary ---------- */
@@ -341,13 +352,9 @@ button.cw-chain__step:focus-visible {
   font-size: 16px;
 }
 
-/* ---------- Everyone's guesses on a finished word: small boards that wrap, scrolling if there are many ---------- */
+/* ---------- Everyone's guesses on a finished word: small boards that wrap, scrolling with the result above them if there are many ---------- */
 .cw-others {
-  flex: 0 1 auto;
-  min-height: 0;
-  max-height: 34dvh;
-  overflow-y: auto;
-  text-align: left;
+  flex: none;
 }
 
 .cw-others__list {

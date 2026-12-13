@@ -3,10 +3,11 @@
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Field } from '../../ui/TextField'
 import { PhoneClock } from '../room/PhoneClock'
+import { RoundSummary } from '../room/RoundSummary'
 import type { FinishingOrder, PlayerId } from '../types'
 import { clock, jinxedBy, nameList, ordinal, pointsText, standingOf } from './format'
 import { Chip, WordTiles, type Seat } from './Pieces'
-import { clueProblems, type ClueProblem, type GuessResult, type PileClue, type PlayerView } from './rules'
+import { clueProblems, GUESSER_POINTS, SURVIVING_CLUE_POINTS, type ClueProblem, type GuessResult, type PileClue, type PlayerView } from './rules'
 import { LAST_PILE_STEP, usePileStep } from './usePileStep'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
@@ -493,35 +494,33 @@ function Survivors({ view, seats, secondsLeft, onGuess, onPass }: SurvivorsProps
 
 // ---------- P10: your result ----------
 
-function myClueLine(clue: PileClue, seats: Record<PlayerId, Seat>): ReactNode {
+/** What happened to a clue, in a few words: "survived", "jinxed with Bo", "close call with Bo and Cy". */
+function fateText(clue: PileClue, seats: Record<PlayerId, Seat>): string {
+  if (clue.fate === 'survived') return 'survived'
   const others = nameList(clue.matchedWith.filter((id) => id !== clue.by).map((id) => seats[id].name))
-  if (clue.fate === 'survived') return <>Your clue <b>{clue.word}</b> survived</>
-  if (clue.fate === 'jinxed') return <><b>{clue.word}</b> got jinxed: {others || 'you'} wrote it too</>
-  return <><b>{clue.word}</b> got jinxed: close call with {others || 'your other clue'}</>
+  return `${clue.fate === 'jinxed' ? 'jinxed' : 'close call'} with ${others || "the writer's other clue"}`
 }
 
 function whoWroteLine(clue: PileClue, seats: Record<PlayerId, Seat>): ReactNode {
-  const others = nameList(clue.matchedWith.filter((id) => id !== clue.by).map((id) => seats[id].name))
-  const fate =
-    clue.fate === 'survived' ? 'survived' : clue.fate === 'jinxed' ? `jinxed with ${others}` : `close call with ${others}`
   return (
     <>
-      <b>{clue.word}</b> · {seats[clue.by].name} · {fate}
+      <b>{clue.word}</b> · {seats[clue.by].name} · {fateText(clue, seats)}
     </>
   )
 }
 
-function ScoreBar({ view, player }: { view: PlayerView; player: PlayerId }) {
-  const { place, tied } = standingOf(view.scores, player)
-  return (
-    <p className="dji-scorebar" data-testid="dji-scorebar">
-      <span className="dji-label">Score</span>
-      <span>
-        You {view.scores[player]} · {tied ? 'tied ' : ''}
-        {ordinal(place)}
-      </span>
-    </p>
-  )
+/** How a clue giver's own clues fared: "Survived" for one clue, "fork survived, knife jinxed with Bo" for two. */
+function myCluesNote(mine: PileClue[], seats: Record<PlayerId, Seat>): string {
+  if (mine.length === 0) return 'Not sent in time'
+  const text = mine.length === 1 ? fateText(mine[0], seats) : mine.map((clue) => `${clue.word} ${fateText(clue, seats)}`).join(', ')
+  return text[0].toUpperCase() + text.slice(1)
+}
+
+/** What the turn earned this phone's player, by the rules' scoring: nothing on a miss or a pass. */
+function turnPointsFor(view: PlayerView, mine: PileClue[]): number {
+  if (view.result !== 'correct') return 0
+  if (view.isGuesser) return GUESSER_POINTS
+  return mine.some((clue) => clue.fate === 'survived') ? SURVIVING_CLUE_POINTS : 0
 }
 
 const RESULT_TEXT: Record<GuessResult, string> = { correct: 'Correct', miss: 'Miss', pass: 'Pass' }
@@ -529,19 +528,31 @@ const RESULT_TEXT: Record<GuessResult, string> = { correct: 'Correct', miss: 'Mi
 function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; seats: Record<PlayerId, Seat> }) {
   const pile = view.pile ?? []
   const mine = pile.filter((clue) => clue.by === player)
+  const result = RESULT_TEXT[view.result ?? 'pass']
+  const guesserName = seats[view.guesser].name
+  const { place, tied } = standingOf(view.scores, player)
   return (
     <div className="dji-result" data-testid="dji-result">
-      <h2 className="dji-headline dji-headline--left">{view.isGuesser ? 'Here is what happened' : 'Your result'}</h2>
-      <div className="dji-result__word">
-        {view.word && <WordTiles word={view.word} {...TILES.small} />}
-        <span className="dji-label">{RESULT_TEXT[view.result ?? 'pass']}</span>
-      </div>
-      {view.result === 'miss' && view.guess && (
-        <p className="dji-lines__line dji-lines__line--boxed dji-missed" data-testid="dji-missed-guess">
-          {view.isGuesser ? 'You' : seats[view.guesser].name} guessed <b>{view.guess}</b>
-        </p>
-      )}
-      {view.isGuesser ? (
+      <RoundSummary
+        testId="dji-summary"
+        answer={{ label: 'The word', value: view.word ?? '' }}
+        mine={
+          view.isGuesser
+            ? { label: 'Your guess', value: view.guess ?? 'Passed', note: view.guess ? result : undefined }
+            : { label: mine.length > 1 ? 'Your clues' : 'Your clue', value: mine.map((clue) => clue.word).join(', ') || 'No clue', note: myCluesNote(mine, seats) }
+        }
+        earned={`+${turnPointsFor(view, mine)}`}
+        earnedLabel="Turn points"
+        detail={
+          view.isGuesser
+            ? `${pile.filter((clue) => clue.fate === 'survived').length} of ${pile.length} clues survived`
+            : view.guess
+              ? `${guesserName} guessed ${view.guess}: ${result.toLowerCase()}`
+              : `${guesserName} passed`
+        }
+        total={`Total ${pointsText(view.scores[player])}, ${tied ? 'tied ' : ''}${ordinal(place)}`}
+      />
+      {view.isGuesser && (
         <>
           <span className="dji-label">Who wrote what</span>
           <ul className="dji-lines" aria-label="Who wrote what">
@@ -552,20 +563,7 @@ function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; s
             ))}
           </ul>
         </>
-      ) : (
-        <ul className="dji-lines" aria-label="Your clues">
-          {mine.length > 0 ? (
-            mine.map((clue) => (
-              <li key={clue.word} className="dji-lines__line dji-lines__line--boxed">
-                {myClueLine(clue, seats)}
-              </li>
-            ))
-          ) : (
-            <li className="dji-lines__line dji-lines__line--boxed">You didn't send a clue in time.</li>
-          )}
-        </ul>
       )}
-      <ScoreBar view={view} player={player} />
     </div>
   )
 }

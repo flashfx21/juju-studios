@@ -16,6 +16,7 @@ import {
   type WordAttempt,
 } from './rules'
 import { LetterKeyboard } from '../../ui/LetterKeyboard'
+import { RoundSummary } from '../room/RoundSummary'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
 
@@ -440,13 +441,21 @@ export function PhoneScreen({ state, player, onGuess, topAction, infoLine, other
           </p>
           {reviewing ? (
             <section className="cw-review" aria-label="How that word went" data-testid="cw-review">
-              <p className="cw-review__result" data-solved={shown.solved}>
-                {shown.solved
-                  ? `Solved in ${guessCount(shown.guesses.length)}!`
-                  : `${shown.guesses.length === GUESSES_PER_WORD ? 'Out of guesses' : 'Not finished'}. The word was ${state.chain[shownIndex].toUpperCase()}.`}
-              </p>
-              {!shown.solved && <p className="cw-review__note">It counts {MISSED_WORD_COST}.</p>}
-              {others && others.length > 0 && <OthersOnWord index={shownIndex} answer={state.chain[shownIndex]} others={others} />}
+              <div className="cw-review__scroll">
+                <RoundSummary
+                  testId="cw-result"
+                  answer={{ label: 'The word', value: state.chain[shownIndex].toUpperCase() }}
+                  mine={{
+                    label: 'Your guesses',
+                    value: shown.solved ? guessCount(shown.guesses.length) : shown.guesses.length === GUESSES_PER_WORD ? 'Missed' : 'Not finished',
+                  }}
+                  earned={String(shown.solved ? shown.guesses.length : MISSED_WORD_COST)}
+                  earnedLabel="Guesses this word"
+                  detail={shown.solved ? 'Solved' : `A missed word counts ${MISSED_WORD_COST}`}
+                  total={`Total ${guessCount(totalGuesses(run))}`}
+                />
+                {others && others.length > 0 && <OthersOnWord index={shownIndex} answer={state.chain[shownIndex]} others={others} />}
+              </div>
               <button type="button" className="phone-button" data-testid="cw-next" autoFocus onClick={moveOn}>
                 {moveOnText}
               </button>

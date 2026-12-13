@@ -83,19 +83,20 @@
   border: 2px solid currentColor;
 }
 
+/* Arcade's body font is small and narrow: the answers keep their weight by size, and the labels step back. */
 :root[data-theme='arcade'] .round-summary__value {
-  font-size: 15px;
+  font-size: 22px;
 }
 
 :root[data-theme='arcade'] .round-summary__earned {
-  font-size: 20px;
+  font-size: 22px;
 }
 
 :root[data-theme='arcade'] .round-summary__words,
 :root[data-theme='arcade'] .round-summary__note {
-  font-size: 12px;
+  font-size: 15px;
 }
 
 :root[data-theme='arcade'] .round-summary__label {
-  font-size: 10px;
+  font-size: 9px;
 }

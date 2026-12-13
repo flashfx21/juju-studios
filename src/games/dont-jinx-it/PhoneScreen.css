@@ -9,7 +9,9 @@
   gap: 12px;
 }
 
-.dji-phone > :last-child {
+/* The step's body takes the spare height. On the result, what follows it (the host's Next turn) keeps its own height at the bottom. */
+.dji-phone > :last-child:not(.dji-result + *),
+.dji-phone > .dji-result {
   flex: 1 1 auto;
   min-height: 0;
 }
@@ -597,12 +599,6 @@
   gap: 12px;
 }
 
-.dji-result__word {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
 .dji-lines {
   margin: 0;
   padding: 0;
@@ -620,35 +616,10 @@
   font-size: 16px;
 }
 
-/* The missed guess on the result screen sits outside a list, so it drops the paragraph margin. */
-.dji-missed {
-  margin: 0;
-}
-
-.dji-lines__line--boxed {
-  padding: 12px;
-}
-
 .dji-lines__line b {
   font-family: var(--font-display);
   font-weight: 400;
   color: var(--color-accent);
-}
-
-.dji-scorebar {
-  margin: auto 0 0;
-  padding: 12px 14px 10px;
-  display: flex;
-  align-items: baseline;
-  gap: 14px;
-  background: var(--color-surface);
-  font-family: var(--font-label);
-  font-size: 26px;
-  letter-spacing: 0.06em;
-}
-
-.dji-scorebar .dji-label {
-  display: inline;
 }
 
 /* ---------- P11: game over ---------- */
@@ -712,11 +683,25 @@
   color: var(--color-accent-ink);
 }
 
+/* The arcade label font is a full square per character, so the top line is set small enough to stay on one line. */
+:root[data-theme='arcade'] .dji-top__game,
+:root[data-theme='arcade'] .dji-top__turn {
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 /* The arcade label font is a full square per character, so the clock beside the word is set smaller to leave the word its room. */
 :root[data-theme='arcade'] .dji-word-row .dji-tote {
   min-width: 0;
   padding: 2px 4px 0;
   font-size: 16px;
+}
+
+/* Rec room's typewriter label font runs wide: the top line is set small enough to stay on one line. */
+:root[data-theme='rec-room'] .dji-top__game,
+:root[data-theme='rec-room'] .dji-top__turn {
+  font-size: 15px;
+  white-space: nowrap;
 }
 
 /* ---------- Rec room: the phone card is cream, so text set straight on it takes the card's dark inks ---------- */

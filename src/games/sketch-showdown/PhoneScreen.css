@@ -134,6 +134,19 @@
   font-size: 18px;
 }
 
+/* The round label and the clock share a line: beside the title where there is room, under it where there isn't. */
+.ss-top__meta {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ss-top__meta > :only-child {
+  margin-left: auto;
+}
+
 .ss-top__round {
   font-family: var(--font-label);
   font-size: 16px;
@@ -174,7 +187,6 @@
 
 .ss-status,
 .ss-hint,
-.ss-answer,
 .ss-draw-line {
   margin: 0;
   font-size: 16px;
@@ -320,7 +332,11 @@
 }
 
 /* ---------- Reveal ---------- */
+/* The drawings scroll inside themselves on a short phone, so the result above and Next below stay on screen. */
 .ss-pair {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;

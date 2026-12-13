@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
+import { RoundSummary } from '../room/RoundSummary'
 import { cleanAnswer } from '../../engine/textMatch'
 import { SketchCanvas } from './SketchCanvas'
 import { BRUSH_SIZES, SWATCHES, TEAM_INDEXES, TOOLS, type BrushSize, type PlayerView, type Stroke, type TeamGuess, type TeamIndex, type Tool } from './rules'
@@ -407,17 +408,27 @@ function Score({ wins }: { wins: [number, number] }) {
   )
 }
 
-function Reveal({ view, names, isHost, onNext }: PhoneScreenProps) {
-  const headline = view.winner === null ? 'Nobody got it' : `${TEAM_LOOKS[view.winner].name} got it!`
+function Reveal({ view, player, names, isHost, onNext }: PhoneScreenProps) {
+  const won = view.winner === view.team
+  const solver = view.winningGuess && (view.winningGuess.player === player ? 'You' : names[view.winningGuess.player])
+  let detail = 'Nobody got it'
+  if (won) detail = `${TEAM_LOOKS[view.team].name} win the round`
+  else if (view.winner !== null) detail = `${solver} got it for ${TEAM_LOOKS[view.winner].name} in ${seconds(view)}`
   return (
     <>
-      <p className="ss-headline" role="status" data-testid="ss-reveal">
-        {headline}
-      </p>
-      <p className="ss-answer">
-        It was <strong data-testid="ss-answer">{view.clue?.answer}</strong>
-        {view.winningGuess && ` · ${names[view.winningGuess.player]} in ${seconds(view)}`}
-      </p>
+      <RoundSummary
+        testId="ss-reveal"
+        answer={{ label: 'The clue', value: view.clue?.answer ?? '' }}
+        mine={{
+          label: 'Your team',
+          value: won ? `${solver} got it` : 'Not guessed',
+          note: won && view.winningGuess ? `"${view.winningGuess.text}" in ${seconds(view)}` : undefined,
+        }}
+        earned={won ? '+1' : '+0'}
+        earnedLabel="Round win"
+        detail={detail}
+        total={TEAM_INDEXES.map((team) => `${TEAM_LOOKS[team].name} ${view.wins[team]}`).join(', ')}
+      />
       <div className="ss-pair">
         {TEAM_INDEXES.map((team) => (
           <figure key={team} className="ss-pair__item">
@@ -429,7 +440,6 @@ function Reveal({ view, names, isHost, onNext }: PhoneScreenProps) {
           </figure>
         ))}
       </div>
-      <Score wins={view.wins} />
       {isHost ? (
         <button type="button" className="phone-button" data-testid="ss-next" onClick={onNext}>
           Next
@@ -481,21 +491,25 @@ function Over({ view, summaryAction }: PhoneScreenProps) {
 
 export function PhoneScreen(props: PhoneScreenProps) {
   const { view } = props
+  // The vote and the result belong to no round, so they carry no round label and no role.
+  const betweenRounds = view.phase === 'vote' || view.phase === 'over'
   return (
     <div className="ss-phone">
       <div className="ss-top">
         <SketchShowdownTitle />
-        {view.phase !== 'over' && view.phase !== 'vote' && (
-          <span className="ss-top__round" data-testid="ss-round">
-            {view.suddenDeath ? 'Sudden death' : `Round ${view.roundNumber} of ${view.regularRounds}`}
-          </span>
-        )}
-        {props.secondsLeft != null && (
-          <PhoneClock secondsLeft={props.secondsLeft} testId="ss-clock" />
-        )}
+        <div className="ss-top__meta">
+          {!betweenRounds && (
+            <span className="ss-top__round" data-testid="ss-round">
+              {view.suddenDeath ? 'Sudden death' : `Round ${view.roundNumber} of ${view.regularRounds}`}
+            </span>
+          )}
+          {props.secondsLeft != null && (
+            <PhoneClock secondsLeft={props.secondsLeft} testId="ss-clock" />
+          )}
+        </div>
       </div>
       <p className="ss-role">
-        <TeamBadge team={view.team} /> {view.role === 'drawer' ? 'You draw' : 'You guess'}
+        <TeamBadge team={view.team} /> {!betweenRounds && (view.role === 'drawer' ? 'You draw' : 'You guess')}
       </p>
       {view.phase === 'pick' && <Pick {...props} />}
       {view.phase === 'countdown' && <Countdown {...props} />}
