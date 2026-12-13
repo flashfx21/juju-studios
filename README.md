@@ -36,6 +36,7 @@ Screens are built from the lobby design (`docs/design/`) in all three styles: re
 - Don't Jinx It (branch `game/dont-jinx-it`) has its individual-mode rules, tests, phone screens and TV screens in all three styles with instructions, and a single-player interface playtest (see Playtests below). Rooms on phones work too, with the TV (see Playtests below). Mystery words, irregular word forms and the clues room bots write live in `packs/dont-jinx-it/`.
 - Pin Drop (branch `game/pin-drop`) has its rules, tests, a phone screen with a world map (Leaflet, OpenStreetMap tiles) a solo playtest and rooms (see Playtests below), and a TV screen for rooms (the photo large, then the reveal map). The 93-photo playtest pack lives in `packs/pin-drop/`.
 - Sketch Showdown (branch `game/sketch-showdown`) has its rules (teams, clue pick, race, sudden death), lenient guess matching, tests, a drawing canvas, the drawer's and guesser's phone screens, a drawer playtest and rooms on phones (see Playtests below), and a TV screen for rooms (no drawing shows until the reveal). Clues live in `packs/sketch-showdown/`; word forms shared with Don't Jinx It live in `packs/shared/`.
+- 14 Fleet Hunt (working title) has its rules for the Frigate only (hidden ships, moves before shots, both shots, private hit information, the shrinking grid, ghosts' flares, ties), tests, bots that play from a phone's view alone, and a headless simulator (`npm run sim:fleet-hunt -- [games] [seed]`, default 3000 games per table). No screens yet, so it can't be played. Spec: `docs/games/14-fleet-hunt.md`.
 
 ## Run it locally
 
@@ -48,6 +49,7 @@ npm run build    # type-check and build into dist/
 npm run preview  # serve the built dist/ folder
 npm run lint     # ESLint
 npm test         # game rules tests (Vitest)
+npm run sim:fleet-hunt   # 14 Fleet Hunt: bots play thousands of games, prints the numbers (about 2 minutes)
 npm run emulators  # local Firebase (sign-in and database) on this PC
 ```
 

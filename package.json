@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "sim:fleet-hunt": "node scripts/sim-fleet-hunt.mjs",
     "emulators": "firebase emulators:start"
   },
   "dependencies": {

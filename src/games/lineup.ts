@@ -139,4 +139,13 @@ export const LINEUP: LineupGame[] = [
     pitch: 'A category, then a letter. Race to claim an answer that fits. First claim keeps it.',
     status: 'coming-soon',
   },
+  {
+    id: 'fleet-hunt',
+    number: '14',
+    phase: 'development',
+    title: 'Fleet Hunt',
+    tag: 'Strategy',
+    pitch: 'One ship each on a hidden grid. Every round: fire at a rival, or move to hide.',
+    status: 'coming-soon',
+  },
 ]
