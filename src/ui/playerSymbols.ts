@@ -225,12 +225,12 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
   dragon: {
     name: 'Dragon',
     markup:
-      // Head in profile, facing left: a long snout with a toothed jaw, two swept-back horns, a ridge of spikes down the neck.
-      '<path d="M18.8 9.6l3.6-1.6-1.6 3.6zM20.4 13.6l3-.6-1.8 3zM20.6 17.6l2.8.2-2.2 2.4z"/>' +
-      '<path d="M1.6 12.8l5.6-4.6 3.6-1.4L12 1.8l2.4 4.8 3.8-4.4-.6 6.2c2.4 1.8 3.8 4.8 3.6 8.6l-.2 5.2h-8c1.2-2.6.4-4.8-1.8-5.6l-2.4 2.2-1-2.2-2.6.6.8-2.2-3.4-.2-1-1.2z"/>' +
-      '<path class="cut" d="M8.8 10.2l3.6.6-2.8 1.6z"/>' +
-      '<circle class="cut" cx="3.8" cy="12.8" r="0.6"/>' +
-      '<path class="cut-line" d="M2.4 14.4l6.8-.6" stroke-width="0.8"/>',
+      // Side view, facing left: a seated dragon with a horn, one raised wing and a curled, pointed tail.
+      '<path d="M12.6 12.4L14.4 1.4l8.8 6-3.2.8 2.4 3.6-3.6-.2.4 3.4z"/>' +
+      '<path d="M9.4 14.6C7.6 12.6 7 10.4 7.6 8.6L2.2 9.8 1.4 8.2l4.8-3.4L7 1.6l1.8 2.6c2.8.6 4.4 3.2 4.2 6.2 3 .6 5 2.8 5 5.8 0 3.2-2.4 5.4-5.6 5.4H7.2v-1.8l2-.6c-.8-1.4-.8-3 .2-4.6z"/>' +
+      '<path class="line" d="M16.6 19.6c3.2 1.2 5.6-.4 5.8-3.4" stroke-width="1.8"/>' +
+      '<path d="M22.4 13.4l1.4 3.6h-3z"/>' +
+      '<circle class="cut" cx="6.4" cy="6.6" r="0.7"/>',
   },
   flower: {
     name: 'Flower',
