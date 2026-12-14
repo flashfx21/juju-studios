@@ -19,7 +19,7 @@ export type PlayerSymbolId =
   | 'fish'
   | 'octopus'
   | 'shark'
-  | 'dragon'
+  | 'money-bag'
   | 'flower'
   | 'robot'
   | 'star'
@@ -222,15 +222,14 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
       '<circle class="cut" cx="5.6" cy="11.6" r="0.9"/>' +
       '<path class="cut-line" d="M8.8 10.2v3.2M10.4 10v3.4M2.8 13.8q1.8.9 3.4.3" stroke-width="0.7"/>',
   },
-  dragon: {
-    name: 'Dragon',
+  'money-bag': {
+    name: 'Money bag',
     markup:
-      // Side view, facing left: a seated dragon with a horn, one raised wing and a curled, pointed tail.
-      '<path d="M12.6 12.4L14.4 1.4l8.8 6-3.2.8 2.4 3.6-3.6-.2.4 3.4z"/>' +
-      '<path d="M9.4 14.6C7.6 12.6 7 10.4 7.6 8.6L2.2 9.8 1.4 8.2l4.8-3.4L7 1.6l1.8 2.6c2.8.6 4.4 3.2 4.2 6.2 3 .6 5 2.8 5 5.8 0 3.2-2.4 5.4-5.6 5.4H7.2v-1.8l2-.6c-.8-1.4-.8-3 .2-4.6z"/>' +
-      '<path class="line" d="M16.6 19.6c3.2 1.2 5.6-.4 5.8-3.4" stroke-width="1.8"/>' +
-      '<path d="M22.4 13.4l1.4 3.6h-3z"/>' +
-      '<circle class="cut" cx="6.4" cy="6.6" r="0.7"/>',
+      // A tied sack with a dollar sign.
+      '<path d="M8 2.2c1.4.8 2.6.8 4 0 1.4.8 2.6.8 4 0l-1.9 4.2H9.9z"/>' +
+      '<path d="M9.6 8.2h4.8c4.4 2.6 6.8 6.6 6.2 10.4-.5 3-2.9 4-8.6 4s-8.1-1-8.6-4C2.8 14.8 5.2 10.8 9.6 8.2z"/>' +
+      '<rect x="8.6" y="6.2" width="6.8" height="2.2" rx="1.1"/>' +
+      '<path class="cut-line" d="M14.4 13.2c-.6-1.3-4.6-1.6-4.8.6-.2 2.3 4.9 1.3 4.9 3.7 0 2.2-4.3 2-5.1.6M12 10.8v9.2" stroke-width="1.2"/>',
   },
   flower: {
     name: 'Flower',

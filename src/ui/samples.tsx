@@ -10,7 +10,7 @@ import { useLobbyStyle } from './themes/useLobbyStyle'
 function symbolPicker(color: PlayerColorId): ComponentType {
   return function Phone() {
     const style = useLobbyStyle()
-    const [symbol, setSymbol] = useState<PlayerSymbolId>('dragon')
+    const [symbol, setSymbol] = useState<PlayerSymbolId>('money-bag')
     return (
       <div className="cue-card">
         <SymbolPicker colorHex={PLAYER_COLORS[style][color]} value={symbol} testIdPrefix="sample-symbol" onPick={setSymbol} />
