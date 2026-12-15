@@ -195,12 +195,12 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
   fish: {
     name: 'Fish',
     markup:
-      // Side view, swimming left: body, tail, a fin on top, an eye and a gill line.
-      '<path d="M16.6 12l6.4-5.6v11.2z"/>' +
-      '<path d="M7.6 7.2c2.2-3 5.6-3.4 7.8-1.8l-2 3z"/>' +
-      '<ellipse cx="10.2" cy="12.2" rx="8.4" ry="5.6"/>' +
-      '<circle class="cut" cx="5.8" cy="10.8" r="1.3"/>' +
-      '<path class="cut-line" d="M9.4 8.8q2 3.4 0 6.8" stroke-width="1"/>',
+      // Side view, swimming right (the shark swims left): body, tail, a fin on top, an eye and a gill line.
+      '<path d="M7.4 12L1 6.4v11.2z"/>' +
+      '<path d="M16.4 7.2c-2.2-3-5.6-3.4-7.8-1.8l2 3z"/>' +
+      '<ellipse cx="13.8" cy="12.2" rx="8.4" ry="5.6"/>' +
+      '<circle class="cut" cx="18.2" cy="10.8" r="1.3"/>' +
+      '<path class="cut-line" d="M14.6 8.8q-2 3.4 0 6.8" stroke-width="1"/>',
   },
   octopus: {
     name: 'Octopus',
