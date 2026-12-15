@@ -22,6 +22,7 @@ export type PlayerSymbolId =
   | 'money-bag'
   | 'flower'
   | 'robot'
+  | 'unicorn'
   | 'star'
   | 'moon'
   | 'rocket'
@@ -252,6 +253,18 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
       '<rect class="cut" x="7.6" y="15.2" width="8.8" height="2.6" rx="0.6"/>' +
       '<path class="line" d="M10 15.2v2.6M12 15.2v2.6M14 15.2v2.6" stroke-width="0.7"/>',
   },
+  unicorn: {
+    name: 'Unicorn',
+    markup:
+      // Head in profile, facing right: a striped horn, one ear, a mane in three locks down the neck, an eye and a nostril.
+      '<path d="M10 7.2C6.4 7 3.4 9.4 2.6 12.6l2.8-1C3.6 14 3 16.6 3.4 19.4l2.4-2c-.6 2-.6 3.8-.2 5.6H8z"/>' +
+      '<path d="M5.5 23c0-6 1-12 4.5-15.8l.2-4.6 2.6 3.2c1.7.4 3 1.6 4 3.4l4.6 5.8c1 1.4.4 3.4-1.4 3.8-1.4.3-2.4-.4-3.4-1.6-1.2-.6-2.6-.6-3.4.2.4 2 1.4 3.8 2.8 5.6z"/>' +
+      '<path d="M13.6 6.3L20.6.4l-4.2 8z"/>' +
+      '<circle class="cut" cx="14.6" cy="10.6" r="1"/>' +
+      '<circle class="cut" cx="20.2" cy="16.6" r="0.6"/>' +
+      '<path class="cut-line" d="M10.4 8.6C8 12 7 17 7 22" stroke-width="0.8"/>' +
+      '<path class="cut-line" d="M15.4 5.4l1.9 1.5M17.4 3.5l1.4 1.1" stroke-width="0.7"/>',
+  },
   star: {
     name: 'Star',
     markup: `<polygon points="${starPoints(12, 12.8, 11, 4.6)}"/>`,
@@ -277,10 +290,13 @@ export const PLAYER_SYMBOLS: Record<PlayerSymbolId, PlayerSymbol> = {
   },
 }
 
-/** Every symbol, in alphabetical order by name: the order the picker shows them in. */
-export const PLAYER_SYMBOL_IDS = (Object.keys(PLAYER_SYMBOLS) as PlayerSymbolId[]).sort((a, b) =>
-  PLAYER_SYMBOLS[a].name.localeCompare(PLAYER_SYMBOLS[b].name),
-)
+/** Symbols the picker doesn't offer. A player who already has one keeps it, and it still draws everywhere. */
+export const ARCHIVED_SYMBOL_IDS: PlayerSymbolId[] = ['rabbit']
+
+/** Every symbol a player can pick, in alphabetical order by name: the order the picker shows them in. */
+export const PLAYER_SYMBOL_IDS = (Object.keys(PLAYER_SYMBOLS) as PlayerSymbolId[])
+  .filter((id) => !ARCHIVED_SYMBOL_IDS.includes(id))
+  .sort((a, b) => PLAYER_SYMBOLS[a].name.localeCompare(PLAYER_SYMBOLS[b].name))
 
 export function isPlayerSymbolId(value: unknown): value is PlayerSymbolId {
   return typeof value === 'string' && value in PLAYER_SYMBOLS
