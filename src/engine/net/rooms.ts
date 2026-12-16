@@ -325,7 +325,7 @@ export function writeTvView(code: string, view: unknown): Promise<void> {
   return set(secretRef(code, 'tv'), JSON.stringify(view))
 }
 
-/** What the host last published for the TV (null until there is one). Any signed-in screen may watch it. Returns a stop function. */
+/** What the host last published for the TV (null until there is one). Any screen with the room code may watch it, signed in or not. Returns a stop function. */
 export function watchTvView(code: string, onChange: (view: unknown) => void): () => void {
   return onValue(
     secretRef(code, 'tv'),

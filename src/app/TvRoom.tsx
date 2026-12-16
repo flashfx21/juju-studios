@@ -1,5 +1,5 @@
-// ABOUTME: The TV page (#/tv): type a room code and this screen shows that room, following it from the lobby into games and back.
-// ABOUTME: Display only: it never joins as a player or runs a game. The room is remembered, so a refresh keeps showing it.
+// ABOUTME: The TV page (#/tv, or #/tv/<code> to open a room straight away): this screen shows a room and follows it from the lobby into games and back.
+// ABOUTME: Display only and needs no sign-in: it never joins as a player or runs a game. The room is remembered, so a refresh keeps showing it.
 import { Suspense, useEffect, useState, type FormEvent } from 'react'
 import { LOBBY, playerIds, roomGame, watchRoom, type Room } from '../engine/net/rooms'
 import { rememberedRoom, rememberRoom } from '../engine/rememberedRoom'
@@ -11,51 +11,25 @@ import { hasTvScreen } from '../games/room/tvGames'
 import { TvRoomContext } from '../games/room/tvRoomContext'
 import { usePlayerLooks } from '../games/room/usePlayerLooks'
 import { CodeBoxes } from '../ui/CodeBoxes'
+import { LetterKeyboard } from '../ui/LetterKeyboard'
 import { TvStage } from '../ui/TvStage'
-import { saveAfterSignIn } from './afterSignIn'
-import { ROOM_CODE_LENGTH } from './formRules'
+import { lettersOnly, ROOM_CODE_LENGTH } from './formRules'
 import { LobbyTv } from './LobbyTv'
 import { siteAddress } from './siteAddress'
-import { goTo } from './useHashRoute'
-import { useMe } from './useMe'
+import { goTo, useHashRoute } from './useHashRoute'
 import '../ui/PhoneForm.css'
 import './TvRoom.css'
 
 /** The TV's remembered room, kept apart from the rooms this device plays in. */
 const TV_ROOM = 'tv'
 
-function SignInFirst() {
-  return (
-    <TvFrame title="Show a room on this TV" status="This screen needs to be signed in to show a room">
-      <div className="tv-connect">
-        <div className="tv-connect__steps">
-          <p className="tv-connect__lead">Sign in on this computer once. The TV only shows the room; nobody plays from it.</p>
-        </div>
-        <div className="tv-connect__form">
-          <button
-            type="button"
-            className="tv-button"
-            data-testid="tv-sign-in"
-            onClick={() => {
-              saveAfterSignIn('tv')
-              goTo('sign-in')
-            }}
-          >
-            Sign in
-          </button>
-        </div>
-      </div>
-    </TvFrame>
-  )
-}
-
 function Connect({ onShow }: { onShow: (code: string) => void }) {
   const [typed, setTyped] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
+  async function submit(event?: FormEvent) {
+    event?.preventDefault()
     if (busy) return
     if (typed.length !== ROOM_CODE_LENGTH) {
       setError('Type the 4-letter room code.')
@@ -101,6 +75,12 @@ function Connect({ onShow }: { onShow: (code: string) => void }) {
               {error}
             </p>
           )}
+          {/* For a TV remote's pointer: picking letters here needs no typing. */}
+          <LetterKeyboard
+            testIdPrefix="tv-code"
+            onLetter={(letter) => setTyped((code) => lettersOnly(code + letter, ROOM_CODE_LENGTH))}
+            onDelete={() => setTyped((code) => code.slice(0, -1))}
+          />
           <button type="submit" className="tv-button" aria-disabled={busy || undefined} data-testid="tv-show">
             Show on this TV
           </button>
@@ -185,22 +165,26 @@ function Watching({ code }: { code: string }) {
 }
 
 export function TvRoom() {
-  const me = useMe()
-  const [code, setCode] = useState(() => rememberedRoom(TV_ROOM))
+  const linked = lettersOnly(useHashRoute().step, ROOM_CODE_LENGTH)
+  const [code, setCode] = useState(() => (linked.length === ROOM_CODE_LENGTH ? linked : rememberedRoom(TV_ROOM)))
+
+  useEffect(() => {
+    if (linked.length !== ROOM_CODE_LENGTH) return
+    rememberRoom(TV_ROOM, linked)
+    setCode(linked)
+  }, [linked])
 
   function show(next: string) {
     rememberRoom(TV_ROOM, next)
     setCode(next)
+    // The address follows the room on show, so a refresh or a bookmark never reopens an earlier room.
+    goTo('tv', next || undefined)
   }
-
-  let screen = null
-  if (me.kind === 'signed-out') screen = <SignInFirst />
-  else if (me.kind === 'signed-in') screen = code ? <Watching key={code} code={code} /> : <Connect onShow={show} />
 
   return (
     <TvStage label="TV">
-      <TvRoomContext.Provider value={code && me.kind === 'signed-in' ? { code, onChangeRoom: () => show('') } : null}>
-        {screen ?? <div className="tv-screen" />}
+      <TvRoomContext.Provider value={code ? { code, onChangeRoom: () => show('') } : null}>
+        {code ? <Watching key={code} code={code} /> : <Connect onShow={show} />}
       </TvRoomContext.Provider>
     </TvStage>
   )

@@ -5,10 +5,16 @@ import { LINEUP } from '../games/lineup'
 import { PlayerDot } from '../games/room/RoomPage'
 import { TvFrame } from '../games/room/TvFrame'
 import { usePlayerLooks } from '../games/room/usePlayerLooks'
+import type { CSSProperties } from 'react'
 import { mostVoted } from './lobbyPick'
 import { roomGames } from './pickerGames'
 import { siteAddress } from './siteAddress'
 import './LobbyTv.css'
+
+/** More games than this and the vote rows tighten up, so the whole list stays on screen. */
+const ROOMY_GAMES = 6
+/** More players than this and the list of who's in tightens up the same way. */
+const ROOMY_PLAYERS = 8
 
 function pointsText(points: number): string {
   const whole = Math.round(points)
@@ -46,6 +52,8 @@ export function LobbyTv({ room }: { room: Room }) {
   const titleOf = (id: string) => LINEUP.find((game) => game.id === id)?.title ?? id
   const planned = room.session.planned
   const played = Object.keys(room.session.games).length
+  const ids = playerIds(room)
+  const crowded = ids.length > ROOMY_PLAYERS
   const status =
     leaders.length === 1
       ? `${titleOf(leaders[0])} is winning · the host starts it on their phone`
@@ -63,10 +71,10 @@ export function LobbyTv({ room }: { room: Room }) {
           <span className="lobby-tv__code" data-testid="lobby-tv-code">
             {room.code}
           </span>
-          <ul className="lobby-tv__players" aria-label="Who's in">
-            {playerIds(room).map((uid) => (
+          <ul className="lobby-tv__players" aria-label="Who's in" data-dense={crowded || undefined}>
+            {ids.map((uid) => (
               <li key={uid} className="lobby-tv__player">
-                <PlayerDot look={looks[uid]} size={36} />
+                <PlayerDot look={looks[uid]} size={crowded ? 28 : 36} />
                 <span className="lobby-tv__name">{looks[uid]?.name}</span>
               </li>
             ))}
@@ -74,7 +82,12 @@ export function LobbyTv({ room }: { room: Room }) {
         </div>
         <div className="lobby-tv__votes">
           <span className="tv-label">The vote</span>
-          <ul className="lobby-tv__games" aria-label="Votes for the next game">
+          <ul
+            className="lobby-tv__games"
+            aria-label="Votes for the next game"
+            data-dense={games.length > ROOMY_GAMES || undefined}
+            style={{ '--games': games.length } as CSSProperties}
+          >
             {games.map((game) => {
               const voters = Object.entries(room.votes)
                 .filter(([, vote]) => vote === game.id)
@@ -82,7 +95,7 @@ export function LobbyTv({ room }: { room: Room }) {
               return (
                 <li key={game.id} className="lobby-tv__game" data-leading={leaders.includes(game.id) || undefined} data-testid={`lobby-tv-game-${game.id}`}>
                   <span className="lobby-tv__game-title">{game.title}</span>
-                  <span className="lobby-tv__voters">{voters.map((uid) => looks[uid] && <PlayerDot key={uid} look={looks[uid]} size={30} />)}</span>
+                  <span className="lobby-tv__voters">{voters.map((uid) => looks[uid] && <PlayerDot key={uid} look={looks[uid]} size={games.length > ROOMY_GAMES ? 24 : 30} />)}</span>
                   <span className="lobby-tv__count">{voters.length}</span>
                 </li>
               )

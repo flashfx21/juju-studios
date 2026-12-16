@@ -3,7 +3,7 @@
 import type { Screen } from './useHashRoute'
 
 const KEY = 'juju.afterSignIn'
-const PLACES: Screen[] = ['join', 'lobby', 'tv']
+const PLACES: Screen[] = ['join', 'lobby']
 
 export function saveAfterSignIn(screen: Screen) {
   try {
