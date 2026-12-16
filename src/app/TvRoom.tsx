@@ -166,17 +166,18 @@ function Watching({ code }: { code: string }) {
 
 export function TvRoom() {
   const linked = lettersOnly(useHashRoute().step, ROOM_CODE_LENGTH)
-  const [code, setCode] = useState(() => (linked.length === ROOM_CODE_LENGTH ? linked : rememberedRoom(TV_ROOM)))
+  const linkedCode = linked.length === ROOM_CODE_LENGTH ? linked : null
+  const [remembered, setRemembered] = useState(() => rememberedRoom(TV_ROOM))
+  // A room in the address wins; without one, this TV goes back to the room it last showed.
+  const code = linkedCode ?? remembered
 
   useEffect(() => {
-    if (linked.length !== ROOM_CODE_LENGTH) return
-    rememberRoom(TV_ROOM, linked)
-    setCode(linked)
-  }, [linked])
+    if (linkedCode) rememberRoom(TV_ROOM, linkedCode)
+  }, [linkedCode])
 
   function show(next: string) {
     rememberRoom(TV_ROOM, next)
-    setCode(next)
+    setRemembered(next)
     // The address follows the room on show, so a refresh or a bookmark never reopens an earlier room.
     goTo('tv', next || undefined)
   }

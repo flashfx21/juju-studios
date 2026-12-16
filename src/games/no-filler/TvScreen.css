@@ -415,6 +415,8 @@
 
 .nf-tv-named dd {
   margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ---------- Final standings ---------- */

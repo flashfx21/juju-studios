@@ -14,7 +14,7 @@ export const howToPlay: HowToPlay = {
     "Green: right letter, right spot. Yellow: in the word, wrong spot. Gray: not in the word.",
     'You get 6 guesses a word. Solve it and move on to the next word. Miss it and it counts as 7.',
     'The chain has a clock: 100 seconds a word. When it runs out, every word you have left counts as 7.',
-    "Finished a word? Tap it in the chain bar to see everyone's guesses on it.",
+    "When the game is over, tap a word in the chain bar to see everyone's guesses on it.",
   ],
   scoring: [
     'Your guesses add up across the chain. Fewest wins.',

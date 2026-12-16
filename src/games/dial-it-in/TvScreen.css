@@ -91,7 +91,12 @@
   font-family: var(--font-display);
   font-size: 34px;
   line-height: 1.1;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+}
+
+/* Beside the reveal's table each end has less room: a long word ("Complicated") stays whole at this size. */
+.dii-tv-split--reveal .dii-tv-card__end {
+  font-size: 28px;
 }
 
 .dii-tv-card__end--right {
@@ -318,13 +323,11 @@
 
 /* ---------- Final standings ---------- */
 .dii-tv-standings {
-  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 3px;
   font-size: 22px;
 }
@@ -365,6 +368,10 @@
 :root[data-theme='arcade'] .dii-tv-card__end {
   font-size: 20px;
   line-height: 1.4;
+}
+
+:root[data-theme='arcade'] .dii-tv-split--reveal .dii-tv-card__end {
+  font-size: 15px;
 }
 
 :root[data-theme='arcade'] .dii-tv-giver__name {

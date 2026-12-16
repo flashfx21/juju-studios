@@ -63,8 +63,6 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  min-height: 0;
-  overflow: hidden;
 }
 
 .zi-tv-lock {
@@ -128,6 +126,7 @@
   height: 100%;
   display: grid;
   grid-template-columns: 1fr 330px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 30px;
 }
 
@@ -345,13 +344,11 @@
 
 /* ---------- Final standings ---------- */
 .zi-tv-standings {
-  height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   gap: 8px;
   font-size: 28px;
 }

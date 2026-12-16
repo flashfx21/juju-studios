@@ -191,7 +191,7 @@ export function PinMap({ label, pins, players, answer, me, onPin, shown, still =
   }, [pins, players, answer, me, editable, shown])
 
   return (
-    <div className="pd-map" data-editable={editable ? 'true' : undefined}>
+    <div className="pd-map" data-editable={editable ? 'true' : undefined} data-still={still || undefined}>
       <div
         ref={element}
         className="pd-map__canvas"

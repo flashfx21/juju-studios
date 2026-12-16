@@ -185,6 +185,15 @@ describe('writing clues', () => {
     expect(currentTurn(state).clues.bo).toEqual(['sand'])
   })
 
+  it('counts that earlier clue as sent once writing is over, on phones and the TV', () => {
+    let state = clue(game(), 'bo', 'sand')
+    state = rules.onInput(state, 'bo', { type: 'rewrite' }, { now: 0, random: Math.random })
+    state = timeUp(state)
+    const sent = (progress: { player: string; submitted: boolean }[]) => progress.filter((writer) => writer.submitted).map((writer) => writer.player)
+    expect(sent(tvView(state).progress)).toEqual(['bo'])
+    expect(sent(playerView(state, 'cy', 0).progress)).toEqual(['bo'])
+  })
+
   it('opens the pile when writing time runs out, with missing clues left blank', () => {
     const state = timeUp(clue(game(), 'bo', 'sand'))
     expect(state.phase).toBe('pile')

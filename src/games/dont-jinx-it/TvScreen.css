@@ -673,6 +673,7 @@
 .dji-tv-reveal__result {
   font-family: var(--font-display);
   font-size: 26px;
+  overflow-wrap: anywhere;
 }
 
 .dji-tv-reveal__side .dji-tv-scores__name {

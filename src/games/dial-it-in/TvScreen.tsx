@@ -1,6 +1,7 @@
 // ABOUTME: Dial It In on the TV: the card's two opposites, the dial and who gives the clue while guessers lock in (never what),
 // ABOUTME: then the target on the dial with every guess marked by its player, round points and totals, and the final standings.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { FitHeight } from '../room/FitHeight'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
@@ -255,18 +256,20 @@ function Standings({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const rankOf = (index: number) => 1 + places.slice(0, index).reduce((sum, place) => sum + place.length, 0)
   const roomy = state.players.length <= ROOMY_STANDINGS
   return (
-    <ol className="dii-tv-standings" data-roomy={roomy || undefined} aria-label="Final standings" data-testid="dii-tv-standings">
-      {places.map((place, i) =>
-        place.map((id) => (
-          <li key={id} className="dii-tv-standings__row" data-top={i === 0 || undefined} data-testid={`dii-tv-final-${id}`}>
-            <span>{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
-            <PlayerDot look={looks[id]} size={roomy ? 40 : 30} />
-            <span className="dii-tv-standings__name">{looks[id]?.name}</span>
-            <span className="dii-tv-standings__points">{totals[id]}</span>
-          </li>
-        )),
-      )}
-    </ol>
+    <FitHeight size="fill" align="center">
+      <ol className="dii-tv-standings" data-roomy={roomy || undefined} aria-label="Final standings" data-testid="dii-tv-standings">
+        {places.map((place, i) =>
+          place.map((id) => (
+            <li key={id} className="dii-tv-standings__row" data-top={i === 0 || undefined} data-testid={`dii-tv-final-${id}`}>
+              <span>{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
+              <PlayerDot look={looks[id]} size={roomy ? 40 : 30} />
+              <span className="dii-tv-standings__name">{looks[id]?.name}</span>
+              <span className="dii-tv-standings__points">{totals[id]}</span>
+            </li>
+          )),
+        )}
+      </ol>
+    </FitHeight>
   )
 }
 

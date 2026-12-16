@@ -29,6 +29,14 @@ describe('public state', () => {
     expect(Object.keys(currentRound(shared).guesses).sort()).toEqual(['ana', 'bo'])
   })
 
+  it('carries no question id for a question whose answer is hidden: the pack ships with the site, so an id is the answer', () => {
+    const state = game()
+    const text = JSON.stringify(publicState(state))
+    for (const round of state.rounds) expect(text).not.toContain(round.question.id)
+    const revealed = publicState(rules.onTimer(state, { now: 0, random: Math.random }))
+    expect(revealed.rounds[0].question.id).toBe(state.rounds[0].question.id)
+  })
+
   it('shows the answer and every guess once the round is revealed', () => {
     const revealed = rules.onTimer(game(), { now: 0, random: Math.random })
     expect(currentRound(publicState(revealed))).toEqual(currentRound(revealed))

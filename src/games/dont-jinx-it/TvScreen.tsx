@@ -2,6 +2,7 @@
 // ABOUTME: turn intro, writing progress, the clue drop, survivors, the verdict, the full reveal and final standings.
 import { useEffect, useState, type CSSProperties } from 'react'
 import { TvHeader } from '../../ui/TvHeader'
+import { FitHeight } from '../room/FitHeight'
 import type { FinishingOrder, PlayerId } from '../types'
 import { clock, jinxedBy, ordinal, pointsText } from './format'
 import { Chip, WordTiles, type Seat } from './Pieces'
@@ -201,7 +202,8 @@ function ClueDrop({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat>
 
   let head: string
   let sub: string
-  if (step === 0) [head, sub] = ['Clues are in', `${cards.length} face down · no peeking`]
+  if (cards.length === 0) [head, sub] = ['No clues came in', `${seats[view.guesser].name} can guess blind or pass`]
+  else if (step === 0) [head, sub] = ['Clues are in', `${cards.length} face down · no peeking`]
   else if (step === 1)
     [head, sub] = ['Checking for matches…', closeCalls ? `${closeCalls} close ${closeCalls === 1 ? 'call' : 'calls'}` : '']
   else if (step === 2) [head, sub] = removed ? ['Jinxed!', `${removed} of ${cards.length} wiped out`] : ['No jinxes!', 'Every clue is safe']
@@ -212,7 +214,7 @@ function ClueDrop({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat>
     <div className="dji-tv-drop" data-testid="dji-tv-drop">
       <div className="dji-tv-drop__top">
         <span className="dji-tv-label">The clue drop · {cards.length} clues</span>
-        <span className="dji-tv-drop__secret">No words until the reveal</span>
+        <span className="dji-tv-drop__secret">Words stay face down for now</span>
       </div>
       <ol
         className="dji-tv-cards"
@@ -308,17 +310,19 @@ function Reveal({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat> }
   const result = view.result ?? 'pass'
   return (
     <div className="dji-tv-reveal" data-testid="dji-tv-reveal">
-      <div className="dji-tv-reveal__side">
-        <span className="dji-tv-label">The word was</span>
-        {view.word && <WordTiles word={view.word} tile={54} room={270} />}
-        <span className="dji-tv-label">This turn</span>
-        <span className="dji-tv-reveal__result">
-          {seats[view.guesser].name} · {RESULT_LINE[result]}
-          {result === 'correct' ? ' +2' : ''}
-        </span>
-        <span className="dji-tv-label">Score</span>
-        <ScoreRows view={view} seats={seats} count={3} />
-      </div>
+      <FitHeight size="fill">
+        <div className="dji-tv-reveal__side">
+          <span className="dji-tv-label">The word was</span>
+          {view.word && <WordTiles word={view.word} tile={54} room={270} />}
+          <span className="dji-tv-label">This turn</span>
+          <span className="dji-tv-reveal__result">
+            {seats[view.guesser].name} · {RESULT_LINE[result]}
+            {result === 'correct' ? ' +2' : ''}
+          </span>
+          <span className="dji-tv-label">Score</span>
+          <ScoreRows view={view} seats={seats} count={3} />
+        </div>
+      </FitHeight>
       <ul className="dji-tv-reveal__cards" aria-label="Who wrote what" style={{ '--rows': rows } as CSSProperties}>
         {cards.map((card, i) => {
           const writer = seats[card.by ?? '']

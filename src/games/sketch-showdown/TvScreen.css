@@ -1,5 +1,5 @@
 /* ABOUTME: Sketch Showdown TV styles inside the shared game panel (1200x458): a team each side with the step between them, */
-/* ABOUTME: the ink meters, the reveal's two drawings beside the answer, and the result beside the gallery of every round. */
+/* ABOUTME: the reveal's two drawings beside the answer, and the result beside the gallery of every round. */
 
 .ss-tv-body {
   height: 100%;
@@ -139,46 +139,6 @@
   font-family: var(--font-label);
   letter-spacing: 0.06em;
   white-space: nowrap;
-}
-
-.ss-tv-live {
-  margin-top: auto;
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
-  gap: 20px;
-}
-
-.ss-tv-ink {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-/* The meter is drawn in the text color, so it reads on every style's panel; the team is named above it. */
-.ss-tv-ink__track {
-  height: 26px;
-  border: 3px solid currentColor;
-}
-
-.ss-tv-ink__fill {
-  height: 100%;
-  background: currentColor;
-  transition: width 0.4s ease-out;
-}
-
-.ss-tv-misses {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-}
-
-.ss-tv-misses__count {
-  font-family: var(--font-label);
-  font-size: 34px;
-  line-height: 26px;
 }
 
 /* ---------- Reveal ---------- */
@@ -449,9 +409,5 @@
 @media (prefers-reduced-motion: reduce) {
   .ss-tv-answer__text {
     animation: none;
-  }
-
-  .ss-tv-ink__fill {
-    transition: none;
   }
 }

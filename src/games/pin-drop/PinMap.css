@@ -98,6 +98,12 @@
   color: #1f2124;
 }
 
+/* A map that only displays (the TV) keeps its credit, but nothing on it can be followed away from the game. */
+.pd-map[data-still] .leaflet-control-attribution a,
+.pd-map[data-still] .leaflet-marker-icon {
+  pointer-events: none;
+}
+
 .pd-map .leaflet-control-attribution a {
   color: #1f4e99;
 }

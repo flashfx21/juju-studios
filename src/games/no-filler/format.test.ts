@@ -59,8 +59,15 @@ describe('No Filler screen words', () => {
   it('says how sudden death settled first place', () => {
     const state = judged([])
     expect(suddenDeathText(state, NAMES)).toBeNull()
-    const tied: NoFillerState = { ...state, phase: 'over', suddenDeath: true, scores: { ana: 15, bo: 15, cy: 4, di: 2 }, tiebreak: { ana: 0, bo: 0, cy: 0, di: 0 } }
+    const tied: NoFillerState = { ...state, phase: 'over', suddenDeath: true, speakers: ['ana', 'bo'], turnIndex: 1, scores: { ana: 15, bo: 15, cy: 4, di: 2 }, tiebreak: { ana: 0, bo: 0, cy: 0, di: 0 } }
     expect(suddenDeathText(tied, NAMES)).toBe('Tied on 15, and still tied after sudden death: Ana and Bo share first.')
     expect(suddenDeathText({ ...tied, tiebreak: { ...tied.tiebreak, bo: 3 } }, NAMES)).toBe('Tied on 15. Bo wins the sudden death.')
+  })
+
+  it('does not call a sudden death the host ended early', () => {
+    const state = judged([])
+    const cutShort: NoFillerState = { ...state, phase: 'over', suddenDeath: true, speakers: ['ana', 'bo'], turnIndex: 0, scores: { ana: 15, bo: 15, cy: 4, di: 2 }, tiebreak: { ana: 0, bo: 0, cy: 0, di: 0 } }
+    expect(suddenDeathText(cutShort, NAMES)).toBe('Tied on 15. The game ended during sudden death: Ana and Bo share first.')
+    expect(suddenDeathText({ ...cutShort, tiebreak: { ...cutShort.tiebreak, ana: 3 } }, NAMES)).toBe('Tied on 15. Ana was ahead in sudden death when the game ended.')
   })
 })

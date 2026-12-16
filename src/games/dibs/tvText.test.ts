@@ -18,7 +18,7 @@ describe('Dibs TV words', () => {
     expect(dibsStatus(start())).toBe('Letter coming')
     let state = rules.onTimer(start(), ctx())
     state = rules.onInput(state, 'ana', { type: 'out' }, ctx())
-    expect(dibsStatus(state)).toBe('Answer on your phone · 1 of 3 in')
+    expect(dibsStatus(state)).toBe('Answer on your phone · 1 of 3 done')
   })
 
   it('tells the host to tap Next at the scores', () => {

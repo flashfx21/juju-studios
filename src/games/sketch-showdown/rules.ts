@@ -193,7 +193,7 @@ export function guessProblem(state: SketchShowdownState, player: PlayerId, text:
   return null
 }
 
-/** How much a team's drawer has drawn: total stroke length in canvas widths. Drives the TV's ink meter. */
+/** How much a team's drawer has drawn: total stroke length in canvas widths. */
 export function inkUsed(strokes: readonly Stroke[]): number {
   let total = 0
   for (const stroke of strokes) {
@@ -482,7 +482,10 @@ export function playerView(state: SketchShowdownState, player: PlayerId): Player
   }
 }
 
-/** What the TV may show. It is often screen-shared on a call, so no strokes, guess text or clue until the reveal. */
+/**
+ * What the TV may show. Both teams watch it, and it is often screen-shared on a call: no strokes, guess text or clue
+ * until the reveal, and nothing about how either team's round is going (how much is drawn, how many guesses missed).
+ */
 export interface TvView {
   phase: Phase
   roundNumber: number
@@ -492,9 +495,6 @@ export interface TvView {
   teams: [PlayerId[], PlayerId[]]
   wins: [number, number]
   startedAt: number | null
-  /** Live ink meter per team. */
-  ink: [number, number]
-  wrongGuessCounts: [number, number]
   /** Filled in at the reveal. */
   reveal: { clue: Clue; drawings: [Stroke[], Stroke[]]; guesses: [TeamGuess[], TeamGuess[]]; winner: TeamIndex | null; winningGuess: TeamGuess | null } | null
   /** Every round's two drawings and answer, once the game is over. */
@@ -503,9 +503,6 @@ export interface TvView {
 
 export function tvView(state: SketchShowdownState): TvView {
   const round = currentRound(state)
-  // Compared by what they hold: after a host reload the winning guess is a copy, not the same object.
-  const won = round.winningGuess
-  const wrong = (team: TeamIndex) => round.guesses[team].filter((g) => !(won && g.player === won.player && g.at === won.at && g.text === won.text)).length
   return {
     phase: state.phase,
     roundNumber: state.rounds.length,
@@ -515,8 +512,6 @@ export function tvView(state: SketchShowdownState): TvView {
     teams: state.teams,
     wins: roundWins(state),
     startedAt: round.startedAt,
-    ink: [inkUsed(round.drawings[0]), inkUsed(round.drawings[1])],
-    wrongGuessCounts: [wrong(0), wrong(1)],
     reveal:
       isRevealed(state, round) && round.clue
         ? { clue: round.clue, drawings: round.drawings, guesses: round.guesses, winner: round.winner, winningGuess: round.winningGuess }

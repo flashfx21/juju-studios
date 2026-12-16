@@ -422,7 +422,7 @@ describe('what each screen can see', () => {
     expect(playerView(midRace(), currentRound(midRace()).drawers[0]).clue).not.toBeNull()
   })
 
-  it('keeps strokes, guess text and the clue off the TV until the reveal', () => {
+  it("keeps strokes, guess text, the clue and each team's progress off the TV until the reveal", () => {
     const state = midRace()
     const tv = tvView(state)
     const text = JSON.stringify(tv)
@@ -430,8 +430,7 @@ describe('what each screen can see', () => {
     expect(text).not.toContain(currentRound(state).clue!.answer)
     expect(text).not.toContain('secret')
     expect(text).not.toContain('0.4')
-    expect(tv.ink[0]).toBeGreaterThan(0)
-    expect(tv.wrongGuessCounts).toEqual([1, 1])
+    expect(Object.keys(tv).sort()).toEqual(['drawers', 'gallery', 'phase', 'regularRounds', 'reveal', 'roundNumber', 'startedAt', 'suddenDeath', 'teams', 'wins'])
   })
 
   it('shows everyone both drawings and the answer at the reveal, and the TV a gallery at the end', () => {

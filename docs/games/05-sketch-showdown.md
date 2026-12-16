@@ -1,7 +1,7 @@
 # Sketch Showdown
 
 **Game ID:** `sketch-showdown`  
-**Status:** Development (rules final Nov 11, 2026). Launch phase 2 here; the idea log says phase 3 (see open questions). Built: rules, guess matching, views, tests, clue pack, drawing canvas, drawer and guesser phone screens, a drawer-only playtest, and rooms on phones (Nov 14): random teams (bots as their own team), and since Dec 13 teams chosen in the waiting room (random with Shuffle, players pick, or host assigns; the host can move anyone) with a team roster on every phone and the TV before the game starts, strokes sent as each one is finished, private views per player, host End round and Next, gallery on phones. TV screen for rooms shown at `#/tv` and Instructions on the TV before the game built Nov 17: teams and drawers, the race with an ink meter and wrong-guess count per team (no drawing until the reveal), both drawings side by side at the reveal, and every round's drawings at the end. Mid-stroke sync, the first-drawer spin and a paged gallery to do  
+**Status:** Development (rules final Nov 11, 2026). Launch phase 2 here; the idea log says phase 3 (see open questions). Built: rules, guess matching, views, tests, clue pack, drawing canvas, drawer and guesser phone screens, a drawer-only playtest, and rooms on phones (Nov 14): random teams (bots as their own team), and since Dec 13 teams chosen in the waiting room (random with Shuffle, players pick, or host assigns; the host can move anyone) with a team roster on every phone and the TV before the game starts, strokes sent as each one is finished, private views per player, host End round and Next, gallery on phones. TV screen for rooms shown at `#/tv` and Instructions on the TV before the game built Nov 17: teams and drawers, the race with only the clock (no drawing, and since Dec 15 no ink meter or wrong-guess count, because the other team watches the same screen), both drawings side by side at the reveal, and every round's drawings at the end. Mid-stroke sync, the first-drawer spin and a paged gallery to do  
 **Players:** 4 to 10 (2 teams of 2 to 5; uneven teams allowed). In a room, 2 or 3 people with no bots get 2 bots as the other team; 2 people is a practice game, not saved to the leaderboard  
 **Length:** about 5 to 10 min (3 v 3, draw once) up to 15 to 30 min (5 v 5, draw twice). Claude's estimate, not playtested  
 **Modes:** Teams
@@ -41,7 +41,7 @@ Two teams, one clue, two drawers. Each team watches only its own drawer and race
 - Talking is not policed (in person or on Zoom). The Instructions screen suggests teams sit apart
 
 **The TV during the race**
-- Timer, score, round number, each team's drawer, a live ink meter per team (moves while the drawer draws), and each team's wrong-guess count
+- Timer, score, round number and each team's drawer. Not built by choice (Dec 15): a live ink meter and wrong-guess count per team, which would tell each team how the other is doing
 - Never strokes, guess text or the clue. On a Zoom call the TV is screen-shared to everyone, so this matters even more
 
 **Reveal (host taps Next to move on, like Pin Drop)**

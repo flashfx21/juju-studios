@@ -1,5 +1,5 @@
-// ABOUTME: Sketch Showdown on the TV: both teams with their drawers, the clock, a live ink meter and wrong-guess count per team
-// ABOUTME: (never strokes, guesses or the clue during the race), then both drawings with the answer, and the gallery at the end.
+// ABOUTME: Sketch Showdown on the TV: both teams with their drawers and the clock (never strokes, guesses, the clue or how
+// ABOUTME: either team is doing during the race), then both drawings with the answer, and the gallery at the end.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
@@ -23,8 +23,6 @@ interface TvScreenProps {
 const REVEAL_GUESSES = 6
 /** With nobody right, both drawings stand alone this long before the answer. */
 const ANSWER_DELAY_MS = 2500
-/** Ink that fills half the meter, in canvas widths. The meter never quite fills, so it always moves. */
-const HALF_INK = 8
 /** The gallery's box inside the panel, the gaps between its rounds and the height of a round's caption, in pixels. */
 const GALLERY = { width: 808, height: 378, columnGap: 16, rowGap: 8, pairGap: 6, caption: 26 }
 
@@ -47,11 +45,6 @@ function useShownAfter(delay: number): boolean {
     return () => clearTimeout(timer)
   }, [shown, delay])
   return shown
-}
-
-/** How full a team's ink meter is, from 0 to 1. */
-function inkLevel(ink: number): number {
-  return ink / (ink + HALF_INK)
 }
 
 /** Columns for the gallery and the side of one drawing in pixels, so every round fits the panel without scrolling. */
@@ -110,7 +103,8 @@ function Paper({ label, strokes }: { label: string; strokes: readonly Stroke[] }
 
 // ---------- Pick, countdown, race and the sudden-death vote: a team each side, the step in the middle ----------
 
-type TeamDetail = 'players' | 'drawer' | 'race'
+/** A team's side says nothing about how its round is going: the other team is watching the same screen. */
+type TeamDetail = 'players' | 'drawer'
 
 function TeamPanel({ view, looks, team, detail }: Pick<TvScreenProps, 'view' | 'looks'> & { team: TeamIndex; detail: TeamDetail }) {
   const look = TEAM_LOOKS[team]
@@ -132,32 +126,6 @@ function TeamPanel({ view, looks, team, detail }: Pick<TvScreenProps, 'view' | '
           </li>
         ))}
       </ul>
-      {detail === 'race' && (
-        <div className="ss-tv-live">
-          <div className="ss-tv-ink">
-            <span className="tv-label" id={`ss-tv-ink-${team}`}>
-              Ink
-            </span>
-            <div
-              className="ss-tv-ink__track"
-              role="meter"
-              aria-labelledby={`ss-tv-ink-${team}`}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-valuenow={Math.round(inkLevel(view.ink[team]) * 100)}
-              data-testid={`ss-tv-ink-${team}`}
-            >
-              <div className="ss-tv-ink__fill" style={{ width: `${inkLevel(view.ink[team]) * 100}%` }} />
-            </div>
-          </div>
-          <div className="ss-tv-misses">
-            <span className="tv-label">Wrong</span>
-            <span className="ss-tv-misses__count" data-testid={`ss-tv-wrong-${team}`}>
-              {view.wrongGuessCounts[team]}
-            </span>
-          </div>
-        </div>
-      )}
     </section>
   )
 }
@@ -198,7 +166,7 @@ function Countdown({ view, looks, secondsLeft }: TvScreenProps) {
 
 function Race({ view, looks, secondsLeft }: TvScreenProps) {
   return (
-    <Versus view={view} looks={looks} detail="race">
+    <Versus view={view} looks={looks} detail="drawer">
       <Clock secondsLeft={secondsLeft} />
       <p className="ss-tv-headline">Guess it first</p>
       <p className="ss-tv-note">Watch your own drawer's sketch on your phone.</p>

@@ -163,6 +163,12 @@
   overflow: hidden;
 }
 
+.tv-instructions__words {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .tv-instructions__steps {
   margin: 0;
   padding-left: 30px;

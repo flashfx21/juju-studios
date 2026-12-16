@@ -15,8 +15,9 @@ export interface PrivateView {
   guess?: number
 }
 
+/** The id goes too: the pack ships with the site, so anyone holding an id can look its answer up. */
 function hideAnswer(question: Question): Question {
-  return { ...question, answer: HIDDEN_ANSWER, fact: undefined, source: '' }
+  return { ...question, id: '', answer: HIDDEN_ANSWER, fact: undefined, source: '' }
 }
 
 /**

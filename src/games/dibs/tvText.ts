@@ -14,7 +14,7 @@ export function dibsStatus(state: DibsState): string {
     case 'category':
       return 'Letter coming'
     case 'race':
-      return `Answer on your phone · ${round.claims.length + round.out.length} of ${state.players.length} in`
+      return `Answer on your phone · ${round.claims.length + round.out.length} of ${state.players.length} done`
     case 'review':
       return `Challenge on your phone · ${round.done.length} of ${state.players.length} done`
     case 'vote': {

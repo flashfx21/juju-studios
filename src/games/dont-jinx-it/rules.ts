@@ -393,7 +393,9 @@ export interface TvView {
 }
 
 function writerProgress(state: DontJinxItState, turn: Turn): WriterProgress[] {
-  return writersFor(state, turn).map((player) => ({ player, submitted: hasSentClues(turn, player) }))
+  // Once writing is over, a writer caught changing their clue has sent the earlier one: it is in the pile.
+  const sent = (player: PlayerId) => (state.phase === 'write' ? hasSentClues(turn, player) : player in turn.clues)
+  return writersFor(state, turn).map((player) => ({ player, submitted: sent(player) }))
 }
 
 function verdictParts(state: DontJinxItState, turn: Turn) {

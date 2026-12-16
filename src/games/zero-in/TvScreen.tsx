@@ -1,6 +1,7 @@
 // ABOUTME: Zero In on the TV: the question with lock lights, the final round's intro card, the ring reveal on a number line
 // ABOUTME: with round points and totals, the final round's climb reveal (safe or bust), and the final standings.
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { FitHeight } from '../room/FitHeight'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
@@ -94,18 +95,20 @@ function Guessing({ state, looks, secondsLeft }: TvScreenProps) {
         <span className="tv-label">
           Locked in · {round.locked.length} of {state.players.length}
         </span>
-        <ul className="zi-tv-locks" aria-label="Who has locked in">
-          {state.players.map((id) => {
-            const locked = round.locked.includes(id)
-            return (
-              <li key={id} className="zi-tv-lock" data-locked={locked || undefined} data-testid={`zi-tv-lock-${id}`}>
-                <Chip look={looks[id]} size={36} />
-                <span className="zi-tv-lock__name">{looks[id]?.name}</span>
-                <span className="zi-tv-lock__state">{locked ? '✓ In' : '…'}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <FitHeight size="rest">
+          <ul className="zi-tv-locks" aria-label="Who has locked in">
+            {state.players.map((id) => {
+              const locked = round.locked.includes(id)
+              return (
+                <li key={id} className="zi-tv-lock" data-locked={locked || undefined} data-testid={`zi-tv-lock-${id}`}>
+                  <Chip look={looks[id]} size={36} />
+                  <span className="zi-tv-lock__name">{looks[id]?.name}</span>
+                  <span className="zi-tv-lock__state">{locked ? '✓ In' : '…'}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </FitHeight>
       </div>
     </div>
   )
@@ -226,7 +229,13 @@ function RingReveal({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
         )}
         {step >= last && round.question.fact && <p className="zi-tv-fact">{round.question.fact}</p>}
       </div>
-      <div className="zi-tv-reveal__side">{step >= last && <Table state={state} looks={looks} />}</div>
+      <div className="zi-tv-reveal__side">
+        {step >= last && (
+          <FitHeight size="fill">
+            <Table state={state} looks={looks} />
+          </FitHeight>
+        )}
+      </div>
     </div>
   )
 }
@@ -257,6 +266,7 @@ function ClimbReveal({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const done = count >= answer
   const countPosition = Math.min(1, Math.max(0, (count - line.low) / (line.high - line.low)))
   const everyoneBust = state.players.every((id) => results[id].bust || results[id].guess === null)
+  const nobodyGuessed = state.players.every((id) => results[id].guess === null)
   const winners = state.players.filter((id) => results[id].place === 1)
 
   return (
@@ -299,11 +309,17 @@ function ClimbReveal({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
         </div>
         {done && (
           <p className="zi-tv-mark" data-testid="zi-tv-climb-result">
-            {everyoneBust ? 'Everybody busted! Nobody scores.' : `${winners.map((id) => looks[id]?.name).join(' and ')} ${winners.length > 1 ? 'win' : 'wins'} the final round`}
+            {nobodyGuessed ? 'Nobody guessed. Nobody scores.' : everyoneBust ? 'Everybody busted! Nobody scores.' : `${winners.map((id) => looks[id]?.name).join(' and ')} ${winners.length > 1 ? 'win' : 'wins'} the final round`}
           </p>
         )}
       </div>
-      <div className="zi-tv-reveal__side">{done && <Table state={state} looks={looks} />}</div>
+      <div className="zi-tv-reveal__side">
+        {done && (
+          <FitHeight size="fill">
+            <Table state={state} looks={looks} />
+          </FitHeight>
+        )}
+      </div>
     </div>
   )
 }
@@ -315,18 +331,20 @@ function Standings({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const places = rules.finishingOrder(state)
   const rankOf = (index: number) => 1 + places.slice(0, index).reduce((sum, place) => sum + place.length, 0)
   return (
-    <ol className="zi-tv-standings" aria-label="Final standings" data-testid="zi-tv-standings">
-      {places.map((place, i) =>
-        place.map((id) => (
-          <li key={id} className="zi-tv-standings__row" data-top={i === 0 || undefined}>
-            <span className="zi-tv-standings__place">{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
-            <Chip look={looks[id]} size={40} />
-            <span className="zi-tv-standings__name">{looks[id]?.name}</span>
-            <span className="zi-tv-standings__points">{scores[id].points}</span>
-          </li>
-        )),
-      )}
-    </ol>
+    <FitHeight size="fill" align="center">
+      <ol className="zi-tv-standings" aria-label="Final standings" data-testid="zi-tv-standings">
+        {places.map((place, i) =>
+          place.map((id) => (
+            <li key={id} className="zi-tv-standings__row" data-top={i === 0 || undefined}>
+              <span className="zi-tv-standings__place">{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
+              <Chip look={looks[id]} size={40} />
+              <span className="zi-tv-standings__name">{looks[id]?.name}</span>
+              <span className="zi-tv-standings__points">{scores[id].points}</span>
+            </li>
+          )),
+        )}
+      </ol>
+    </FitHeight>
   )
 }
 

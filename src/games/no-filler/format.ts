@@ -61,6 +61,12 @@ export function suddenDeathText(state: NoFillerState, names: Record<PlayerId, st
   if (!state.suddenDeath) return null
   const first = rules.finishingOrder(state)[0]
   const tiedOn = state.scores[first[0]]
+  // The host can end the game while tied players still have a turn to come: nobody won or drew that sudden death.
+  const cutShort = state.turnIndex + 1 < state.speakers.length || state.turn.outcome === null
+  if (cutShort) {
+    if (first.length === 1) return `Tied on ${tiedOn}. ${names[first[0]]} was ahead in sudden death when the game ended.`
+    return `Tied on ${tiedOn}. The game ended during sudden death: ${nameList(first, names)} share first.`
+  }
   if (first.length === 1) return `Tied on ${tiedOn}. ${names[first[0]]} wins the sudden death.`
   return `Tied on ${tiedOn}, and still tied after sudden death: ${nameList(first, names)} share first.`
 }

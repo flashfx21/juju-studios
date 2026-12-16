@@ -1,6 +1,7 @@
 // ABOUTME: Dibs on the TV: the category alone with the scoreboard, the letter drop and race (who's in, never what), answers
 // ABOUTME: filling in by claim order with Taken callouts and challenges (with reasons in Civilized), each vote with who has voted so far and its named verdict, round scores and the final standings.
 import { useEffect, useState, type ReactNode } from 'react'
+import { FitHeight } from '../room/FitHeight'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
@@ -87,7 +88,8 @@ function CategoryAlone({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>)
 
 function Race({ state, looks, secondsLeft }: TvScreenProps) {
   const round = currentRound(state)
-  const inCount = round.claims.length + round.out.length
+  // Everyone who has finished the race: an answer in, or out for the round.
+  const doneCount = round.claims.length + round.out.length
   return (
     <div className="db-tv-split" data-testid="db-tv-race">
       <div className="db-tv-race">
@@ -106,21 +108,23 @@ function Race({ state, looks, secondsLeft }: TvScreenProps) {
       <div className="db-tv-side">
         <Clock secondsLeft={secondsLeft} />
         <span className="tv-label">
-          In · {inCount} of {state.players.length}
+          Done · {doneCount} of {state.players.length}
         </span>
-        <ul className="db-tv-people" aria-label="Who has answered">
-          {state.players.map((id) => {
-            const claimed = round.claims.some((c) => c.player === id)
-            const out = round.out.includes(id)
-            return (
-              <li key={id} className="db-tv-person" data-in={claimed || out || undefined} data-testid={`db-tv-in-${id}`}>
-                <PlayerDot look={looks[id]} size={34} />
-                <span className="db-tv-person__name">{looks[id]?.name}</span>
-                <span className="db-tv-person__state">{claimed ? '✓ In' : out ? 'Out' : '…'}</span>
-              </li>
-            )
-          })}
-        </ul>
+        <FitHeight size="rest">
+          <ul className="db-tv-people" aria-label="Who has answered">
+            {state.players.map((id) => {
+              const claimed = round.claims.some((c) => c.player === id)
+              const out = round.out.includes(id)
+              return (
+                <li key={id} className="db-tv-person" data-in={claimed || out || undefined} data-testid={`db-tv-in-${id}`}>
+                  <PlayerDot look={looks[id]} size={34} />
+                  <span className="db-tv-person__name">{looks[id]?.name}</span>
+                  <span className="db-tv-person__state">{claimed ? '✓ In' : out ? 'Out' : '…'}</span>
+                </li>
+              )
+            })}
+          </ul>
+        </FitHeight>
       </div>
     </div>
   )
@@ -168,12 +172,16 @@ function Review({ state, looks, secondsLeft }: TvScreenProps) {
         <span className="tv-label">
           {round.category.name} · {round.letter}
         </span>
-        <ol className="db-tv-answers" data-columns={columns} aria-label="Answers in the order they were claimed">
-          {round.claims.slice(0, shown).map((claim, index) => (
-            <AnswerCard key={claim.player} round={round} index={index} looks={looks} />
-          ))}
-        </ol>
-        {shown >= round.claims.length && missing.length > 0 && <p className="db-tv-note">No answer: {namesOf(looks, missing)}</p>}
+        <FitHeight size="rest">
+          <div className="db-tv-review__list">
+            <ol className="db-tv-answers" data-columns={columns} aria-label="Answers in the order they were claimed">
+              {round.claims.slice(0, shown).map((claim, index) => (
+                <AnswerCard key={claim.player} round={round} index={index} looks={looks} />
+              ))}
+            </ol>
+            {shown >= round.claims.length && missing.length > 0 && <p className="db-tv-note">No answer: {namesOf(looks, missing)}</p>}
+          </div>
+        </FitHeight>
       </div>
       <div className="db-tv-side">
         <Clock secondsLeft={secondsLeft} />
@@ -228,15 +236,17 @@ function Vote({ state, looks, secondsLeft }: TvScreenProps) {
         <span className="tv-label">
           Votes in · {Object.keys(challenge.votes).length} of {voters.length}
         </span>
-        <ul className="db-tv-people" aria-label="Who has voted">
-          {voters.map((id) => (
-            <li key={id} className="db-tv-person" data-in={id in challenge.votes || undefined}>
-              <PlayerDot look={looks[id]} size={34} />
-              <span className="db-tv-person__name">{looks[id]?.name}</span>
-              <span className="db-tv-person__state">{id in challenge.votes ? '✓ Voted' : '…'}</span>
-            </li>
-          ))}
-        </ul>
+        <FitHeight size="rest">
+          <ul className="db-tv-people" aria-label="Who has voted">
+            {voters.map((id) => (
+              <li key={id} className="db-tv-person" data-in={id in challenge.votes || undefined}>
+                <PlayerDot look={looks[id]} size={34} />
+                <span className="db-tv-person__name">{looks[id]?.name}</span>
+                <span className="db-tv-person__state">{id in challenge.votes ? '✓ Voted' : '…'}</span>
+              </li>
+            ))}
+          </ul>
+        </FitHeight>
       </div>
     </div>
   )
@@ -256,15 +266,17 @@ function Verdict({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
           {verdictText(challenge, state.settings, nameById(looks))}
         </p>
       </div>
-      <div className="db-tv-side db-tv-side--verdict">
-        <p className="db-tv-stamp" data-kept={kept || undefined} data-testid="db-tv-stamp">
-          {kept ? 'Valid' : 'Not valid'}
-        </p>
-        <span className="tv-label">Valid</span>
-        <p className="db-tv-voters">{valid.length ? namesOf(looks, valid) : 'Nobody'}</p>
-        <span className="tv-label">Not valid</span>
-        <p className="db-tv-voters">{notValid.length ? namesOf(looks, notValid) : 'Nobody'}</p>
-      </div>
+      <FitHeight size="fill" align="center">
+        <div className="db-tv-verdict">
+          <p className="db-tv-stamp" data-kept={kept || undefined} data-testid="db-tv-stamp">
+            {kept ? 'Valid' : 'Not valid'}
+          </p>
+          <span className="tv-label">Valid</span>
+          <p className="db-tv-voters">{valid.length ? namesOf(looks, valid) : 'Nobody'}</p>
+          <span className="tv-label">Not valid</span>
+          <p className="db-tv-voters">{notValid.length ? namesOf(looks, notValid) : 'Nobody'}</p>
+        </div>
+      </FitHeight>
     </div>
   )
 }
@@ -276,51 +288,53 @@ function Scores({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const scores = totals(state)
   const order = [...state.players].sort((a, b) => scores[b].points - scores[a].points || scores[b].roundWins - scores[a].roundWins)
   return (
-    <table className="db-tv-table" data-testid="db-tv-scores">
-      <caption className="visually-hidden">Round {state.roundIndex + 1} points and totals</caption>
-      <thead>
-        <tr>
-          <th scope="col">
-            <span className="visually-hidden">Player</span>
-          </th>
-          <th scope="col">Answer</th>
-          <th scope="col" className="db-tv-table__num">
-            Round
-          </th>
-          <th scope="col" className="db-tv-table__num">
-            Wins
-          </th>
-          <th scope="col" className="db-tv-table__num db-tv-table__total">
-            Total
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        {order.map((id) => {
-          const result = results[id]
-          const net = roundNet(result)
-          return (
-            <tr key={id} data-testid={`db-tv-score-${id}`}>
-              <th scope="row">
-                <span className="db-tv-table__who">
-                  <PlayerDot look={looks[id]} size={30} />
-                  <span className="db-tv-table__name">{looks[id]?.name}</span>
-                </span>
-              </th>
-              <td>
-                <span className="db-tv-table__answer" data-out={result.valid ? undefined : 'true'}>
-                  {result.answer ?? '-'}
-                </span>
-                <span className="db-tv-table__how">{reasonText(result)}</span>
-              </td>
-              <td className="db-tv-table__num">{net >= 0 ? `+${net}` : net}</td>
-              <td className="db-tv-table__num">{scores[id].roundWins}</td>
-              <td className="db-tv-table__num db-tv-table__total">{scores[id].points}</td>
-            </tr>
-          )
-        })}
-      </tbody>
-    </table>
+    <FitHeight size="fill">
+      <table className="db-tv-table" data-testid="db-tv-scores">
+        <caption className="visually-hidden">Round {state.roundIndex + 1} points and totals</caption>
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="visually-hidden">Player</span>
+            </th>
+            <th scope="col">Answer</th>
+            <th scope="col" className="db-tv-table__num">
+              Round
+            </th>
+            <th scope="col" className="db-tv-table__num">
+              Wins
+            </th>
+            <th scope="col" className="db-tv-table__num db-tv-table__total">
+              Total
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {order.map((id) => {
+            const result = results[id]
+            const net = roundNet(result)
+            return (
+              <tr key={id} data-testid={`db-tv-score-${id}`}>
+                <th scope="row">
+                  <span className="db-tv-table__who">
+                    <PlayerDot look={looks[id]} size={30} />
+                    <span className="db-tv-table__name">{looks[id]?.name}</span>
+                  </span>
+                </th>
+                <td>
+                  <span className="db-tv-table__answer" data-out={result.valid ? undefined : 'true'}>
+                    {result.answer ?? '-'}
+                  </span>
+                  <span className="db-tv-table__how">{reasonText(result)}</span>
+                </td>
+                <td className="db-tv-table__num">{net >= 0 ? `+${net}` : net}</td>
+                <td className="db-tv-table__num">{scores[id].roundWins}</td>
+                <td className="db-tv-table__num db-tv-table__total">{scores[id].points}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </FitHeight>
   )
 }
 
@@ -346,25 +360,27 @@ function Standings({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const rankOf = (index: number) => 1 + places.slice(0, index).reduce((sum, place) => sum + place.length, 0)
   const tie = tieText(state, looks)
   return (
-    <div className="db-tv-final" data-testid="db-tv-standings">
-      {tie && (
-        <p className="db-tv-tie" data-testid="db-tv-tie">
-          {tie}
-        </p>
-      )}
-      <ol className="db-tv-standings" aria-label="Final standings">
-        {places.map((place, i) =>
-          place.map((id) => (
-            <li key={id} className="db-tv-standings__row" data-top={i === 0 || undefined}>
-              <span>{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
-              <PlayerDot look={looks[id]} size={40} />
-              <span className="db-tv-standings__name">{looks[id]?.name}</span>
-              <span className="db-tv-standings__points">{scores[id].points}</span>
-            </li>
-          )),
+    <FitHeight size="fill" align="center">
+      <div className="db-tv-final" data-testid="db-tv-standings">
+        {tie && (
+          <p className="db-tv-tie" data-testid="db-tv-tie">
+            {tie}
+          </p>
         )}
-      </ol>
-    </div>
+        <ol className="db-tv-standings" aria-label="Final standings">
+          {places.map((place, i) =>
+            place.map((id) => (
+              <li key={id} className="db-tv-standings__row" data-top={i === 0 || undefined}>
+                <span>{place.length > 1 ? `Tied ${placeText(rankOf(i))}` : placeText(rankOf(i))}</span>
+                <PlayerDot look={looks[id]} size={40} />
+                <span className="db-tv-standings__name">{looks[id]?.name}</span>
+                <span className="db-tv-standings__points">{scores[id].points}</span>
+              </li>
+            )),
+          )}
+        </ol>
+      </div>
+    </FitHeight>
   )
 }
 
