@@ -484,7 +484,7 @@
 }
 
 /* ---------- 90s arcade: pixel fonts run wide ---------- */
-:root[data-theme='arcade'] .db-letter {
+:root[data-theme='arcade'] .db-letter:not(.db-letter--coming) {
   font-size: 64px;
 }
 

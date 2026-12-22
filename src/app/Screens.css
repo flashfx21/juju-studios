@@ -1,10 +1,11 @@
-/* ABOUTME: The admin Screens page: a plain tool layout (controls, the list of moments, the previews), the same in every lobby style */
+/* ABOUTME: The admin Screens page: a plain tool layout (one bar with a menu, then the previews filling the window), the same in every lobby style */
 /* ABOUTME: so the previews are the only styled thing on the page. */
 .screens {
   min-height: 100dvh;
   padding: 16px 20px 40px;
   background: #1b1d21;
   color: #f1f1ee;
+  color-scheme: dark;
   font: 15px/1.4 system-ui, sans-serif;
 }
 
@@ -17,35 +18,39 @@
   outline-offset: 2px;
 }
 
-.screens__header {
+/* The page is exactly one window tall: the bar on top, the previews in everything under it. */
+.screens--previews {
   display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  padding: 0;
+}
+
+.screens__bar {
+  display: flex;
+  flex: none;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 16px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #3a3d44;
 }
 
 .screens__title {
   margin: 0;
-  font-size: 22px;
+  font-size: 18px;
 }
 
-.screens__intro {
-  margin: 0;
-  flex: 1 1 260px;
-  color: #c9cbd0;
-}
-
-.screens__row {
+.screens__group {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 6px;
 }
 
-.screens__row .screens__row {
-  margin-bottom: 0;
+.screens__links {
+  display: flex;
+  gap: 14px;
+  margin-inline-start: auto;
 }
 
 .screens__chip {
@@ -76,29 +81,112 @@
   color: #1b1d21;
 }
 
-.screens__field {
+.screens__picker {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  margin-inline: 8px 0;
+  gap: 8px;
+  max-width: min(100%, 640px);
+  anchor-name: --screens-picker;
+}
+
+.screens__picked {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The menu opens under its button, over the previews; where a browser can't place it by the button, it sits under a one-row bar. */
+.screens__menu {
+  position: fixed;
+  inset: 52px auto auto 12px;
+  position-anchor: --screens-picker;
+  top: anchor(bottom);
+  left: anchor(left);
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 64px);
+  margin: 4px 0 0;
+  padding: 12px;
+  overflow: auto;
+  color-scheme: dark;
+  border: 1px solid #6b7079;
+  border-radius: 8px;
+  background: #23262b;
+  color: #f1f1ee;
+  font: 15px/1.4 system-ui, sans-serif;
+  box-shadow: 0 12px 32px rgb(0 0 0 / 60%);
+}
+
+.screens__menu:popover-open {
+  display: grid;
+  grid-template-columns: 210px 300px 250px;
+  align-items: start;
+  gap: 16px 20px;
+}
+
+.screens__menu a {
+  color: #9fd0ff;
+}
+
+.screens__menu :focus-visible {
+  outline: 3px solid #ffd84d;
+  outline-offset: 2px;
+}
+
+/* Each list scrolls on its own, so the three headings stay side by side. */
+.screens__column {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: calc(100dvh - 100px);
+  padding: 3px;
+  overflow-y: auto;
+}
+
+/* A narrow window stacks the three lists and scrolls the menu as a whole. */
+@media (max-width: 860px) {
+  .screens__menu:popover-open {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .screens__column {
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+.screens__heading {
+  margin: 0 0 4px;
+  padding: 0 10px;
+  color: #c9cbd0;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.screens__field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
 }
 
 .screens__field select {
+  flex: 1;
+  min-width: 0;
   padding: 5px 8px;
   font: inherit;
 }
 
-.screens__body {
+.screens__checks {
   display: flex;
-  align-items: flex-start;
-  gap: 20px;
+  flex-direction: column;
 }
 
-.screens__samples {
-  display: flex;
-  flex: 0 0 230px;
-  flex-direction: column;
-  gap: 4px;
+.screens__intro {
+  margin: 8px 0 0;
+  padding: 0 10px;
+  color: #c9cbd0;
 }
 
 .screens__sample {
@@ -108,32 +196,50 @@
   text-decoration: none;
 }
 
-.screens a.screens__sample {
+.screens .screens__sample,
+.screens__menu a.screens__sample {
   color: #f1f1ee;
+}
+
+.screens__menu a.screens__sample[aria-current] {
+  color: #1b1d21;
 }
 
 .screens__sample:hover {
   border-color: #6b7079;
 }
 
-.screens__previews {
+.screens__stage {
   display: flex;
   flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Fitted previews sit in one centered row; at actual size they wrap and the stage scrolls. */
+.screens__stage[data-zoom='fit'] {
+  justify-content: safe center;
+}
+
+.screens__stage[data-zoom='actual'] {
   flex-wrap: wrap;
-  gap: 20px;
-  min-width: 0;
+  align-content: flex-start;
 }
 
 .screens__preview {
+  flex: none;
   margin: 0;
 }
 
 .screens__preview figcaption {
-  margin-bottom: 6px;
+  overflow: hidden;
   color: #c9cbd0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .screens__frame {
+  box-sizing: content-box;
   overflow: hidden;
   border: 1px solid #6b7079;
   background: #000;
@@ -143,17 +249,4 @@
   display: block;
   border: 0;
   transform-origin: top left;
-}
-
-/* A narrow window stacks the list of moments above the previews. */
-@media (max-width: 760px) {
-  .screens__body {
-    flex-direction: column;
-  }
-
-  .screens__samples {
-    flex-basis: auto;
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
 }
