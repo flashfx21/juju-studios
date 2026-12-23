@@ -97,7 +97,8 @@
   outline-offset: 3px;
 }
 
-.pq-option[aria-pressed='true'] {
+.pq-option[aria-pressed='true'],
+.pq-option[data-filled] {
   border-color: var(--color-primary);
   background: var(--color-primary);
   color: var(--color-primary-ink);
@@ -119,6 +120,29 @@
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* A choice on an answer page: laid out like its button, but not one. A wrong pick of this player's own is dashed. */
+ol.pq-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-option--shown {
+  cursor: default;
+}
+
+.pq-option[data-missed] {
+  border-style: dashed;
+}
+
+/* Who picked this choice, under its text. */
+.pq-option__names {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 .pq-option__mark {
@@ -303,6 +327,11 @@
   .pq-list__row {
     padding: 3px 4px;
   }
+
+  .pq-fact,
+  .pq-option__names {
+    font-size: 13px;
+  }
 }
 
 /* Arcade's pixel fonts run wide; keep rows and the top line on one line. */
@@ -337,6 +366,14 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
+}
+
+.pq-nav[data-three] {
+  grid-template-columns: 1fr 1.2fr 1fr;
+}
+
+.pq-nav[data-three] .phone-button {
+  padding-inline: 4px;
 }
 
 .pq-nav .phone-button:disabled {

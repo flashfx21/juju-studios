@@ -299,7 +299,7 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - The room and the TV: on the title card, only the quiz's title and length. Once the quiz opens, every question with its four options and the tiebreaker prompts (everyone playing has them anyway), how many each player has answered and who has submitted. An answer, its reveal line and the picks arrive only when the host shows that question; a tiebreaker's answer and guesses only when the host shows that tiebreaker. Never a source or host note.
 - Each player: their own order, picks, guesses and whether they submitted.
 - The host: the host note for the question or tiebreaker they are showing, and nothing else in private. The answer reaches the host's screen when they show it, with everyone else's.
-- At the reveal players see how many picked each option; the host and the TV also see who.
+- An answer page on a phone is the question and its four choices laid out as they were asked: the right one filled in and marked, this player's own pick marked Yours (dashed if wrong), and under each choice the names of who picked it. One line under them has the reveal line and who gave no answer. It fits without scrolling down to 390x664. Points and running totals are on the TV, not the phone.
 
 **The quiz check** (`checkQuiz.ts`)
 - As in section 5, plus: unknown fields are refused (a misspelled `answerIndex` would otherwise slip through), and text has length limits the screens are laid out for (prompt 240, option 60).

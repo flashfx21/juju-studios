@@ -3,11 +3,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { placeText, readWholeNumber } from '../../engine/numberText'
 import { PhoneClock } from '../room/PhoneClock'
-import { RoundSummary } from '../room/RoundSummary'
 import type { PlayerId } from '../types'
 import { OPTION_LETTERS } from './checkQuiz'
-import { amountText, clockText, nameList, nextLabel, pointsText, standings, tidyTyped, tiebreakerLabel, tiebreakOutcome } from './format'
-import type { PrivateView, PublicView, QuestionView, TiebreakRoundView } from './roomViews'
+import { amountText, clockText, nameList, nextLabel, standings, tidyTyped, tiebreakerLabel, tiebreakOutcome } from './format'
+import type { PrivateView, PublicView, TiebreakRoundView } from './roomViews'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
 
@@ -57,10 +56,6 @@ export function ClassNotInSession() {
   )
 }
 
-function optionText(question: QuestionView, option: number): string {
-  return `${OPTION_LETTERS[option]}: ${question.options[option]}`
-}
-
 function HostNext({ view, isHost, onNext }: Pick<PhoneScreenProps, 'view' | 'isHost' | 'onNext'>) {
   if (isHost) {
     return (
@@ -106,10 +101,10 @@ function WaitingOn({
   )
 }
 
-/** Previous and Next, for paging through questions on this phone alone. */
-function StepNav({ step, steps, onStep }: { step: number; steps: number; onStep: (step: number) => void }) {
+/** Previous and Next, for paging through questions on this phone alone, with room for one more button between them. */
+function StepNav({ step, steps, onStep, children }: { step: number; steps: number; onStep: (step: number) => void; children?: ReactNode }) {
   return (
-    <div className="pq-nav">
+    <div className="pq-nav" data-three={children ? true : undefined}>
       <button
         type="button"
         className="phone-button phone-button--secondary"
@@ -119,6 +114,7 @@ function StepNav({ step, steps, onStep }: { step: number; steps: number; onStep:
       >
         Previous
       </button>
+      {children}
       <button
         type="button"
         className="phone-button phone-button--secondary"
@@ -440,92 +436,51 @@ function HostQuiz({ view, names, onEndQuiz }: PhoneScreenProps) {
 
 // ---------- One question's answer ----------
 
-function OptionList({ question, children }: { question: QuestionView; children?: (option: number) => ReactNode }) {
-  return (
-    <ol className="pq-list" aria-label="The four choices">
-      {question.options.map((option, i) => (
-        <li key={option} className="pq-list__row" data-right={question.reveal?.answerIndex === i || undefined} data-testid={`pq-choice-${i}`}>
-          <span className="pq-option__letter">{OPTION_LETTERS[i]}</span>
-          <span className="pq-list__text">
-            {option}
-            {question.reveal?.answerIndex === i && <strong className="pq-list__right"> ✓ Right answer</strong>}
-          </span>
-          {children?.(i)}
-        </li>
-      ))}
-    </ol>
-  )
-}
-
-/** Who picked each option: a count for players, names as well for the host. */
-function PickedBy({
-  view,
-  question,
-  option,
-  names,
-  withNames,
-}: {
-  view: PublicView
-  question: QuestionView
-  option: number
-  names: Record<PlayerId, string>
-  withNames: boolean
-}) {
-  const picks = question.reveal!.picks
-  const pickers = view.players.filter((id) => picks[id] === option)
-  return (
-    <span className="pq-list__count" data-testid={`pq-count-${option}`}>
-      {withNames && pickers.length > 0 ? nameList(pickers.map((id) => names[id])) : pickers.length}
-    </span>
-  )
-}
-
-/** One question: as asked while its answer is hidden, then the answer, this player's result and how everyone picked. */
+/**
+ * One question laid out as it was asked. Before its answer shows, this player's own pick is marked. Once it shows, the
+ * right answer is filled in and each option lists who picked it.
+ */
 function QuestionPage({ view, mine, player, names, isHost, index }: PhoneScreenProps & { index: number }) {
   const question = view.questions[index]
   const reveal = question.reveal
-  const plays = view.players.includes(player)
   const label = `Question ${index + 1} of ${view.questionCount}`
-  if (!reveal) {
-    const own = mine?.picks?.[index] ?? null
-    return (
-      <>
-        <QuestionCard prompt={question.prompt} label={isHost ? `Read out loud · ${label}` : label} />
-        <OptionList question={question}>{(i) => own === i && <span className="pq-list__count">Yours</span>}</OptionList>
-      </>
-    )
-  }
-  const pick = reveal.picks[player] ?? null
-  const right = pick === reveal.answerIndex
-  const noAnswer = view.players.filter((id) => reveal.picks[id] === null)
+  const own = reveal ? (reveal.picks[player] ?? null) : (mine?.picks?.[index] ?? null)
+  const noAnswer = reveal ? view.players.filter((id) => reveal.picks[id] === null) : []
   return (
     <>
-      <QuestionCard prompt={question.prompt} label={label} />
-      {plays ? (
-        <RoundSummary
-          testId="pq-result"
-          answer={{ label: 'The answer', value: optionText(question, reveal.answerIndex) }}
-          mine={{
-            label: 'Your answer',
-            value: pick === null ? 'No answer' : optionText(question, pick),
-            note: pick === null ? undefined : right ? 'Right!' : 'Not this time',
-          }}
-          earned={right ? '+1' : '+0'}
-          earnedLabel="This question"
-          total={view.phase === 'review' ? `Total ${pointsText(view.scores[player])}` : undefined}
-        />
-      ) : (
-        <p className="pq-headline" data-testid="pq-answer">
-          {optionText(question, reveal.answerIndex)}
-        </p>
-      )}
-      <p className="pq-fact" data-testid="pq-reveal-line">
-        {reveal.line}
-      </p>
-      <OptionList question={question}>{(i) => <PickedBy view={view} question={question} option={i} names={names} withNames={isHost} />}</OptionList>
-      {noAnswer.length > 0 && (
-        <p className="pq-status" data-testid="pq-no-answer">
-          No answer: {isHost ? nameList(noAnswer.map((id) => names[id])) : noAnswer.length}
+      <QuestionCard prompt={question.prompt} label={isHost && !reveal ? `Read out loud · ${label}` : label} />
+      <ol className="pq-options" aria-label="The four choices">
+        {question.options.map((option, i) => {
+          const right = reveal?.answerIndex === i
+          const pickers = reveal ? view.players.filter((id) => reveal.picks[id] === i) : []
+          return (
+            <li
+              key={option}
+              className="pq-option pq-option--shown"
+              data-filled={(reveal ? right : own === i) || undefined}
+              data-missed={(reveal && own === i && !right) || undefined}
+              data-testid={`pq-choice-${i}`}
+            >
+              <span className="pq-option__letter">{OPTION_LETTERS[i]}</span>
+              <span className="pq-option__text">
+                {option}
+                {pickers.length > 0 && (
+                  <span className="pq-option__names" data-testid={`pq-count-${i}`}>
+                    {nameList(pickers.map((id) => names[id]))}
+                  </span>
+                )}
+              </span>
+              {(right || own === i) && (
+                <span className="pq-option__mark">{[right && '✓ Right', own === i && 'Yours'].filter(Boolean).join(' · ')}</span>
+              )}
+            </li>
+          )
+        })}
+      </ol>
+      {reveal && (
+        <p className="pq-fact" data-testid="pq-reveal-line">
+          {reveal.line}
+          {noAnswer.length > 0 && <span data-testid="pq-no-answer"> No answer: {nameList(noAnswer.map((id) => names[id]))}.</span>}
         </p>
       )}
     </>
@@ -598,10 +553,11 @@ function Over(props: PhoneScreenProps) {
         ) : (
           <TiebreakPage {...props} round={view.tiebreakRounds[page - view.questions.length]} />
         )}
-        <StepNav step={page} steps={pages} onStep={setPage} />
-        <button type="button" className="phone-button" data-testid="pq-back-to-standings" onClick={() => setPage(null)}>
-          Back to standings
-        </button>
+        <StepNav step={page} steps={pages} onStep={setPage}>
+          <button type="button" className="phone-button" data-testid="pq-back-to-standings" onClick={() => setPage(null)}>
+            Standings
+          </button>
+        </StepNav>
       </>
     )
   }
