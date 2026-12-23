@@ -500,16 +500,12 @@ function TiebreakPage({ view, player, names, round }: PhoneScreenProps & { round
   const byDistance = [...round.contenders].sort((a, b) => distance(round, a) - distance(round, b))
   return (
     <>
-      <TiebreakCard
-        prompt={prompt}
-        label={`${tiebreakerLabel(round.tiebreaker, view.tiebreakers.length)} · ${nameList(round.contenders.map((id) => names[id]))}`}
-      />
-      <p className="pq-answer" data-testid="pq-tiebreak-answer">
-        <span className="pq-card__label">The answer</span>
-        <span className="pq-answer__value">{amountText(round.answer, unit)}</span>
+      <TiebreakCard prompt={prompt} label={tiebreakerLabel(round.tiebreaker, view.tiebreakers.length)} />
+      <p className="pq-option pq-option--shown" data-filled data-testid="pq-tiebreak-answer">
+        <span className="pq-option__text">The answer</span>
+        <strong>{amountText(round.answer, unit)}</strong>
       </p>
-      {round.fact && <p className="pq-fact">{round.fact}</p>}
-      <ol className="pq-list" aria-label="Guesses, closest first">
+      <ol className="pq-list" aria-label="Guesses by the players tied for first, closest first">
         {byDistance.map((id) => {
           const guess = round.guesses[id]
           return (
@@ -522,6 +518,7 @@ function TiebreakPage({ view, player, names, round }: PhoneScreenProps & { round
             >
               <span className="pq-list__text">
                 {names[id]}
+                {id === player && ' (yours)'}
                 {round.closest.includes(id) && guess !== null && <strong className="pq-list__right"> ✓ Closest</strong>}
               </span>
               <span className="pq-list__count">
@@ -531,8 +528,9 @@ function TiebreakPage({ view, player, names, round }: PhoneScreenProps & { round
           )
         })}
       </ol>
-      <p className="pq-headline" data-testid="pq-tiebreak-outcome">
-        {tiebreakOutcome(round, names)}
+      <p className="pq-fact">
+        <strong data-testid="pq-tiebreak-outcome">{tiebreakOutcome(round, names)}</strong>
+        {round.fact && `. ${round.fact}`}
       </p>
     </>
   )

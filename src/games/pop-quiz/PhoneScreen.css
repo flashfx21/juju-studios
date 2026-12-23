@@ -130,6 +130,7 @@ ol.pq-options {
 }
 
 .pq-option--shown {
+  margin: 0;
   cursor: default;
 }
 
@@ -239,18 +240,6 @@ ol.pq-options {
   font-size: 22px;
 }
 
-.pq-answer {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.pq-answer__value {
-  font-family: var(--font-display);
-  font-size: 40px;
-  line-height: 1.1;
-}
-
 /* ---------- Final standings ---------- */
 .pq-standings {
   flex: 0 1 auto;
@@ -347,10 +336,6 @@ ol.pq-options {
 :root[data-theme='arcade'] .pq-card__prompt {
   font-size: 15px;
   line-height: 1.45;
-}
-
-:root[data-theme='arcade'] .pq-answer__value {
-  font-size: 26px;
 }
 
 :root[data-theme='arcade'] .pq-option__letter {

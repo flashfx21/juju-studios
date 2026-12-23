@@ -300,6 +300,7 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - Each player: their own order, picks, guesses and whether they submitted.
 - The host: the host note for the question or tiebreaker they are showing, and nothing else in private. The answer reaches the host's screen when they show it, with everyone else's.
 - An answer page on a phone is the question and its four choices laid out as they were asked: the right one filled in and marked, this player's own pick marked Yours (dashed if wrong), and under each choice the names of who picked it. One line under them has the reveal line and who gave no answer. It fits without scrolling down to 390x664. Points and running totals are on the TV, not the phone.
+- A tiebreaker page on a phone is trimmed the same way: the question, the answer in one filled row, the tied players' guesses closest first, and one line with what it settled and the fact.
 
 **The quiz check** (`checkQuiz.ts`)
 - As in section 5, plus: unknown fields are refused (a misspelled `answerIndex` would otherwise slip through), and text has length limits the screens are laid out for (prompt 240, option 60).
