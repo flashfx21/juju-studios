@@ -238,6 +238,7 @@
 - Next: Julian tries the TV on a real TV before Christmas; his calls on the TV audit list.
 ### Week of 2026-12-21
 - Done (Dec 23): 15 Pop Quiz, built from Julian's handoff in one run: rules, quiz check, room views, phone and TV screens, admin tab, on/off switch, database rules (deployed on his OK), docs.
+- Done (Dec 23, evening): **Pop Quiz reworked on Julian's notes after he tried it**: self-paced quiz on each phone, own random order per player, tiebreakers pinned last, one clock for the whole quiz (2/5/10 min), Previous/Next, Submit quiz, host End quiz now, then a host-led walk through the answers (TV follows), then answers browsable on each phone. His picks: tiebreaker inside the quiz (closest guess, then first to submit), scores build up with standings last. I added a Tiebreakers 1/2/3 host option because he wrote "tiebreaker(s)" (my reading, not confirmed). Checked: 52 Pop Quiz tests, 240 sample screens, a 68-check room run and an 18-check practice run on the emulators.
 - Done (Dec 23, later): Screens page Home button; Exit game returns to where the game was picked (Solo play list, picker or lobby); Pop Quiz solo practice and Load the practice quiz on the Admin tab. Open question to Julian: retire the Solo play list in favor of the game picker (two lists of the same games).
 - Next: Julian saves the Holiday Edition on the live Admin page and tries a room with real phones and the TV before Christmas Day.
 - Done (Dec 21): Screens page relaid out around one bar and a menu, previews fitted to the window; Dibs arcade "Letter coming" size fixed.

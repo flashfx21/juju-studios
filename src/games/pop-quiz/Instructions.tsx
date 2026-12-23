@@ -10,7 +10,7 @@ export function Instructions({ room }: { room: Room }) {
       room={room}
       title="Pop Quiz"
       steps={howToPlay.steps}
-      scoring="1 point for every right answer. A tie for first goes to a closest-guess tiebreaker."
+      scoring="1 point for every right answer. A tie for first goes to the closest-guess tiebreaker at the end of the quiz."
       hostPlays={false}
     />
   )

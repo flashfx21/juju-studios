@@ -3,10 +3,10 @@
 **Game ID:** `pop-quiz`
 **Lineup number:** 15 (14 is Fleet Hunt)
 **Repo file:** `docs/games/15-pop-quiz.md` (no quiz answers in it, so it is safe in the public repo)
-**Status:** Development (built Dec 23, 2026). Built: the quiz check, rules with tests, room views with leak tests, phone screens for players and the host, TV screens, instructions, How to play, sample screens, rooms on phones, the admin Pop Quiz tab, the on/off switch and the database rules. Checked on the Screens page in all three styles and in a live room on the local emulators. Solo practice with bots added the same day, when Julian wanted to try the interface alone. Not played by people yet. **Section 19 lists where the build differs from sections 1 to 18**, which are kept as written
+**Status:** Development (built Dec 23, 2026). Built: the quiz check, rules with tests, room views with leak tests, phone screens for players and the host, TV screens, instructions, How to play, sample screens, rooms on phones, the admin Pop Quiz tab, the on/off switch and the database rules. Checked on the Screens page in all three styles and in a live room on the local emulators. Solo practice with bots added the same day, when Julian wanted to try the interface alone. **Reworked the same day into a quiz everyone takes on their own phone** (section 19, "How a game plays"). Not played by people yet. **Section 19 lists where the build differs from sections 1 to 18**, which are kept as written
 **How to try it:** alone: Solo play, Pop Quiz (practice quiz, with bots), as a player or as the host (`#/playtest/pop-quiz`). In a room: Admin, Pop Quiz tab: save a quiz, make it live, switch it on. Then the game picker, Pop Quiz, Start a room (the host must be an admin), or pick it in tonight's lobby. Single screens: the Screens page (`#/screens`, Pop Quiz)
 **Players:** 2 to 10, **plus the host, who never plays**. Under 3 players (not counting the host) is practice, as in every room game
-**Length:** about 8 to 10 min at Normal pace (estimate, not playtested)
+**Length:** the quiz clock (2, 5 or 10 min) plus the host's walk through the answers (estimate, not playtested)
 **Modes:** Individual
 
 **Decided** = Julian's call. **Proposed** = a default, taken as the rule for now; change it if Julian or a playtest says so. Written against the repo at commit `f10e091` (Dec 21, 2026). Sections 1 to 18 are the design as handed off; section 19 is what was built.
@@ -253,6 +253,20 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - Replays count on the leaderboard.
 - Only the Holiday Edition is loaded for now. The other two quizzes are not reviewed.
 - Built on `main`.
+- Later on Dec 23, after trying the practice page: each player gets the questions in their own random order (to stop copying), so one clock covers the whole quiz (2, 5 or 10 minutes); Previous and Next; a Submit quiz button on the last step or once every question has an answer; the host can end the quiz early; then the host shows each answer one question at a time, the TV follows, and afterwards players page through the answers themselves. The clock is always on screen while the quiz is open. Tiebreakers are pinned to the end of everyone's quiz, outside the random order. A tie for first is settled by a tiebreaker inside the quiz; scores build up through the walk-through with standings last.
+
+**How a game plays (replaces sections 7 and 8 where they differ)**
+1. **Title card.** The host taps Start the quiz.
+2. **The quiz.** Every player has all the questions on their own phone, in their own random order, then the tiebreaker (or tiebreakers) last, in quiz order. Previous and Next move between them; an answer can be changed until Submit. Submit quiz shows on the last step, or as soon as every question has an answer; if anything is blank it names what and asks first. After Submit the answers are locked.
+3. **One clock for the whole quiz:** Quick 2 min, Normal 5 min, Relaxed 10 min. It is on every phone and large on the TV. The quiz closes when everyone has submitted, when the clock runs out, or when the host taps End quiz now (asked twice). Every answer sent by then counts, submitted or not.
+4. **The TV** during the quiz shows the clock and how many each player has answered or that they submitted, never a question. The host's phone shows the same list.
+5. **The answers.** The host goes question by question, in quiz order: the question, then Show the answer (the right answer, the reveal line, who picked what, and the scores so far), then Next question. Phones and the TV follow the host.
+6. **Tiebreaker.** Only if first place is tied on points. Closest guess wins, over or under; no guess loses to any guess. Still level with more tiebreakers asked: the next one, for those players only. Still level after the last: whoever submitted first takes first place; if none of them submitted, they share it. The host shows each tiebreaker that was needed.
+7. **Final standings,** then See the answers on every phone: each question and tiebreaker, paged with Previous and Next, on that phone alone.
+
+- **Host settings:** Pace, and Tiebreakers (1, 2 or 3; 1 unless changed, and never more than the quiz has).
+- 1 point per right answer. Finishing order: the tiebreak winner, then the others who were tied for first together, then the rest by points.
+- A question's `time` field (normal or long) is still read by the check but no longer changes anything.
 
 **The database (replaces the table in section 4)**
 
@@ -276,15 +290,15 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - Never in `players`. The waiting room leaves the host out of the count, the minimum of 2 and the practice limit, and says "You're hosting. You won't play this one."
 - More than 10 players in the room: the host can't start, and is told why.
 - Leave room on this page offers the host only "Close the room for everyone". Section 6's rule for a hand-off mid-game does not apply, because there is no hand-off.
-- The host's phone has no Next while a question or tiebreaker is open; those close on their own (everyone in, or the clock). End game is in the menu.
-- End game early: a question still open is dropped (nobody scores for an answer never shown); a tiebreaker cut short leaves the players still level sharing first.
+- While the quiz is open the host's phone has End quiz now instead of Next. End game is in the menu.
+- End game early (the menu): places as they stand, with every answer sent so far counted.
 
-**Phases** (`rules.ts`): `title`, `question`, `reveal`, `tiebreak`, `tiebreak-reveal`, `over`. The host's Next moves on from `title`, `reveal` and `tiebreak-reveal`.
+**Phases** (`rules.ts`): `title`, `quiz`, `review`, `tiebreak`, `over`. The host's Next moves on from every phase but `quiz`.
 
 **What each screen is given** (`roomViews.ts`)
-- The room and the TV: the title, the question on screen with its four options, who has answered (never what), and at the reveal the answer, the reveal line and every pick. Nothing of the questions or tiebreakers to come, and never a source or host note.
-- Each player: their own pick or guess while it can change.
-- The host: the host note for what is on screen, and nothing else in private. The answer reaches the host's screen at the reveal, with everyone else's.
+- The room and the TV: on the title card, only the quiz's title and length. Once the quiz opens, every question with its four options and the tiebreaker prompts (everyone playing has them anyway), how many each player has answered and who has submitted. An answer, its reveal line and the picks arrive only when the host shows that question; a tiebreaker's answer and guesses only when the host shows that tiebreaker. Never a source or host note.
+- Each player: their own order, picks, guesses and whether they submitted.
+- The host: the host note for the question or tiebreaker they are showing, and nothing else in private. The answer reaches the host's screen when they show it, with everyone else's.
 - At the reveal players see how many picked each option; the host and the TV also see who.
 
 **The quiz check** (`checkQuiz.ts`)
@@ -298,7 +312,8 @@ Julian's answers to section 14, and what they changed. Where this section and an
 
 **Solo practice** (`Playtest.tsx`, `#/playtest/pop-quiz`)
 - The made-up sample quiz against bots on one phone, with the real clock. No room, nothing saved, and the real quiz is never used.
-- Play as **a player** (you and three bots; a Dev box stands in for the host's Next) or as **the host** (four bots answer; you read and tap Next). The role is picked at the start, not switched mid-game.
+- Play as **a player** (you and three bots; a Dev box stands in for the host: ending the quiz, then each Next) or as **the host** (four bots take the quiz; you watch, can end it, then show the answers). The role is picked at the start, not switched mid-game.
+- Each bot takes 3 to 7 seconds a step, so they finish in about half a minute.
 - Two bots never miss, so hosting always ends in a tiebreaker, and so does playing with every answer right.
 - While the game is off it is for admins only, like everything else; a playtester sees Class Not In Session.
 - The Admin tab has **Load the practice quiz**, which puts the sample quiz through Check without a file, for a rehearsal in a room.

@@ -13,8 +13,7 @@ import { popQuizLabel, popQuizStatus } from './tvText'
 export function TvGame({ room }: { room: Room }) {
   const view = room.play ? (JSON.parse(room.play.state) as PublicView) : null
   const looks = usePlayerLooks(room, view?.players ?? [])
-  const timed = view?.phase === 'question' || view?.phase === 'tiebreak'
-  const secondsLeft = useSecondsLeft(timed ? (room.play?.deadline ?? null) : null)
+  const secondsLeft = useSecondsLeft(view?.phase === 'quiz' ? (room.play?.deadline ?? null) : null)
 
   const settings = usePopQuizSwitch()
 

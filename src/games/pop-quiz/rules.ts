@@ -1,137 +1,148 @@
-// ABOUTME: Pop Quiz rules: a quiz's questions in order, four options each, 1 point for the right one; a tie for first
-// ABOUTME: goes to closest-guess tiebreakers. Pure logic, no screens: picks, the reveal, tiebreak rounds, finishing order.
+// ABOUTME: Pop Quiz rules: everyone works through the quiz on their own phone, in their own order, against one clock, then
+// ABOUTME: submits. The host then shows each answer in turn. 1 point per right answer; a tie for first goes to the tiebreakers.
 
 import { MAX_WHOLE_NUMBER } from '../../engine/numberText'
 import { DEFAULT_PACE, PACES, type Pace } from '../../engine/pace'
 import type { FinishingOrder, GameRules, PlayerId } from '../types'
-import { OPTIONS_PER_QUESTION, type Question, type Quiz, type Tiebreaker } from './checkQuiz'
+import { OPTIONS_PER_QUESTION, type Quiz } from './checkQuiz'
 import { manifest } from './manifest'
 import { PACE_SECONDS } from './paceSeconds'
 
 export { DEFAULT_PACE, PACES, PACE_SECONDS, type Pace }
 
+/** How many closest-guess questions end the quiz, the host's choice. They only count when first place is tied. */
+export const TIEBREAKER_COUNTS = [1, 2, 3] as const
+export type TiebreakerCount = (typeof TIEBREAKER_COUNTS)[number]
+export const DEFAULT_TIEBREAKERS: TiebreakerCount = 1
+
 export interface PopQuizSettings {
   pace: Pace
   /** The quiz to play, already checked. The game keeps this one even if the live quiz changes. */
   quiz: Quiz
-}
-
-/** One tiebreaker question and the players still level who guess at it. */
-export interface TiebreakRound {
-  /** Which of the quiz's tiebreakers this is, from 0. */
-  tiebreaker: number
-  /** The players guessing: tied for first, and still level after any earlier round. */
-  contenders: PlayerId[]
-  guesses: Record<PlayerId, number>
-  /** Filled in at the reveal: the contenders with the closest guess. Everyone, when nobody guessed. */
-  closest: PlayerId[] | null
+  /** How many of the quiz's tiebreakers to ask; fewer if the quiz has fewer. */
+  tiebreakers?: TiebreakerCount
 }
 
 /**
- * title: the quiz's title card, waiting for the host. question: phones take picks. reveal: the answer, waiting for the host.
- * tiebreak: the players tied for first guess a number. tiebreak-reveal: who was closest, waiting for the host. over: done.
+ * title: the quiz's title card, waiting for the host. quiz: everyone answers on their own phone until they submit or
+ * the clock runs out. review: the host shows each question's answer in turn. tiebreak: the host shows each tiebreaker
+ * that was needed. over: final standings.
  */
-export type Phase = 'title' | 'question' | 'reveal' | 'tiebreak' | 'tiebreak-reveal' | 'over'
+export type Phase = 'title' | 'quiz' | 'review' | 'tiebreak' | 'over'
 
 export interface PopQuizState {
   players: readonly PlayerId[]
   pace: Pace
   quiz: Quiz
   phase: Phase
-  /** The question being asked or just revealed, from 0. */
-  questionIndex: number
-  /** Each question's picks so far (an option, 0 to 3), by player. A player with no entry didn't answer. */
+  /** How many of the quiz's tiebreakers are asked, in quiz order, after the questions. */
+  tiebreakerCount: number
+  /** Each player's own order for the questions, as positions in the quiz. Tiebreakers always come last, in quiz order. */
+  orders: Record<PlayerId, number[]>
+  /** Each question's picks (an option, 0 to 3) by player, in quiz order. A player with no entry didn't answer. */
   picks: Record<PlayerId, number>[]
-  /** Tiebreak rounds in the order played; the last is the current one. */
-  tiebreaks: TiebreakRound[]
+  /** Each asked tiebreaker's guesses by player. */
+  guesses: Record<PlayerId, number>[]
+  /** Who has submitted, first to submit first. A submitted quiz can't change. */
+  submitted: PlayerId[]
+  /** The question (in quiz order) the host is showing in the review. */
+  reviewIndex: number
+  /** Whether that question's answer is showing yet. */
+  revealed: boolean
+  /** Which tiebreaker round the host is showing in the tiebreak phase. */
+  tiebreakStep: number
 }
 
-/** A pick answers the question on screen; a guess answers a tiebreaker. Either can be sent again while it is open. */
-export type PopQuizInput = { type: 'pick'; option: number } | { type: 'guess'; value: number }
+/** A pick answers a question, a guess a tiebreaker; both can change until the player submits. */
+export type PopQuizInput =
+  { type: 'pick'; question: number; option: number } | { type: 'guess'; tiebreaker: number; value: number } | { type: 'submit' }
 
-export function currentQuestion(state: PopQuizState): Question {
-  return state.quiz.questions[state.questionIndex]
+/** Seconds on the clock for the quiz; null when the game is waiting for the host. */
+export function secondsFor(state: PopQuizState): number | null {
+  return state.phase === 'quiz' ? PACE_SECONDS[state.pace] : null
 }
 
-export function currentTiebreak(state: PopQuizState): TiebreakRound | null {
-  return state.tiebreaks.at(-1) ?? null
+/** Has this question's answer been shown to the room? */
+export function isRevealed(state: PopQuizState, question: number): boolean {
+  if (state.phase === 'tiebreak' || state.phase === 'over') return true
+  if (state.phase !== 'review') return false
+  return question < state.reviewIndex || (question === state.reviewIndex && state.revealed)
 }
 
-export function tiebreakerOf(state: PopQuizState, round: TiebreakRound): Tiebreaker {
-  return state.quiz.tiebreakers[round.tiebreaker]
-}
-
-/** How many questions have had their answer shown. */
-export function revealedCount(state: PopQuizState): number {
-  if (state.phase === 'title') return 0
-  return state.phase === 'question' ? state.questionIndex : state.questionIndex + 1
-}
-
-/** Each player's points: 1 for every revealed question they got right. */
-export function scores(state: PopQuizState): Record<PlayerId, number> {
+function pointsFrom(state: PopQuizState, counts: (question: number) => boolean): Record<PlayerId, number> {
   const points: Record<PlayerId, number> = Object.fromEntries(state.players.map((player) => [player, 0]))
-  for (let i = 0; i < revealedCount(state); i++) {
-    for (const player of state.players) {
-      if (state.picks[i]?.[player] === state.quiz.questions[i].answerIndex) points[player] += 1
-    }
-  }
+  state.quiz.questions.forEach((question, i) => {
+    if (!counts(i)) return
+    for (const player of state.players) if (state.picks[i][player] === question.answerIndex) points[player] += 1
+  })
   return points
 }
 
-/** The players with the most points. */
-export function leaders(state: PopQuizState): PlayerId[] {
-  const points = scores(state)
+/** Each player's points as the room has seen them so far: 1 for every revealed question they got right. */
+export function scores(state: PopQuizState): Record<PlayerId, number> {
+  return pointsFrom(state, (question) => isRevealed(state, question))
+}
+
+/** Each player's points over the whole quiz, shown or not. */
+export function finalScores(state: PopQuizState): Record<PlayerId, number> {
+  return pointsFrom(state, () => true)
+}
+
+/** How many questions each player has answered. */
+export function progress(state: PopQuizState): Record<PlayerId, number> {
+  return Object.fromEntries(state.players.map((player) => [player, state.picks.filter((question) => player in question).length]))
+}
+
+export interface TiebreakRound {
+  /** Which of the quiz's tiebreakers this is, from 0. */
+  tiebreaker: number
+  /** The players still level going into it. */
+  contenders: PlayerId[]
+  /** The contenders with the closest guess, over or under. No guess loses to any guess; if nobody guessed, all stay level. */
+  closest: PlayerId[]
+}
+
+export interface TiebreakResult {
+  /** Everyone tied for first on points. */
+  contenders: PlayerId[]
+  /** The tiebreakers it took, in order. Later ones are only for players still level. */
+  rounds: TiebreakRound[]
+  /** Who takes first place: one player, or several when nothing could split them. */
+  winners: PlayerId[]
+  /** True when the guesses left players level and whoever submitted first took it. */
+  bySubmitOrder: boolean
+}
+
+/** How a tie for first place comes out; null when one player is ahead on points. */
+export function tiebreakResult(state: PopQuizState): TiebreakResult | null {
+  const points = finalScores(state)
   const best = Math.max(...state.players.map((player) => points[player]))
-  return state.players.filter((player) => points[player] === best)
+  const contenders = state.players.filter((player) => points[player] === best)
+  if (contenders.length < 2) return null
+
+  const rounds: TiebreakRound[] = []
+  let level = contenders
+  for (let tiebreaker = 0; tiebreaker < state.tiebreakerCount && level.length > 1; tiebreaker++) {
+    const guesses = state.guesses[tiebreaker]
+    const { answer } = state.quiz.tiebreakers[tiebreaker]
+    const guessers = level.filter((player) => player in guesses)
+    const distance = (player: PlayerId) => Math.abs(guesses[player] - answer)
+    const nearest = Math.min(...guessers.map(distance))
+    const closest = guessers.length === 0 ? level : guessers.filter((player) => distance(player) === nearest)
+    rounds.push({ tiebreaker, contenders: level, closest })
+    level = closest
+  }
+  if (level.length === 1) return { contenders, rounds, winners: level, bySubmitOrder: false }
+
+  const submitted = level.filter((player) => state.submitted.includes(player))
+  if (submitted.length === 0) return { contenders, rounds, winners: level, bySubmitOrder: false }
+  const first = submitted.reduce((a, b) => (state.submitted.indexOf(a) < state.submitted.indexOf(b) ? a : b))
+  return { contenders, rounds, winners: [first], bySubmitOrder: true }
 }
 
-/** Seconds on the clock for what is open now; null when the game is waiting for the host. */
-export function secondsFor(state: PopQuizState): number | null {
-  if (state.phase === 'question') return PACE_SECONDS[currentQuestion(state).time][state.pace]
-  if (state.phase === 'tiebreak') return PACE_SECONDS.tiebreaker[state.pace]
-  return null
-}
-
-function isOption(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < OPTIONS_PER_QUESTION
-}
-
-function isGuess(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_WHOLE_NUMBER
-}
-
-/** The contenders with the closest guess, over or under. No guess loses to any guess; if nobody guessed, all stay level. */
-export function closestGuessers(round: TiebreakRound, answer: number): PlayerId[] {
-  const guessers = round.contenders.filter((player) => player in round.guesses)
-  if (guessers.length === 0) return round.contenders
-  const distance = (player: PlayerId) => Math.abs(round.guesses[player] - answer)
-  const best = Math.min(...guessers.map(distance))
-  return guessers.filter((player) => distance(player) === best)
-}
-
-function withCurrentTiebreak(state: PopQuizState, change: Partial<TiebreakRound>): PopQuizState {
-  return { ...state, tiebreaks: state.tiebreaks.map((round, i) => (i === state.tiebreaks.length - 1 ? { ...round, ...change } : round)) }
-}
-
-function revealTiebreak(state: PopQuizState): PopQuizState {
-  const round = currentTiebreak(state)!
-  return { ...withCurrentTiebreak(state, { closest: closestGuessers(round, tiebreakerOf(state, round).answer) }), phase: 'tiebreak-reveal' }
-}
-
-/** A new tiebreak round for these players, or the end of the game when the quiz has no tiebreaker left. */
-function startTiebreak(state: PopQuizState, contenders: PlayerId[]): PopQuizState {
-  const tiebreaker = state.tiebreaks.length
-  if (contenders.length < 2 || tiebreaker >= state.quiz.tiebreakers.length) return { ...state, phase: 'over' }
-  return { ...state, phase: 'tiebreak', tiebreaks: [...state.tiebreaks, { tiebreaker, contenders, guesses: {}, closest: null }] }
-}
-
-/**
- * The host ends the game now, with places as they stand. A question still open doesn't count: its picks are dropped,
- * so nobody scores for an answer that was never shown.
- */
+/** The host ends the game now, with places as they stand: every answer sent so far counts. */
 export function endNow(state: PopQuizState): PopQuizState {
-  const picks = state.phase === 'question' ? state.picks.map((question, i) => (i === state.questionIndex ? {} : question)) : state.picks
-  return { ...state, picks, phase: 'over' }
+  return { ...state, phase: 'over' }
 }
 
 /** Everyone in `players`, most points first; equal points share a place. */
@@ -145,48 +156,77 @@ function byPoints(players: readonly PlayerId[], points: Record<PlayerId, number>
   return order
 }
 
+function isWholeNumber(value: unknown, max: number): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= max
+}
+
+/** The positions 0 to count - 1 in a random order. */
+function shuffled(count: number, random: () => number): number[] {
+  const order = Array.from({ length: count }, (_, i) => i)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  return order
+}
+
 export const rules: GameRules<PopQuizState, PopQuizSettings, PopQuizInput> = {
-  setup(players, settings) {
+  /** Every player gets the questions in their own random order, so a glance at a neighbor's phone is no help. */
+  setup(players, settings, ctx) {
     if (players.length < manifest.players.min) throw new Error(`Pop Quiz needs at least ${manifest.players.min} players, not counting the host.`)
     const { quiz, pace } = settings
-    return { players, pace, quiz, phase: 'title', questionIndex: 0, picks: quiz.questions.map(() => ({})), tiebreaks: [] }
+    const tiebreakerCount = Math.max(1, Math.min(settings.tiebreakers ?? DEFAULT_TIEBREAKERS, quiz.tiebreakers.length))
+    return {
+      players,
+      pace,
+      quiz,
+      phase: 'title',
+      tiebreakerCount,
+      orders: Object.fromEntries(players.map((player) => [player, shuffled(quiz.questions.length, ctx.random)])),
+      picks: quiz.questions.map(() => ({})),
+      guesses: Array.from({ length: tiebreakerCount }, () => ({})),
+      submitted: [],
+      reviewIndex: 0,
+      revealed: false,
+      tiebreakStep: 0,
+    }
   },
 
-  /**
-   * A pick can change while the question is open; the last one sent counts. The question closes once everyone has
-   * picked. Tiebreak guesses work the same way among the players still level.
-   */
+  /** While the quiz is open a player can answer and change answers in any order, until they submit. Once everyone has submitted, the quiz closes. */
   onInput(state, player, input) {
-    if (state.phase === 'question' && input.type === 'pick') {
-      if (!state.players.includes(player) || !isOption(input.option)) return state
-      const picks = state.picks.map((question, i) => (i === state.questionIndex ? { ...question, [player]: input.option } : question))
-      const next = { ...state, picks }
-      return state.players.every((id) => id in picks[state.questionIndex]) ? { ...next, phase: 'reveal' } : next
+    if (state.phase !== 'quiz' || !state.players.includes(player) || state.submitted.includes(player)) return state
+    if (input.type === 'pick') {
+      if (!isWholeNumber(input.question, state.quiz.questions.length - 1) || !isWholeNumber(input.option, OPTIONS_PER_QUESTION - 1)) return state
+      return { ...state, picks: state.picks.map((question, i) => (i === input.question ? { ...question, [player]: input.option } : question)) }
     }
-    if (state.phase === 'tiebreak' && input.type === 'guess') {
-      const round = currentTiebreak(state)!
-      if (!round.contenders.includes(player) || !isGuess(input.value)) return state
-      const guesses = { ...round.guesses, [player]: input.value }
-      const next = withCurrentTiebreak(state, { guesses })
-      return round.contenders.every((id) => id in guesses) ? revealTiebreak(next) : next
+    if (input.type === 'guess') {
+      if (!isWholeNumber(input.tiebreaker, state.tiebreakerCount - 1) || !isWholeNumber(input.value, MAX_WHOLE_NUMBER)) return state
+      return { ...state, guesses: state.guesses.map((round, i) => (i === input.tiebreaker ? { ...round, [player]: input.value } : round)) }
+    }
+    if (input.type === 'submit') {
+      const submitted = [...state.submitted, player]
+      const next = { ...state, submitted }
+      return state.players.every((id) => submitted.includes(id)) ? { ...next, phase: 'review', reviewIndex: 0, revealed: false } : next
     }
     return state
   },
 
   /**
-   * question and tiebreak: time's up. title, reveal and tiebreak-reveal: the host's Next. After the last question a tie
-   * for first goes to a tiebreaker; players still level after one go to the next, until the quiz runs out of them.
+   * quiz: time's up (or the host closes it early). Everything else is the host's Next: start the quiz, show the answer,
+   * go to the next question, then any tiebreakers that were needed, then the final standings.
    */
   onTimer(state) {
-    if (state.phase === 'title') return { ...state, phase: 'question', questionIndex: 0 }
-    if (state.phase === 'question') return { ...state, phase: 'reveal' }
-    if (state.phase === 'reveal') {
-      const next = state.questionIndex + 1
-      if (next < state.quiz.questions.length) return { ...state, phase: 'question', questionIndex: next }
-      return startTiebreak(state, leaders(state))
+    if (state.phase === 'title') return { ...state, phase: 'quiz' }
+    if (state.phase === 'quiz') return { ...state, phase: 'review', reviewIndex: 0, revealed: false }
+    if (state.phase === 'review') {
+      if (!state.revealed) return { ...state, revealed: true }
+      if (state.reviewIndex + 1 < state.quiz.questions.length) return { ...state, reviewIndex: state.reviewIndex + 1, revealed: false }
+      return tiebreakResult(state)?.rounds.length ? { ...state, phase: 'tiebreak', tiebreakStep: 0 } : { ...state, phase: 'over' }
     }
-    if (state.phase === 'tiebreak') return revealTiebreak(state)
-    if (state.phase === 'tiebreak-reveal') return startTiebreak(state, currentTiebreak(state)!.closest!)
+    if (state.phase === 'tiebreak') {
+      const rounds = tiebreakResult(state)!.rounds
+      return state.tiebreakStep + 1 < rounds.length ? { ...state, tiebreakStep: state.tiebreakStep + 1 } : { ...state, phase: 'over' }
+    }
     return state
   },
 
@@ -195,18 +235,16 @@ export const rules: GameRules<PopQuizState, PopQuizSettings, PopQuizInput> = {
   },
 
   /**
-   * Most points first; equal points share a place. When first place went to tiebreakers: the players still level at
-   * the end are first (one winner, or a shared first when the tiebreakers ran out), everyone else who was tied for
-   * first shares the next place, and the rest follow by points.
+   * Most points first; equal points share a place. A tie for first goes to the tiebreakers (closest guess, then the
+   * next tiebreaker for those still level, then whoever submitted first); everyone else who was tied for first
+   * shares the next place, and the rest follow by points.
    */
   finishingOrder(state): FinishingOrder {
-    const points = scores(state)
-    const first = state.tiebreaks[0]
-    const last = currentTiebreak(state)
-    if (!first || !last) return byPoints(state.players, points)
-    const stillLevel = last.closest ?? last.contenders
-    const dropped = first.contenders.filter((player) => !stillLevel.includes(player))
-    const rest = state.players.filter((player) => !first.contenders.includes(player))
-    return [stillLevel, ...(dropped.length > 0 ? [dropped] : []), ...byPoints(rest, points)]
+    const points = finalScores(state)
+    const tiebreak = tiebreakResult(state)
+    if (!tiebreak) return byPoints(state.players, points)
+    const dropped = tiebreak.contenders.filter((player) => !tiebreak.winners.includes(player))
+    const rest = state.players.filter((player) => !tiebreak.contenders.includes(player))
+    return [tiebreak.winners, ...(dropped.length > 0 ? [dropped] : []), ...byPoints(rest, points)]
   },
 }

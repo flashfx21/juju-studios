@@ -318,3 +318,15 @@
 :root[data-theme='arcade'] .pq-tv-standings__row[data-top] {
   font-size: 24px;
 }
+
+/* The quiz clock, large in the middle while everyone answers. */
+.pq-tv-time {
+  margin: 0;
+  padding: 12px 36px 0;
+  font-size: 180px;
+  font-variant-numeric: tabular-nums;
+}
+
+:root[data-theme='arcade'] .pq-tv-time {
+  font-size: 110px;
+}

@@ -1,5 +1,5 @@
-// ABOUTME: Pop Quiz on phones through a room: the host reads each question out and everyone else answers on their phone.
-// ABOUTME: The host's phone runs the game and holds the quiz; the room gets a view with no answers until each reveal.
+// ABOUTME: Pop Quiz on phones through a room: everyone but the host takes the quiz on their own phone, then the host shows the answers.
+// ABOUTME: The host's phone runs the game and holds the quiz; the room gets a view with no answers until the host shows each one.
 import { useEffect, useRef, useState } from 'react'
 import { usePopQuizSwitch } from '../../app/useClosedGames'
 import { useMe } from '../../app/useMe'
@@ -31,18 +31,32 @@ import { checkQuiz, type Quiz } from './checkQuiz'
 import { manifest } from './manifest'
 import { ClassNotInSession, PhoneScreen, PopQuizTitle } from './PhoneScreen'
 import { isCurrent, privateView, publicView, type PrivateView, type PublicView } from './roomViews'
-import { DEFAULT_PACE, endNow, PACE_SECONDS, PACES, rules, secondsFor, type Pace, type PopQuizInput, type PopQuizState } from './rules'
+import {
+  DEFAULT_PACE,
+  DEFAULT_TIEBREAKERS,
+  endNow,
+  PACE_SECONDS,
+  PACES,
+  rules,
+  secondsFor,
+  TIEBREAKER_COUNTS,
+  type Pace,
+  type PopQuizInput,
+  type PopQuizState,
+  type TiebreakerCount,
+} from './rules'
 
-const PACE_NAMES = paceLabels(PACE_SECONDS.normal)
+const PACE_NAMES = paceLabels(PACE_SECONDS)
+const TIEBREAKER_NAMES: Record<TiebreakerCount, string> = { 1: '1', 2: '2', 3: '3' }
 
-/** Moves sent to the host: a pick or a guess from a player, or Next and End game from the host. */
-type RoomInput = PopQuizInput | { type: 'next' } | { type: 'end-game' }
+/** Moves sent to the host: a pick, a guess or Submit from a player, or Next, End quiz and End game from the host. */
+type RoomInput = PopQuizInput | { type: 'next' } | { type: 'end-quiz' } | { type: 'end-game' }
 
 function context(): RulesContext {
   return { now: Date.now(), random: Math.random }
 }
 
-/** Questions and tiebreakers have the pace's clock; everything else waits for the host's Next. */
+/** The quiz has the pace's clock; everything else waits for the host's Next. */
 function deadlineFor(state: PopQuizState, now: number): number | null {
   const seconds = secondsFor(state)
   return seconds === null ? null : now + seconds * 1000
@@ -60,7 +74,7 @@ export function Together() {
       gameId={manifest.id}
       gameName="Pop Quiz"
       Title={PopQuizTitle}
-      intro="The host reads the questions out and everyone else answers on their own phone. Start a room and read out the code."
+      intro="Everyone but the host takes the quiz on their own phone, then the host shows the answers. Start a room and read out the code."
       hostPlays={false}
     >
       {(props) => (
@@ -100,6 +114,7 @@ function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: st
   const me = useMe()
   const isAdmin = me.kind === 'signed-in' && me.isAdmin
   const [pace, setPace] = useState<Pace>(DEFAULT_PACE)
+  const [tiebreakers, setTiebreakers] = useState<TiebreakerCount>(DEFAULT_TIEBREAKERS)
   const [problem, setProblem] = useState('')
   const [starting, setStarting] = useState(false)
   const playerCount = playerIds(room).length - 1
@@ -114,7 +129,7 @@ function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: st
       setStarting(false)
       return
     }
-    const state = rules.setup(players, { pace, quiz: found.quiz }, context())
+    const state = rules.setup(players, { pace, quiz: found.quiz, tiebreakers }, context())
     await publish(room, state, deadlineFor(state, Date.now()), true)
   }
 
@@ -142,6 +157,7 @@ function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: st
       settings={
         <>
           <OptionRow label="Pace" options={PACES} names={PACE_NAMES} value={pace} onChoose={setPace} />
+          <OptionRow label="Tiebreakers" options={TIEBREAKER_COUNTS} names={TIEBREAKER_NAMES} value={tiebreakers} onChoose={setTiebreakers} />
           <PracticeNote room={room} hostPlays={false} />
           {problem && (
             <p className="preview-note" role="alert" data-testid="pq-start-problem">
@@ -155,8 +171,8 @@ function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: st
 }
 
 /**
- * Host only: saves the full game, quiz and all, where only the host can read it; gives each player their own pick or
- * guess back and the host their note; and puts the answer-free view in the room for every phone and the TV.
+ * Host only: saves the full game, quiz and all, where only the host can read it; gives each player their own order and
+ * answers back and the host their note; and puts the answer-free view in the room for every phone and the TV.
  * `starting` stamps a new game's start; a finished game is saved.
  */
 async function publish(room: Room, state: PopQuizState, deadline: number | null, starting = false): Promise<void> {
@@ -174,8 +190,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
   useEffect(() => watchPlayerView(room.code, self.uid, (own) => setMine(own as PrivateView | null)), [room.code, self.uid])
   const looks = usePlayerLooks(room, view.players)
   const names = Object.fromEntries(view.players.map((id) => [id, looks[id]?.name ?? 'Player']))
-  const timed = view.phase === 'question' || view.phase === 'tiebreak'
-  const secondsLeft = useSecondsLeft(timed ? room.play!.deadline : null)
+  const secondsLeft = useSecondsLeft(view.phase === 'quiz' ? room.play!.deadline : null)
   const send = (input: RoomInput) => void sendInput(room.code, self.uid, input)
 
   if (!isHost && !view.players.includes(self.uid)) {
@@ -197,9 +212,11 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         names={names}
         isHost={isHost}
         secondsLeft={secondsLeft}
-        onPick={(option) => send({ type: 'pick', option })}
-        onGuess={(value) => send({ type: 'guess', value })}
+        onPick={(question, option) => send({ type: 'pick', question, option })}
+        onGuess={(tiebreaker, value) => send({ type: 'guess', tiebreaker, value })}
+        onSubmit={() => send({ type: 'submit' })}
         onNext={() => send({ type: 'next' })}
+        onEndQuiz={() => send({ type: 'end-quiz' })}
         summaryAction={
           <>
             {isPractice(view.players) && <PracticeNote room={room} over />}
@@ -216,14 +233,10 @@ function Game({ room, self, isHost }: RoomScreenProps) {
   )
 }
 
-/** Where a game is, for telling a move within a question from a move on to the next thing. */
-function stage(state: PopQuizState): string {
-  return `${state.phase}-${state.questionIndex}-${state.tiebreaks.length}`
-}
-
 /**
- * Runs on the host's phone only: applies every pick and guess, closes a question when time runs out, moves on when
- * the host taps Next, and publishes each change. After a reload it picks the full game back up from the host's save.
+ * Runs on the host's phone only: applies every pick, guess and Submit, closes the quiz when time runs out or the host
+ * ends it, moves on when the host taps Next, and publishes each change. After a reload it picks the full game back up
+ * from the host's save.
  */
 function HostRunner({ room }: { room: Room }) {
   const latest = useRef<{ state: PopQuizState; deadline: number | null } | null>(null)
@@ -244,7 +257,7 @@ function HostRunner({ room }: { room: Room }) {
     function save(state: PopQuizState) {
       const current = latest.current
       if (!current || state === current.state) return
-      const deadline = stage(state) === stage(current.state) ? current.deadline : deadlineFor(state, Date.now())
+      const deadline = state.phase === current.state.phase ? current.deadline : deadlineFor(state, Date.now())
       latest.current = { state, deadline }
       void publish(seen.current, state, deadline)
     }
@@ -262,8 +275,12 @@ function HostRunner({ room }: { room: Room }) {
           return
         }
         if (move.type === 'next') {
-          // Next never cuts a question or tiebreaker short: those close on their own.
+          // Next never closes the quiz: that takes End quiz, the clock, or everyone submitting.
           if (by === host && secondsFor(current.state) === null) save(rules.onTimer(current.state, context()))
+          return
+        }
+        if (move.type === 'end-quiz') {
+          if (by === host && current.state.phase === 'quiz') save(rules.onTimer(current.state, context()))
           return
         }
         save(rules.onInput(current.state, by, move, context()))

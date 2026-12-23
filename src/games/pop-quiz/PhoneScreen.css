@@ -331,3 +331,45 @@
 :root[data-theme='arcade'] .pq-entry__unit {
   font-size: 13px;
 }
+
+/* ---------- Paging through questions, and the host's view of who is how far ---------- */
+.pq-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.pq-nav .phone-button:disabled {
+  opacity: 0.45;
+}
+
+.pq-progress {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-progress__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px solid currentColor;
+  font-size: 17px;
+}
+
+.pq-progress__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-progress__state {
+  flex: none;
+  font-weight: 700;
+}
