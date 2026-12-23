@@ -1,6 +1,6 @@
 // ABOUTME: Solo play: the pages at #/playtest (games still in testing) and #/playtest/<game-id>, for admins and playtesters.
 // ABOUTME: A room's game page opens for any signed-in player, so everyone in a room can play. Unknown ids get a short message.
-import { Suspense } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
 import { LOBBY } from '../engine/net/rooms'
 import { rememberedRoom } from '../engine/rememberedRoom'
 import { gameOfRoomPage, isRoomPage } from '../games/room/roomPages'
@@ -103,6 +103,11 @@ function NotAPlaytester() {
 export function PlaytestPage({ gameId }: { gameId: string }) {
   const me = useMe()
   const playtest = PLAYTESTS[gameId]
+  // True once the Solo play list has been on screen this visit, so leaving a game picked there goes back to it.
+  const cameFromList = useRef(false)
+  useEffect(() => {
+    if (gameId === '') cameFromList.current = true
+  }, [gameId])
 
   if (me.kind === 'checking') return <Loading />
   if (me.kind === 'signed-out') return <SignInFirst />
@@ -116,8 +121,9 @@ export function PlaytestPage({ gameId }: { gameId: string }) {
         <GameExitContext.Provider
           value={() => {
             playtest.onExit?.()
-            // Inside tonight's lobby room, leaving a game goes back to the lobby; otherwise to the game picker.
-            goTo(rememberedRoom(LOBBY) ? 'room' : 'picker')
+            // Leaving a game goes back to where it was picked: tonight's lobby room, the Solo play list or the game picker.
+            if (rememberedRoom(LOBBY)) goTo('room')
+            else goTo(cameFromList.current ? 'playtest' : 'picker')
           }}
         >
           <Suspense fallback={<Loading />}>
