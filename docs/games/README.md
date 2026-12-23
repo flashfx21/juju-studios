@@ -37,6 +37,7 @@ Every game is in exactly one phase. It moves on when it meets that phase's exit 
 | 12 | Don't Jinx It | `12-dont-jinx-it.md` | Development | 1 (individual mode; team mode follows teams in phase 2) |
 | 13 | Dibs | `13-dibs.md` | Development | Not set |
 | 14 | Fleet Hunt (working title) | `14-fleet-hunt.md` | Development | Not set |
+| 15 | Pop Quiz | `15-pop-quiz.md` | Development | Not set (built for Christmas Day 2026; an admin switches it on) |
 
 Each spec's Status line carries the detail: what is done and what is left.
 

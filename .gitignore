@@ -26,3 +26,6 @@ dist-ssr
 # Secrets and local tool config
 .env
 .mcp.json
+
+# Private game content (quiz answers): never committed
+packs/pop-quiz/private/

@@ -1,0 +1,320 @@
+/* ABOUTME: Pop Quiz TV styles inside the shared game panel (1200x458): the title card, a question with its four lettered */
+/* ABOUTME: choices, the reveal with who picked what, the side list of players, tiebreakers and the final standings. */
+
+.pq-tv-body {
+  height: 100%;
+}
+
+.pq-tv {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.pq-tv__main {
+  min-width: 0;
+  min-height: 0;
+}
+
+.pq-tv__main--centered {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
+}
+
+.pq-tv__side {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pq-tv-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 84px;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.pq-tv-hint,
+.pq-tv-fact {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+}
+
+.pq-tv-outcome {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 34px;
+  line-height: 1.15;
+}
+
+/* ---------- A question ---------- */
+.pq-tv-ask {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.pq-tv-ask--reveal {
+  gap: 12px;
+}
+
+.pq-tv-prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.15;
+}
+
+.pq-tv-ask--reveal .pq-tv-prompt {
+  font-size: 30px;
+}
+
+.pq-tv-prompt--big {
+  font-size: 48px;
+}
+
+.pq-tv-options {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.pq-tv-option {
+  min-width: 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 4px solid currentColor;
+  font-size: 30px;
+  line-height: 1.15;
+}
+
+.pq-tv-option__letter {
+  flex: none;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-family: var(--font-label);
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.pq-tv-option__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pq-tv-option__text {
+  overflow-wrap: anywhere;
+}
+
+/* At the reveal the right choice keeps its weight and gains a tick and a thick frame; the rest fade back. */
+.pq-tv-option[data-wrong] {
+  border-width: 2px;
+  padding: 12px 16px;
+  opacity: 0.7;
+}
+
+.pq-tv-option[data-right] {
+  border-width: 7px;
+  padding: 7px 11px;
+  border-color: var(--color-primary);
+  font-weight: 700;
+}
+
+.pq-tv-option__right {
+  white-space: nowrap;
+}
+
+.pq-tv-option__pickers {
+  min-height: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  font-size: 20px;
+}
+
+.pq-tv-option__count {
+  min-width: 1.4em;
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+/* ---------- The side column ---------- */
+.pq-tv-clock {
+  align-self: flex-start;
+  min-width: 110px;
+  font-size: 64px;
+}
+
+.pq-tv-people {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.pq-tv-person {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.pq-tv-person[data-dim] {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.pq-tv-person__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-tv-person__state {
+  flex: none;
+  font-family: var(--font-label);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.pq-tv-host {
+  flex: none;
+  margin: 0;
+  padding-top: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-top: 2px solid currentColor;
+  font-size: 20px;
+}
+
+.pq-tv-host__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- Final standings ---------- */
+.pq-tv-final {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pq-tv-final .pq-tv-host {
+  align-self: flex-end;
+  border-top: 0;
+  padding-top: 0;
+}
+
+.pq-tv-standings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 28px;
+}
+
+.pq-tv-standings__row {
+  display: grid;
+  grid-template-columns: 170px 44px 1fr 120px;
+  align-items: center;
+  gap: 16px;
+}
+
+.pq-tv-standings__row[data-top] {
+  font-family: var(--font-display);
+  font-size: 36px;
+}
+
+.pq-tv-standings__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-tv-standings__points {
+  text-align: right;
+}
+
+/* ---------- Switched off ---------- */
+.pq-tv-closed {
+  height: 100%;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 72px;
+  text-align: center;
+}
+
+/* ---------- 90s arcade: pixel fonts run wide ---------- */
+:root[data-theme='arcade'] .pq-tv-closed {
+  font-size: 40px;
+}
+
+:root[data-theme='arcade'] .pq-tv-title {
+  font-size: 48px;
+  line-height: 1.2;
+}
+
+:root[data-theme='arcade'] .pq-tv-prompt {
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+:root[data-theme='arcade'] .pq-tv-ask--reveal .pq-tv-prompt {
+  font-size: 18px;
+}
+
+:root[data-theme='arcade'] .pq-tv-prompt--big {
+  font-size: 28px;
+}
+
+:root[data-theme='arcade'] .pq-tv-outcome {
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+:root[data-theme='arcade'] .pq-tv-option__letter {
+  font-size: 18px;
+}
+
+:root[data-theme='arcade'] .pq-tv-person__state,
+:root[data-theme='arcade'] .pq-tv-option__count {
+  font-size: 12px;
+}
+
+:root[data-theme='arcade'] .pq-tv-standings__row[data-top] {
+  font-size: 24px;
+}

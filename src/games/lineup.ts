@@ -148,4 +148,13 @@ export const LINEUP: LineupGame[] = [
     pitch: 'One ship each on a hidden grid. Every round: fire at a rival, or move to hide.',
     status: 'coming-soon',
   },
+  {
+    id: 'pop-quiz',
+    number: '15',
+    phase: 'development',
+    title: 'Pop Quiz',
+    tag: 'Trivia',
+    pitch: 'Quirky questions, four choices each. Know it or guess it. Closest guess breaks a tie.',
+    status: 'coming-soon',
+  },
 ]

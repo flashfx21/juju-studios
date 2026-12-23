@@ -1,0 +1,88 @@
+{
+  "id": "sample",
+  "title": "Sample Quiz",
+  "questions": [
+    {
+      "id": "q01",
+      "prompt": "How many sides does a hexagon have?",
+      "options": ["4", "5", "6", "8"],
+      "answerIndex": 2,
+      "reveal": "Hex comes from the Greek word for six.",
+      "time": "normal",
+      "source": "Widely known"
+    },
+    {
+      "id": "q02",
+      "prompt": "What is the largest ocean on Earth?",
+      "options": ["Arctic", "Atlantic", "Indian", "Pacific"],
+      "answerIndex": 3,
+      "reveal": "The Pacific covers about a third of the planet.",
+      "time": "normal",
+      "source": "Widely known"
+    },
+    {
+      "id": "q03",
+      "prompt": "How many strings does a standard violin have?",
+      "options": ["4", "5", "6", "7"],
+      "answerIndex": 0,
+      "reveal": "They are tuned to G, D, A and E.",
+      "time": "normal",
+      "source": "Widely known"
+    },
+    {
+      "id": "q04",
+      "prompt": "Which of these is the tallest animal on land?",
+      "options": ["Elephant", "Giraffe", "Moose", "Ostrich"],
+      "answerIndex": 1,
+      "reveal": "A grown giraffe can stand taller than a two-story house.",
+      "time": "normal",
+      "hostNote": "Read all four options slowly.",
+      "source": "Widely known"
+    },
+    {
+      "id": "q05",
+      "prompt": "A baker makes 12 dozen cookies and sells 100 of them. How many cookies are left?",
+      "options": ["24", "34", "44", "54"],
+      "answerIndex": 2,
+      "reveal": "12 dozen is 144, and 144 take away 100 leaves 44.",
+      "time": "long",
+      "source": "Arithmetic"
+    },
+    {
+      "id": "q06",
+      "prompt": "Which planet is known as the Red Planet?",
+      "options": ["Mars", "Mercury", "Saturn", "Venus"],
+      "answerIndex": 0,
+      "reveal": "Rusty dust gives Mars its color.",
+      "time": "normal",
+      "source": "Widely known"
+    }
+  ],
+  "tiebreakers": [
+    {
+      "id": "t01",
+      "prompt": "How many keys are on a standard piano?",
+      "answer": 88,
+      "unit": "keys",
+      "fact": "52 white keys and 36 black ones.",
+      "source": "Widely known"
+    },
+    {
+      "id": "t02",
+      "prompt": "In what year did a person first walk on the Moon?",
+      "answer": 1969,
+      "unit": "",
+      "fact": "",
+      "hostNote": "Year only.",
+      "source": "Widely known"
+    },
+    {
+      "id": "t03",
+      "prompt": "How many bones are in the adult human body?",
+      "answer": 206,
+      "unit": "bones",
+      "fact": "Babies are born with more; some fuse as they grow.",
+      "source": "Widely known"
+    }
+  ]
+}

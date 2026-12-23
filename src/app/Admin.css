@@ -125,3 +125,15 @@
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
+
+/* The box a quiz file is pasted into on the Pop Quiz tab. */
+.admin-quiz__paste {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 2px solid currentColor;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 13px;
+}

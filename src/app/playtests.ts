@@ -83,6 +83,11 @@ export const PLAYTESTS: Record<string, PlaytestEntry> = {
     title: 'Sketch Showdown',
     Page: lazy(() => import('../games/sketch-showdown/Playtest').then((module) => ({ default: module.Playtest }))),
   },
+  'pop-quiz-together': {
+    title: 'Pop Quiz (two or more phones and a host)',
+    Page: lazy(() => import('../games/pop-quiz/Together').then((module) => ({ default: module.Together }))),
+    onExit: () => rememberRoom('pop-quiz', ''),
+  },
   'fleet-hunt': {
     title: 'Fleet Hunt',
     Page: lazy(() => import('../games/fleet-hunt/Playtest').then((module) => ({ default: module.Playtest }))),

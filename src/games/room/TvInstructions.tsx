@@ -16,10 +16,14 @@ interface TvInstructionsProps {
   scoring: string
   /** In a team game, each player's team so far shows beside their name. */
   teams?: { looks: readonly [TeamLook, TeamLook]; picks: TeamPicks }
+  /** False for a game whose host runs it without playing: the host is listed last, marked Host. */
+  hostPlays?: boolean
 }
 
-export function TvInstructions({ room, title, steps, scoring, teams }: TvInstructionsProps) {
+export function TvInstructions({ room, title, steps, scoring, teams, hostPlays = true }: TvInstructionsProps) {
   const looks = usePlayerLooks(room)
+  const players = playerIds(room).filter((id) => hostPlays || id !== room.host)
+  const sittingOut = playerIds(room).filter((id) => !players.includes(id))
   return (
     <TvFrame title={title} aside="Getting ready" status="The host picks the settings and starts on their phone">
       <div className="tv-instructions" data-testid="tv-instructions">
@@ -40,11 +44,12 @@ export function TvInstructions({ room, title, steps, scoring, teams }: TvInstruc
           <span className="tv-label">In the room</span>
           <FitHeight size="rest">
             <ul className="tv-instructions__people" aria-label="Players in the room">
-              {playerIds(room).map((id) => (
+              {[...players, ...sittingOut].map((id) => (
                 <li key={id} className="tv-instructions__person" data-testid={`tv-instructions-player-${id}`}>
                   <PlayerDot look={looks[id]} size={34} />
                   <span className="tv-instructions__name">{looks[id]?.name}</span>
                   {teams && id in teams.picks && <TeamBadge look={teams.looks[teams.picks[id]]} />}
+                  {sittingOut.includes(id) && <span className="tv-label">Host</span>}
                 </li>
               ))}
             </ul>

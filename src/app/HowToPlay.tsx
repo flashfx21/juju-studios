@@ -6,6 +6,7 @@ import { PhoneFrame } from '../ui/PhoneFrame'
 import '../ui/PhoneForm.css'
 import { gameFacts, HOW_TO_PLAY_GAMES, howToPlayFor, type HowToPlayPage } from './howToPlayPages'
 import { PlayerBadge } from './PlayerBadge'
+import { useHiddenGames } from './useClosedGames'
 import { goBack, href } from './useHashRoute'
 import './HowToPlay.css'
 
@@ -43,6 +44,7 @@ function HowToPlayWords({ page, gameId, Heading }: { page: HowToPlayPage; gameId
 }
 
 function GameList() {
+  const hidden = useHiddenGames()
   return (
     <PhoneFrame label="How to play" cardTag="How to play">
       <PlayerBadge />
@@ -50,7 +52,7 @@ function GameList() {
         <h1 className="phone-top__title">How to play</h1>
       </div>
       <p className="cue-card__text">Pick a game to read how it works.</p>
-      {HOW_TO_PLAY_GAMES.map((game) => (
+      {HOW_TO_PLAY_GAMES.filter((game) => !hidden.has(game.id)).map((game) => (
         <a key={game.id} className="phone-button" href={href('how-to-play', game.id)} data-testid={`how-to-play-${game.id}`}>
           {game.title}
         </a>
@@ -102,8 +104,9 @@ function UnknownGame() {
 
 /** The page at #/how-to-play (gameId empty) or #/how-to-play/<gameId>. Open to everyone, signed in or not. */
 export function HowToPlay({ gameId }: { gameId: string }) {
+  const hidden = useHiddenGames()
   if (gameId === '') return <GameList />
-  const page = howToPlayFor(gameId)
+  const page = hidden.has(gameId) ? undefined : howToPlayFor(gameId)
   return page ? <GamePage gameId={gameId} page={page} /> : <UnknownGame />
 }
 

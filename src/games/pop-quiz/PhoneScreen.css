@@ -1,0 +1,333 @@
+/* ABOUTME: Pop Quiz phone styles: the question card, four lettered answer buttons, the reveal's list of choices, the */
+/* ABOUTME: tiebreaker number box and the final standings. The chosen and right answers are marked by words, not only color. */
+
+.pq-phone {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* Fits one screen on phones down to an iPhone SE; on anything shorter it scrolls rather than hide a button. */
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pq-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pq-top .phone-top {
+  padding: 0;
+}
+
+.pq-top__round,
+.pq-info {
+  font-family: var(--font-label);
+  font-size: 16px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.pq-info {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pq-headline {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.2;
+}
+
+.pq-status,
+.pq-fact {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+/* ---------- Question ---------- */
+.pq-card__label {
+  margin: 0;
+  display: block;
+  font-family: var(--font-label);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pq-card__prompt {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.2;
+}
+
+/* ---------- The four answer buttons ---------- */
+.pq-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pq-option {
+  min-height: 54px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 3px solid currentColor;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 19px;
+  line-height: 1.2;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pq-option:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+
+.pq-option[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+}
+
+.pq-option__letter {
+  flex: none;
+  width: 1.9em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  border: 2px solid currentColor;
+  font-family: var(--font-label);
+  font-weight: 700;
+}
+
+.pq-option__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pq-option__mark {
+  flex: none;
+  font-family: var(--font-label);
+  font-size: 14px;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Lists: the choices and who picked them, tiebreaker guesses ---------- */
+.pq-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-list__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 4px;
+  border-bottom: 1px solid currentColor;
+  font-size: 17px;
+  line-height: 1.25;
+}
+
+.pq-list__row .pq-option__letter {
+  font-size: 14px;
+}
+
+.pq-list__text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.pq-list__row[data-right],
+.pq-list__row[data-me] {
+  font-weight: 700;
+}
+
+.pq-list__right {
+  white-space: nowrap;
+}
+
+.pq-list__count {
+  flex: 0 1 auto;
+  max-width: 55%;
+  text-align: right;
+  font-size: 15px;
+}
+
+/* ---------- The host's note ---------- */
+.pq-note {
+  margin: 0;
+  padding: 6px 10px;
+  display: flex;
+  flex-direction: column;
+  border: 3px dashed currentColor;
+  font-size: 16px;
+  line-height: 1.3;
+}
+
+.pq-note strong {
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* ---------- Tiebreaker ---------- */
+.pq-entry {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pq-entry__box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pq-entry__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 30px;
+  text-align: center;
+}
+
+.pq-entry__unit {
+  flex: none;
+  font-family: var(--font-label);
+  font-size: 22px;
+}
+
+.pq-answer {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pq-answer__value {
+  font-family: var(--font-display);
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+/* ---------- Final standings ---------- */
+.pq-standings {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pq-standings__row {
+  display: grid;
+  grid-template-columns: 3.4em 1fr 3em;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 4px;
+  border-bottom: 1px solid currentColor;
+  font-size: 17px;
+}
+
+.pq-standings__row[data-me] {
+  font-weight: 700;
+}
+
+.pq-standings__name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pq-standings__points {
+  text-align: right;
+  font-weight: 700;
+}
+
+/* Short screens (an iPhone SE in Safari): smaller text and gaps keep all four answers on screen. */
+@media (max-height: 700px) {
+  .pq-phone {
+    gap: 8px;
+  }
+
+  .pq-card__prompt {
+    font-size: 19px;
+  }
+
+  .pq-option {
+    min-height: 46px;
+    padding: 5px 10px;
+    font-size: 17px;
+  }
+
+  .pq-options {
+    gap: 6px;
+  }
+}
+
+/* The shortest screens: tighter still, so a long question keeps its four answers on screen. */
+@media (max-height: 600px) {
+  .pq-phone,
+  .pq-options {
+    gap: 5px;
+  }
+
+  .pq-card__prompt {
+    font-size: 17px;
+  }
+
+  .pq-option {
+    min-height: 44px;
+    padding: 3px 10px;
+  }
+
+  .pq-list__row {
+    padding: 3px 4px;
+  }
+}
+
+/* Arcade's pixel fonts run wide; keep rows and the top line on one line. */
+:root[data-theme='arcade'] .pq-top__round,
+:root[data-theme='arcade'] .pq-info,
+:root[data-theme='arcade'] .pq-card__label,
+:root[data-theme='arcade'] .pq-option__mark,
+:root[data-theme='arcade'] .pq-note strong {
+  font-size: 10px;
+}
+
+:root[data-theme='arcade'] .pq-headline,
+:root[data-theme='arcade'] .pq-card__prompt {
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+:root[data-theme='arcade'] .pq-answer__value {
+  font-size: 26px;
+}
+
+:root[data-theme='arcade'] .pq-option__letter {
+  font-size: 12px;
+}
+
+:root[data-theme='arcade'] .pq-entry__unit {
+  font-size: 13px;
+}

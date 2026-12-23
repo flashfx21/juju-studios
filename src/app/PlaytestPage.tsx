@@ -3,12 +3,13 @@
 import { Suspense } from 'react'
 import { LOBBY } from '../engine/net/rooms'
 import { rememberedRoom } from '../engine/rememberedRoom'
-import { isRoomPage } from '../games/room/roomPages'
+import { gameOfRoomPage, isRoomPage } from '../games/room/roomPages'
 import { MenuItems } from '../ui/FrameMenu'
 import { GameExitContext } from '../ui/gameExit'
 import { PhoneFrame } from '../ui/PhoneFrame'
 import { PlayerBadge } from './PlayerBadge'
 import { PLAYTESTS } from './playtests'
+import { useHiddenGames } from './useClosedGames'
 import { goTo, href } from './useHashRoute'
 import { useMe } from './useMe'
 import '../ui/PhoneForm.css'
@@ -24,6 +25,8 @@ function Loading() {
 }
 
 function PlaytestList() {
+  const hidden = useHiddenGames()
+  const shown = Object.entries(PLAYTESTS).filter(([id]) => !hidden.has(gameOfRoomPage(id) ?? id))
   return (
     <PhoneFrame label="Solo play" cardTag="Solo play">
       <PlayerBadge />
@@ -31,7 +34,7 @@ function PlaytestList() {
         <h1 className="phone-top__title">Solo play</h1>
       </div>
       <p className="cue-card__text">Games still being tested, played on this phone against bots. Pick one.</p>
-      {Object.entries(PLAYTESTS).map(([id, playtest]) => (
+      {shown.map(([id, playtest]) => (
         <a key={id} className="phone-button" href={href('playtest', id)} data-testid={`playtest-${id}`}>
           {playtest.title}
         </a>

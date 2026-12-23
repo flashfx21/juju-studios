@@ -10,6 +10,7 @@ import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { howToPlayFor } from './howToPlayPages'
 import { pickActions, pickerState } from './pickerGames'
+import { useHiddenGames } from './useClosedGames'
 import { PlayerBadge } from './PlayerBadge'
 import { href } from './useHashRoute'
 import type { GameChoice } from './useHostSettings'
@@ -33,8 +34,10 @@ export function GameVote({ gameChoice }: { gameChoice: GameChoice }) {
   const me = useMe()
   const canPlaytest = me.kind === 'signed-in' && me.canPlaytest
   const [picked, setPicked] = useState<string | null>(null)
-  const ready = LINEUP.filter((game) => pickerState(game, canPlaytest) === 'ready')
-  const rest = LINEUP.filter((game) => pickerState(game, canPlaytest) !== 'ready')
+  const hidden = useHiddenGames()
+  const lineup = LINEUP.filter((game) => !hidden.has(game.id))
+  const ready = lineup.filter((game) => pickerState(game, canPlaytest) === 'ready')
+  const rest = lineup.filter((game) => pickerState(game, canPlaytest) !== 'ready')
   const pickedGame = ready.find((game) => game.id === picked)
 
   return (

@@ -16,6 +16,7 @@ import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import '../ui/PhoneForm.css'
 import { PlayerBadge } from './PlayerBadge'
 import { goBack, href } from './useHashRoute'
+import { useHiddenGames } from './useClosedGames'
 import { useMe } from './useMe'
 import './Leaderboard.css'
 
@@ -87,6 +88,7 @@ function Board({ uid }: { uid: string }) {
   const [problem, setProblem] = useState('')
   const [game, setGame] = useState('all')
   const [sort, setSort] = useState<LeaderboardSort>('total')
+  const hidden = useHiddenGames()
 
   useEffect(() => {
     const failed = (error: Error) => {
@@ -110,7 +112,7 @@ function Board({ uid }: { uid: string }) {
         {GAME_NAMES[game]} · by {SORT_NAMES[sort].toLowerCase()}
       </p>
       <div className="board__filters">
-        <OptionRow label="Game" options={GAME_FILTERS} names={GAME_NAMES} value={game} onChoose={setGame} />
+        <OptionRow label="Game" options={GAME_FILTERS.filter((id) => !hidden.has(id))} names={GAME_NAMES} value={game} onChoose={setGame} />
         <OptionRow label="Sort" options={SORTS} names={SORT_NAMES} value={sort} onChoose={setSort} />
       </div>
       {problem && (

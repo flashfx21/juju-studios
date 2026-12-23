@@ -9,6 +9,7 @@ import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { howToPlayFor } from './howToPlayPages'
 import { pickActions, pickerState, TILES_PER_PAGE } from './pickerGames'
+import { useHiddenGames } from './useClosedGames'
 import { href } from './useHashRoute'
 import type { GameChoice } from './useHostSettings'
 import { useMe } from './useMe'
@@ -37,6 +38,8 @@ export function GamePicker({ gameChoice }: { gameChoice: GameChoice }) {
   const style = useLobbyStyle()
   const me = useMe()
   const canPlaytest = me.kind === 'signed-in' && me.canPlaytest
+  const hidden = useHiddenGames()
+  const lineup = LINEUP.filter((game) => !hidden.has(game.id))
   const [noteFor, setNoteFor] = useState<string | null>(null)
   const [picked, setPicked] = useState<string | null>(null)
   const [page, setPage] = useState(0)
@@ -47,12 +50,12 @@ export function GamePicker({ gameChoice }: { gameChoice: GameChoice }) {
     return () => clearTimeout(timer)
   }, [noteFor])
 
-  const pages = Math.ceil(LINEUP.length / TILES_PER_PAGE)
-  const onPage = LINEUP.slice(page * TILES_PER_PAGE, (page + 1) * TILES_PER_PAGE)
+  const pages = Math.ceil(lineup.length / TILES_PER_PAGE)
+  const onPage = lineup.slice(page * TILES_PER_PAGE, (page + 1) * TILES_PER_PAGE)
   const shelves = [onPage.slice(0, 3), onPage.slice(3)]
-  const readyCount = LINEUP.filter((game) => pickerState(game, canPlaytest) === 'ready').length
-  const pickedGame = LINEUP.find((game) => game.id === picked)
-  const noteGame = LINEUP.find((game) => game.id === noteFor)
+  const readyCount = lineup.filter((game) => pickerState(game, canPlaytest) === 'ready').length
+  const pickedGame = lineup.find((game) => game.id === picked)
+  const noteGame = lineup.find((game) => game.id === noteFor)
   const status = readyCount > 0 ? `${readyCount} games in testing` : 'No games ready yet'
 
   const tile = (game: (typeof LINEUP)[number]) => {

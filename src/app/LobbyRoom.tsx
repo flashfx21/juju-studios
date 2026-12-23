@@ -25,6 +25,7 @@ import { HowToPlayButton } from './HowToPlay'
 import { mostVoted, randomPick } from './lobbyPick'
 import { roomGames } from './pickerGames'
 import { PlayerBadge } from './PlayerBadge'
+import { useClosedGames } from './useClosedGames'
 import { goTo, href } from './useHashRoute'
 import { siteAddress } from './siteAddress'
 import './GameVote.css'
@@ -137,7 +138,7 @@ function Recap({ room }: { room: Room }) {
 function LobbyScreen({ room, self, isHost }: RoomScreenProps) {
   const style = useLobbyStyle()
   const looks = usePlayerLooks(room)
-  const games = roomGames(room)
+  const games = roomGames(room, useClosedGames())
   const myVote = room.votes[self.uid]
   const leaders = mostVoted(
     room.votes,

@@ -48,9 +48,11 @@ interface RoomPageProps {
   children: (props: RoomScreenProps) => ReactNode
   /** The small tag on the rec room's card. */
   cardTag?: string
+  /** False for a game whose host runs it without playing: the host can close the room but not pass it to a player. */
+  hostPlays?: boolean
 }
 
-export function RoomPage({ gameId, gameName, Title, intro, children, cardTag = 'Solo play' }: RoomPageProps) {
+export function RoomPage({ gameId, gameName, Title, intro, children, cardTag = 'Solo play', hostPlays = true }: RoomPageProps) {
   const me = useMe()
   // This phone's room (also set by the home Join screen), so a refresh goes straight back in.
   const [code, setCode] = useState(() => rememberedRoom(gameId))
@@ -83,7 +85,7 @@ export function RoomPage({ gameId, gameName, Title, intro, children, cardTag = '
   return (
     <PhoneFrame label={gameId === LOBBY ? gameName : `${gameName} with others`} cardTag={cardTag} fit={code !== '' && gameId !== LOBBY}>
       {code ? (
-        <InRoom key={code} code={code} gameId={gameId} self={self} Title={Title} onLeave={() => enter('')}>
+        <InRoom key={code} code={code} gameId={gameId} self={self} Title={Title} hostPlays={hostPlays} onLeave={() => enter('')}>
           {children}
         </InRoom>
       ) : (
@@ -196,11 +198,12 @@ interface InRoomProps {
   gameId: string
   self: RoomSelf
   Title: ComponentType
+  hostPlays: boolean
   onLeave: () => void
   children: (props: RoomScreenProps) => ReactNode
 }
 
-function InRoom({ code, gameId, self, Title, onLeave, children }: InRoomProps) {
+function InRoom({ code, gameId, self, Title, hostPlays, onLeave, children }: InRoomProps) {
   const [room, setRoom] = useState<Room | null | undefined>(undefined)
   const [problem, setProblem] = useState('')
 
@@ -271,6 +274,7 @@ function InRoom({ code, gameId, self, Title, onLeave, children }: InRoomProps) {
       <LeaveRoom
         room={room}
         uid={self.uid}
+        canPass={hostPlays}
         onLeaving={() => {
           leaving.current = true
         }}
@@ -302,10 +306,10 @@ export function BackToLobby({ room, isHost }: { room: Room; isHost: boolean }) {
 
 /**
  * Fewer than 3 people make a practice game: in the waiting room it shows while 2 or fewer are in the room;
- * `over` says so at the end of a practice game.
+ * `over` says so at the end of a practice game. A host who doesn't play isn't counted.
  */
-export function PracticeNote({ room, over = false }: { room: Room; over?: boolean }) {
-  if (!over && playerIds(room).length > 2) return null
+export function PracticeNote({ room, over = false, hostPlays = true }: { room: Room; over?: boolean; hostPlays?: boolean }) {
+  if (!over && playerIds(room).length - (hostPlays ? 0 : 1) > 2) return null
   return (
     <p className="room-status" data-testid="room-practice-note">
       {over ? 'Practice game: not saved to the leaderboard.' : 'With fewer than 3 people this is a practice game: not saved to the leaderboard.'}
@@ -363,6 +367,10 @@ interface WaitingRoomProps {
   minPlayers: number
   /** Games whose bots can't play (they'd have no answers to give) leave the bot picker out. */
   bots?: boolean
+  /** False for a game whose host runs it without playing: the host isn't counted or dealt in. */
+  hostPlays?: boolean
+  /** Why the host can't start right now; shown in place of Start game. */
+  blocked?: ReactNode
   /** The game's own setup choices, shown to the host above the bot choices. */
   settings?: ReactNode
   /** Shown on every phone under the players, such as a team game's teams. */
@@ -374,11 +382,23 @@ interface WaitingRoomProps {
 }
 
 /** The room code, who has joined, and (for the host) the game's choices, bots and Start game. */
-export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = true, settings, forEveryone, botChoice, onStart }: WaitingRoomProps) {
+export function WaitingRoom({
+  room,
+  isHost,
+  Title,
+  minPlayers,
+  bots: botsPlay = true,
+  hostPlays = true,
+  blocked,
+  settings,
+  forEveryone,
+  botChoice,
+  onStart,
+}: WaitingRoomProps) {
   const [ownBots, setOwnBots] = useState<PlayerId[]>([])
   const chosenBots = botChoice?.chosen ?? ownBots
   const setChosenBots = botChoice?.onChange ?? setOwnBots
-  const ids = playerIds(room)
+  const ids = playerIds(room).filter((id) => hostPlays || id !== room.host)
   const bots = isHost || botChoice ? chosenBots : []
   const looks = usePlayerLooks(room, BOT_SKILLS.flatMap(allBotIds))
   const enough = ids.length + bots.length >= minPlayers
@@ -388,8 +408,15 @@ export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = 
       <Title />
       <RoomHeader room={room} looks={looks} extra={bots} />
       {forEveryone}
-      {isHost ? (
+      {isHost && blocked ? (
+        blocked
+      ) : isHost ? (
         <>
+          {!hostPlays && (
+            <p className="room-status" data-testid="room-host-sits-out">
+              You're hosting. You won't play this one.
+            </p>
+          )}
           {settings}
           {botsPlay && <BotPicker chosen={chosenBots} looks={looks} onChange={setChosenBots} />}
           <button
@@ -403,7 +430,7 @@ export function WaitingRoom({ room, isHost, Title, minPlayers, bots: botsPlay = 
           </button>
           {!enough && (
             <p className="room-status">
-              Waiting for at least {minPlayers} players.{botsPlay ? ' Bots count.' : ''}
+              Waiting for at least {minPlayers} players{hostPlays ? '' : ' besides you'}.{botsPlay ? ' Bots count.' : ''}
             </p>
           )}
         </>

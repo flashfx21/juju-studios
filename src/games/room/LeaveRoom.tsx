@@ -9,6 +9,8 @@ interface LeaveRoomProps {
   room: Room
   /** This phone's player. */
   uid: string
+  /** False where the host's phone holds what players mustn't see, so the host can close the room but not pass it on. */
+  canPass?: boolean
   /** Called before the room is changed, so the screen doesn't join the player straight back in. */
   onLeaving: () => void
   /** Called if leaving failed and the player is still in the room. */
@@ -17,12 +19,12 @@ interface LeaveRoomProps {
   onLeft: () => void
 }
 
-export function LeaveRoom({ room, uid, onLeaving, onStayed, onLeft }: LeaveRoomProps) {
+export function LeaveRoom({ room, uid, canPass = true, onLeaving, onStayed, onLeft }: LeaveRoomProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState('')
   const isHost = room.host === uid
-  const others = playerIds(room).filter((id) => id !== uid)
+  const others = canPass ? playerIds(room).filter((id) => id !== uid) : []
 
   async function leave(action: () => Promise<void>) {
     if (busy) return

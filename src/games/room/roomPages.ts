@@ -11,6 +11,7 @@ const ROOM_PAGES: Record<string, string> = {
   'sketch-showdown': 'sketch-showdown-together',
   'zero-in': 'zero-in-together',
   dibs: 'dibs-together',
+  'pop-quiz': 'pop-quiz-together',
 }
 
 export function roomPageFor(game: string): string | undefined {
@@ -18,6 +19,11 @@ export function roomPageFor(game: string): string | undefined {
 }
 
 export const ROOM_GAMES = Object.keys(ROOM_PAGES)
+
+/** The game a room page plays; undefined for a page that isn't a room's. */
+export function gameOfRoomPage(page: string): string | undefined {
+  return ROOM_GAMES.find((game) => ROOM_PAGES[game] === page)
+}
 
 /** Whether a Solo play page is a room's game page, which anyone in the room may open. */
 export function isRoomPage(page: string): boolean {

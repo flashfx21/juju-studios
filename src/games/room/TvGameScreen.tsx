@@ -8,6 +8,7 @@ type TvGame = LazyExoticComponent<ComponentType<{ room: Room }>>
 const SCREENS: Record<string, TvGame> = {
   'dial-it-in': lazy(() => import('../dial-it-in/TvGame').then((module) => ({ default: module.TvGame }))),
   'zero-in': lazy(() => import('../zero-in/TvGame').then((module) => ({ default: module.TvGame }))),
+  'pop-quiz': lazy(() => import('../pop-quiz/TvGame').then((module) => ({ default: module.TvGame }))),
   chainword: lazy(() => import('../chainword/TvGame').then((module) => ({ default: module.TvGame }))),
   'sketch-showdown': lazy(() => import('../sketch-showdown/TvGame').then((module) => ({ default: module.TvGame }))),
   'pin-drop': lazy(() => import('../pin-drop/TvGame').then((module) => ({ default: module.TvGame }))),

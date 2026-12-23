@@ -1,4 +1,4 @@
-// ABOUTME: The admin page (#/admin): your style, then tabs for players (profiles, who hosts, who playtests, admins, points), scores, games and rooms.
+// ABOUTME: The admin page (#/admin): your style, then tabs for players (profiles, who hosts, who playtests, admins, points), scores, games, rooms and Pop Quiz.
 // ABOUTME: Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { standings } from '../engine/leaderboard'
@@ -33,6 +33,7 @@ import { Field, TextField } from '../ui/TextField'
 import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
+import { PopQuizPanel } from './AdminPopQuiz'
 import { href } from './useHashRoute'
 import { useMe } from './useMe'
 import { useProfileDraft } from './useProfileDraft'
@@ -66,12 +67,13 @@ export function Admin({ style, onStyleChange }: AdminProps) {
   return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} />
 }
 
-type AdminTab = 'players' | 'scores' | 'games' | 'rooms'
+type AdminTab = 'players' | 'scores' | 'games' | 'rooms' | 'pop-quiz'
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'players', label: 'Players' },
   { id: 'scores', label: 'Scores' },
   { id: 'games', label: 'Games' },
   { id: 'rooms', label: 'Rooms' },
+  { id: 'pop-quiz', label: 'Pop Quiz' },
 ]
 
 interface AdminData {
@@ -157,6 +159,7 @@ function AdminPage({ selfUid, style, onStyleChange }: { selfUid: string } & Admi
         {loaded && tab === 'scores' && <ScoresPanel data={data} run={run} />}
         {loaded && tab === 'games' && <GamesPanel data={data} run={run} />}
         {loaded && tab === 'rooms' && <RoomsPanel data={data} run={run} />}
+        {loaded && tab === 'pop-quiz' && <PopQuizPanel run={run} />}
       </TabPanel>
       <MenuItems>
         <a href={href('home')} data-testid="admin-back">

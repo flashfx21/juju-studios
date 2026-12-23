@@ -2,6 +2,7 @@
 // ABOUTME: and the final round is "don't go over". Pure logic, no screens: dealing, guesses and lock-ins, places, points, finishing order.
 
 import questionPack from '../../../packs/zero-in/questions.json'
+import { MAX_WHOLE_NUMBER } from '../../engine/numberText'
 import { DEFAULT_PACE, PACES, type Pace } from '../../engine/pace'
 import { freshFirst } from '../../engine/recentlyDealt'
 import type { FinishingOrder, GameRules, PlayerId, RulesContext } from '../types'
@@ -47,7 +48,7 @@ export interface ZeroInSettings {
 export const DEFAULT_SETTINGS: ZeroInSettings = { pace: DEFAULT_PACE, rounds: 10, lanes: 'mix' }
 
 /** Biggest guess a phone accepts: 9 digits. */
-export const MAX_GUESS = 999_999_999
+export const MAX_GUESS = MAX_WHOLE_NUMBER
 /** The final round never asks a question whose answer is under this, so "don't go over" has room to play. */
 export const FINAL_MIN_ANSWER = 10
 /** A topic shows up at most this often in one game (best effort). */

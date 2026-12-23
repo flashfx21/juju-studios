@@ -9,6 +9,7 @@ import type { CSSProperties } from 'react'
 import { mostVoted } from './lobbyPick'
 import { roomGames } from './pickerGames'
 import { siteAddress } from './siteAddress'
+import { useClosedGames } from './useClosedGames'
 import './LobbyTv.css'
 
 /** More games than this and the vote rows tighten up, so the whole list stays on screen. */
@@ -42,9 +43,9 @@ function NightOver({ room }: { room: Room }) {
 
 export function LobbyTv({ room }: { room: Room }) {
   const looks = usePlayerLooks(room)
+  const games = roomGames(room, useClosedGames())
   if (sessionOver(room.session) && room.game === LOBBY) return <NightOver room={room} />
 
-  const games = roomGames(room)
   const leaders = mostVoted(
     room.votes,
     games.map((game) => game.id),

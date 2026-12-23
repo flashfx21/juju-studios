@@ -22,6 +22,7 @@ export const GAME_TILE_COLORS: Record<LobbyStyleId, Record<string, TileColors>> 
     'pin-drop': { bg: '#3563C7', ink: '#FFF6D6' },
     // Not in the design (it was a coming-soon game there); picked to sit beside the six designed doors.
     'dont-jinx-it': { bg: '#E8489A', ink: '#12204A' },
+    'pop-quiz': { bg: '#7A4FC9', ink: '#FFF6D6' },
   },
   arcade: {
     'no-filler': { bg: '#141414', ink: '#FFFFFF', accent: '#39FF6A' },
@@ -32,6 +33,7 @@ export const GAME_TILE_COLORS: Record<LobbyStyleId, Record<string, TileColors>> 
     'pin-drop': { bg: '#2E2A3A', ink: '#FFFFFF', accent: '#39FF6A' },
     // Not in the design (it was a coming-soon game there); picked to sit beside the six designed cabinets.
     'dont-jinx-it': { bg: '#7B93FF', ink: '#FFFFFF', accent: '#FF2EA6' },
+    'pop-quiz': { bg: '#39FF6A', ink: '#FFFFFF', accent: '#FFE600' },
   },
   'rec-room': {
     'no-filler': { bg: '#0B0B0B', ink: '#F5D000', stripe: ['#2DBE4E', '#F5D000', '#E5322B'] },
@@ -50,6 +52,7 @@ export const GAME_TILE_COLORS: Record<LobbyStyleId, Record<string, TileColors>> 
     'maze-chase': { bg: '#2F4A4F', ink: '#E3B23C' },
     'snake-arena': { bg: '#5F6E2A', ink: '#F3EBD3' },
     'dont-jinx-it': { bg: '#B8456E', ink: '#F3EBD3' },
+    'pop-quiz': { bg: '#4A2F5E', ink: '#E3B23C' },
   },
 }
 

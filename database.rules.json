@@ -239,6 +239,32 @@
         }
       }
     },
+    "popQuiz": {
+      "settings": {
+        ".read": true,
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        ".validate": "newData.child('on').isBoolean() && (newData.child('on').val() === false || newData.child('live').isString())",
+        "on": {
+          ".validate": "newData.isBoolean()"
+        },
+        "live": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9-]{1,40}$/) && root.child('popQuiz').child('quizzes').child(newData.val()).exists()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      },
+      "quizzes": {
+        ".read": "auth != null && root.child('admins').child(auth.uid).val() === true",
+        "$quizId": {
+          ".write": "auth != null && root.child('admins').child(auth.uid).val() === true && (newData.exists() || root.child('popQuiz').child('settings').child('live').val() !== $quizId)",
+          ".validate": "$quizId.matches(/^[a-z0-9-]{1,40}$/) && newData.isString() && newData.val().length <= 100000"
+        }
+      },
+      "$other": {
+        ".validate": false
+      }
+    },
     "scoreAdjustments": {
       ".read": "auth != null && auth.token.email_verified === true",
       "$id": {
