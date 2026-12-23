@@ -107,6 +107,9 @@ export function Screens({ gameId, sampleId, view }: { gameId: string; sampleId: 
   return (
     <main className="screens screens--previews">
       <header className="screens__bar">
+        <a className="screens__chip screens__home" href={href('home')} data-testid="screens-home">
+          <span aria-hidden="true">⌂</span> Home
+        </a>
         <h1 className="screens__title">Screens</h1>
         <button type="button" className="screens__chip screens__picker" popoverTarget="screens-menu" data-testid="screens-menu-button">
           <span className="screens__picked">
@@ -145,11 +148,8 @@ export function Screens({ gameId, sampleId, view }: { gameId: string; sampleId: 
           Restart
         </button>
         <span className="screens__links">
-          <a href={href('admin')} data-testid="screens-admin">
+          <a className="screens__chip" href={href('admin')} data-testid="screens-admin">
             Admin
-          </a>
-          <a href={href('home')} data-testid="screens-home">
-            Home
           </a>
         </span>
       </header>

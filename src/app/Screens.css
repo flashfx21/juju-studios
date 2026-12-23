@@ -68,6 +68,15 @@
   color: #f1f1ee;
 }
 
+/* Home leads the bar, filled so the way out is the first thing seen. */
+.screens a.screens__home {
+  border-color: #9fd0ff;
+  background: #9fd0ff;
+  color: #1b1d21;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .screens__chip[aria-current],
 .screens__sample[aria-current] {
   border-color: #ffd84d;
