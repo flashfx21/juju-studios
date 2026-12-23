@@ -1,6 +1,7 @@
 // ABOUTME: The admin page's Pop Quiz tab: switch the game on or off, choose which saved quiz is live, and add a quiz by
 // ABOUTME: pasting or choosing its file. Every quiz is checked before it can be saved; answers are never shown here.
 import { useEffect, useState } from 'react'
+import practiceQuiz from '../../packs/pop-quiz/sample.json'
 import { deleteQuiz, saveQuiz, setPopQuizSwitch, watchQuizzes } from '../engine/net/popQuiz'
 import { checkQuiz, quizzesIn, type QuizCheck } from '../games/pop-quiz/checkQuiz'
 import { ConfirmButton } from '../ui/ConfirmButton'
@@ -132,6 +133,20 @@ export function PopQuizPanel({ run }: { run: Run }) {
         <h2 className="cue-card__label admin-section__heading" id="pq-add-heading">
           Add a quiz
         </h2>
+        <p className="cue-card__text">For a rehearsal in a room, load the made-up practice quiz, save it and make it live. Put the real quiz back live before the party.</p>
+        <button
+          type="button"
+          className="admin-player__button"
+          data-testid="pq-load-practice"
+          onClick={() => {
+            const text = JSON.stringify(practiceQuiz)
+            setPasted(text)
+            setChecked(checkPasted(text))
+            setJustSaved([])
+          }}
+        >
+          Load the practice quiz
+        </button>
         <label className="cue-card__text" htmlFor="pq-file">
           Choose a quiz file
         </label>

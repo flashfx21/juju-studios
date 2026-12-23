@@ -3,8 +3,8 @@
 **Game ID:** `pop-quiz`
 **Lineup number:** 15 (14 is Fleet Hunt)
 **Repo file:** `docs/games/15-pop-quiz.md` (no quiz answers in it, so it is safe in the public repo)
-**Status:** Development (built Dec 23, 2026). Built: the quiz check, rules with tests, room views with leak tests, phone screens for players and the host, TV screens, instructions, How to play, sample screens, rooms on phones, the admin Pop Quiz tab, the on/off switch and the database rules. Checked on the Screens page in all three styles and in a live room on the local emulators. Not built: Solo play with bots (Julian, Dec 23: not needed). Not played by people yet. **Section 19 lists where the build differs from sections 1 to 18**, which are kept as written
-**How to try it:** Admin, Pop Quiz tab: save a quiz, make it live, switch it on. Then the game picker, Pop Quiz, Start a room (the host must be an admin), or pick it in tonight's lobby. Single screens: the Screens page (`#/screens`, Pop Quiz)
+**Status:** Development (built Dec 23, 2026). Built: the quiz check, rules with tests, room views with leak tests, phone screens for players and the host, TV screens, instructions, How to play, sample screens, rooms on phones, the admin Pop Quiz tab, the on/off switch and the database rules. Checked on the Screens page in all three styles and in a live room on the local emulators. Solo practice with bots added the same day, when Julian wanted to try the interface alone. Not played by people yet. **Section 19 lists where the build differs from sections 1 to 18**, which are kept as written
+**How to try it:** alone: Solo play, Pop Quiz (practice quiz, with bots), as a player or as the host (`#/playtest/pop-quiz`). In a room: Admin, Pop Quiz tab: save a quiz, make it live, switch it on. Then the game picker, Pop Quiz, Start a room (the host must be an admin), or pick it in tonight's lobby. Single screens: the Screens page (`#/screens`, Pop Quiz)
 **Players:** 2 to 10, **plus the host, who never plays**. Under 3 players (not counting the host) is practice, as in every room game
 **Length:** about 8 to 10 min at Normal pace (estimate, not playtested)
 **Modes:** Individual
@@ -247,7 +247,7 @@ The quiz file has answers and this repo is public. `packs/pop-quiz/private/` is 
 Julian's answers to section 14, and what they changed. Where this section and an earlier one disagree, this one is what the code does.
 
 **Julian's answers (Dec 23)**
-- For Christmas Day. No Solo play page and no bots: the sample screens cover every screen.
+- For Christmas Day. No Solo play page and no bots at first; later the same day he asked for a way to test the interface properly on his own, so a practice page was added (below).
 - While the game is off, nobody but an admin sees any sign of it.
 - Quiz content is for admins only. On the Pop Quiz page the host can close the room but not pass it to a player.
 - Replays count on the leaderboard.
@@ -296,6 +296,12 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - Choose a file or paste it, then Check. Each quiz found gets its own Save button, so one quiz can be saved from a file of three.
 - The tab shows titles, ids and counts, and problems in plain English. It never shows questions or answers.
 
+**Solo practice** (`Playtest.tsx`, `#/playtest/pop-quiz`)
+- The made-up sample quiz against bots on one phone, with the real clock. No room, nothing saved, and the real quiz is never used.
+- Play as **a player** (you and three bots; a Dev box stands in for the host's Next) or as **the host** (four bots answer; you read and tap Next). The role is picked at the start, not switched mid-game.
+- Two bots never miss, so hosting always ends in a tiebreaker, and so does playing with every answer right.
+- While the game is off it is for admins only, like everything else; a playtester sees Class Not In Session.
+- The Admin tab has **Load the practice quiz**, which puts the sample quiz through Check without a file, for a rehearsal in a room.
+
 **Not built**
-- Solo play with bots, and the Dev box switch for the host's view (section 12, step 6).
 - A hand-off of the host role mid-game.

@@ -61,7 +61,10 @@ const ACTIONS: Record<string, PickAction[]> = {
     { label: 'Play solo', page: 'chainword' },
     { label: 'Start a room', page: 'chainword-together' },
   ],
-  'pop-quiz': [{ label: 'Start a room', page: 'pop-quiz-together' }],
+  'pop-quiz': [
+    { label: 'Practice solo', page: 'pop-quiz' },
+    { label: 'Start a room', page: 'pop-quiz-together' },
+  ],
 }
 
 export function pickActions(gameId: string): PickAction[] {
