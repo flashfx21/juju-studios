@@ -1,7 +1,7 @@
 # Zero In
 
 **Game ID:** `zero-in` (was `closest-without-going-over`, working title Closest Without Going Over)  
-**Status:** Development (rules final Nov 16, 2026). Launch phase 3. Built Nov 16: rules and tests, the question pack (`packs/zero-in/questions.json`: 119 questions since Dec 23, each answer checked against a web source or computed, not yet reviewed by Julian), phone screens, a solo playtest with bots, and rooms on phones with bots and End game. TV screens built Nov 16 for rooms shown at `#/tv` (question with lock lights, final intro card, ring reveal with points and totals, climb reveal, final standings); no Claude Design screens yet, so the look is extrapolated from the shared TV pieces. Instructions on the TV before the game built Nov 17. Pause overlay waits for pause in rooms  
+**Status:** Development (rules final Nov 16, 2026). Launch phase 3. Built Nov 16: rules and tests, the question pack (`packs/zero-in/questions.json`: 104 questions since Dec 24, each answer checked against a web source or computed, not yet reviewed by Julian), phone screens, a solo playtest with bots, and rooms on phones with bots and End game. TV screens built Nov 16 for rooms shown at `#/tv` (question with lock lights, final intro card, ring reveal with points and totals, climb reveal, final standings); no Claude Design screens yet, so the look is extrapolated from the shared TV pieces. Instructions on the TV before the game built Nov 17. Pause overlay waits for pause in rooms  
 **Players:** 3 to 10  
 **Length:** about 10 min at 10 rounds (estimate, not playtested)  
 **Modes:** Individual
@@ -102,7 +102,7 @@ Rules for writing:
 - keep answers under 10 rare (they make exact hits too easy)
 
 No repeats within a game; the least-played questions are drawn first.
-Pack plan: start with the 32-question test pack below; grow to about 90 (30 per lane) before the first real game night (estimate). Nov 21: the pack holds 87 (27 price, 30 year, 30 number); the questions past the first 32 are listed only in the pack file. Dec 23: 119 (27 price, 46 year, 46 number) after 16 more years and 16 distances from Julian's notes; city-to-city distances are straight-line miles between city centers, rounded to the nearest 10, and the prompt says "in a straight line". Price Tag is the thin lane and feeds the final round.
+Pack plan: start with the 32-question test pack below; grow to about 90 (30 per lane) before the first real game night (estimate). Nov 21: the pack holds 87 (27 price, 30 year, 30 number); the questions past the first 32 are listed only in the pack file. Dec 23: 119 (27 price, 46 year, 46 number) after 16 more years and 16 distances from Julian's notes; city-to-city distances are straight-line miles between city centers, rounded to the nearest 10, and the prompt says "in a straight line". Dec 24: 104 (27 price, 43 year, 34 number) after a fun check removed 15 (11 too well known or too narrow, four of the eight city-to-city distances; ids in `packs/zero-in/README.md`). Price Tag is the thin lane and feeds the final round.
 
 ## Engine note: Pace sweep (done Nov 16)
 Done: `src/engine/pace.ts` holds the names and labels; Pin Drop, Dial It In, Sketch Showdown and Don't Jinx It use it, each with its own seconds. Chainword's clock isn't a host setting, so it has no Pace. The original note:
@@ -158,6 +158,7 @@ Style note: break from Claude Design's defaults (no colored accent borders, no p
 8. Final: your finishing place
 
 ## Starter test pack (32, Claude draft; answers checked against web sources Nov 21, 2026)
+Seven of these left the pack Dec 24 after a fun check: 16, 17, 22, 23, 29, 30 and 32.
 | # | Lane | Topic | Question | Answer | Check against |
 |---|---|---|---|---|---|
 | 1 | Price | Tech | Original Apple Macintosh at launch, 1984 | $2,495 | Apple 1984 launch materials |

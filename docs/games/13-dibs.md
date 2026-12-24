@@ -62,7 +62,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
   - The pack gains one field, `round_type` (letter, first name, last name, any).
   - Drafted content: first names Michael, Chris, Jennifer, James, Will, Elizabeth, George, David, Emma, Tom, Kevin, Mary. Last names Jackson, Smith, Williams, Johnson, Jones, Brown, Washington, Lee, Davis, King, Scott, Taylor. Any letter animal groups: Sharks, Bears, Snakes, Monkeys and apes, Big cats, Whales and dolphins.
   - Watch at playtest: Big cats and Bears are short lists, so a 10-player game could run out of answers.
-  - If the answer is no, the name categories and the six animal groups are dropped; DB-041 to DB-045 stay either way.
+  - If the answer is no, the name categories and the six animal groups are dropped; DB-041 to DB-044 stay either way.
 
 ## Rules text (instructions screen)
 **How to play**
@@ -148,11 +148,11 @@ Reports a finishing order only: by points, then round wins, then shared places. 
 ## Content pack
 - **Format:** `packs/dibs/categories.json`, each category with id, name and tag (JSON like the other packs in this repo).
 - **Tags:** Family or Adult. Adult means grown-up topics, never explicit. The suite is played with ages 8 and up.
-- **Writing rule:** a category needs answers for at least 15 of the 20 letters. All 45 pass (40 starters checked Nov 16, 2026, five more Dec 23: `packs/dibs/letter-check.md`); the lowest is Bills you pay at 18.
-- **Launch:** 45 categories for playtests. Don't mark the game Playable until there are about 100, since a night shouldn't repeat a category.
+- **Writing rule:** a category needs answers for at least 15 of the 20 letters. All 42 pass (starters checked Nov 16, 2026, five more Dec 23, seven rewordings Dec 24: `packs/dibs/letter-check.md`); the lowest is 19.
+- **Launch:** 42 categories for playtests (Dec 24: three cut and seven phrase categories reworded after a fun check; cut ids DB-032, DB-038 and DB-045 are not reused). Don't mark the game Playable until there are about 100, since a night shouldn't repeat a category.
 - No category repeats within a night, across games.
 
-### Starter list (40)
+### Starter list (38)
 | ID | Category | Tag |
 |---|---|---|
 | DB-001 | Cartoons | Family |
@@ -180,30 +180,27 @@ Reports a finishing order only: by points, then round wins, then shared places. 
 | DB-023 | Countries | Family |
 | DB-024 | TV shows | Family |
 | DB-025 | Things in a classroom | Family |
-| DB-026 | Things you do on a snow day | Family |
+| DB-026 | Things you see in winter | Family |
 | DB-027 | Famous people | Family |
 | DB-028 | Things at a wedding | Family |
 | DB-029 | Drinks at a bar | Adult |
-| DB-030 | Bad first-date moves | Adult |
+| DB-030 | Places to go on a date | Adult |
 | DB-031 | Things that cost too much | Adult |
-| DB-032 | Bills you pay | Adult |
 | DB-033 | Things in a medicine cabinet | Adult |
-| DB-034 | Signs you're getting old | Adult |
-| DB-035 | Things said in a work meeting | Adult |
-| DB-036 | Reasons to leave a party early | Adult |
+| DB-034 | Things in a grandparent's house | Adult |
+| DB-035 | Things in an office | Adult |
+| DB-036 | Things at a house party | Adult |
 | DB-037 | Things at a hardware store | Adult |
-| DB-038 | Shows to binge | Adult |
-| DB-039 | Excuses to skip the gym | Adult |
-| DB-040 | Things in a group chat | Adult |
+| DB-039 | Things at a gym | Adult |
+| DB-040 | Apps on a phone | Adult |
 
-### Added Dec 23 (5, from Julian's notes: cars, animals, colors)
+### Added Dec 23 (4 kept, from Julian's notes: cars, animals, colors)
 | ID | Category | Tag |
 |---|---|---|
 | DB-041 | Cars (makes or models) | Family |
 | DB-042 | Colors (shades count) | Family |
 | DB-043 | Dog breeds | Family |
 | DB-044 | Birds | Family |
-| DB-045 | Fish | Family |
 
 ## Screens for Claude Design
 Canvas sizes from `docs/design/components.md`: TV 1280x720, phone 390x844. Phones portrait-first; TV text readable from the couch. Original look: no Scattergories branding and no 20-sided letter die. Keep the suite ban list (no colored accent borders, no soft-shadow rounded cards, no close-cousin palettes, no pastel or purple gradients, no emoji icons). Color is never the only identifier; pair player color with initials or name.
@@ -272,7 +269,7 @@ Don't Jinx It is cooperative clue-giving where matching words destroy each other
 2. **2 players (decided Nov 16):** the author votes at 2 players, so a challenge only wins by agreement (a tie keeps the answer). Minimum is 2; a 2-player game is practice and isn't saved.
 3. **Playtest numbers:** race timer, challenge window, vote time, the challenge allowances and failed-challenge costs of both modes (rule 10), point values.
 4. **Taken speed:** does the phone-to-host-to-phone round trip feel instant on the free Firebase plan?
-5. **Pack size:** grow from 45 to about 100 before Playable; check each new category against the 15-of-20-letters rule. Open from the check: six phrase categories (snow day, first dates, getting old, work meetings, leaving parties, skipping the gym) let any letter through by rewording, and Shows to binge overlaps TV shows.
+5. **Pack size:** grow from 42 to about 100 before Playable; check each new category against the 15-of-20-letters rule, and write categories that ask for things or places, not phrases.
 6. **Look and brand:** palette, type and the letter-drop moment are open for Visual design.
 
 ## Naming and IP

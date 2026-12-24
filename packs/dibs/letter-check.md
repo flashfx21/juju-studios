@@ -2,7 +2,7 @@
 
 Each category against the writing rule: answers for at least 15 of the 20 letters (A to Z without Q, U, V, X, Y and Z). Checked Nov 16, 2026 by finding one plain answer per letter from general knowledge, not from a source. The group still judges every answer in play.
 
-**Result: all 45 pass.** The lowest is DB-032 Bills you pay at 18.
+**Result: all 42 pass.** The lowest is 19 (six categories).
 
 | ID | Category | Letters | Thin letters (best answer found) |
 |---|---|---|---|
@@ -31,29 +31,26 @@ Each category against the writing rule: answers for at least 15 of the 20 letter
 | DB-023 | Countries | 20 | W (Wales, not a sovereign country; the group decides) |
 | DB-024 | TV shows | 20 | |
 | DB-025 | Things in a classroom | 20 | J (juice box) |
-| DB-026 | Things you do on a snow day | 20 | K (knit) |
+| DB-026 | Things you see in winter | 20 | N (nutcracker) |
 | DB-027 | Famous people | 20 | |
 | DB-028 | Things at a wedding | 20 | E (entrance), J (jewelry) |
 | DB-029 | Drinks at a bar | 20 | |
-| DB-030 | Bad first-date moves | 20 | |
+| DB-030 | Places to go on a date | 20 | J (jazz club) |
 | DB-031 | Things that cost too much | 19 | K (none plain) |
-| DB-032 | Bills you pay | 18 | J, K (none) |
 | DB-033 | Things in a medicine cabinet | 19 | J (none plain), K (Kleenex) |
-| DB-034 | Signs you're getting old | 20 | |
-| DB-035 | Things said in a work meeting | 20 | |
-| DB-036 | Reasons to leave a party early | 20 | |
+| DB-034 | Things in a grandparent's house | 20 | I (ironing board), O (ottoman) |
+| DB-035 | Things in an office | 20 | G (garbage can), J (jump drive) |
+| DB-036 | Things at a house party | 20 | E (eggnog), O (olives) |
 | DB-037 | Things at a hardware store | 20 | |
-| DB-038 | Shows to binge | 20 | |
-| DB-039 | Excuses to skip the gym | 20 | |
-| DB-040 | Things in a group chat | 20 | |
+| DB-039 | Things at a gym | 19 | N (none plain), H (hand weights), I (incline bench), O (Olympic bar) |
+| DB-040 | Apps on a phone | 19 | J (none plain), H (Hulu), K (Kindle) |
 | DB-041 | Cars (makes or models) | 20 | E (Escalade, Edsel), O (Oldsmobile, Odyssey), W (Wrangler) |
 | DB-042 | Colors (shades count) | 20 | D (denim), H (hot pink, hazel), N (navy) |
 | DB-043 | Dog breeds | 20 | K (Komondor, Keeshond), O (Old English sheepdog) |
 | DB-044 | Birds | 20 | I (ibis), N (nightingale, nuthatch) |
-| DB-045 | Fish | 19 | I (none plain), J (John Dory), N (needlefish), O (oarfish) |
 
 ## Beyond the rule
 
-- **Phrase categories are too loose.** DB-026 Things you do on a snow day, DB-030 Bad first-date moves, DB-034 Signs you're getting old, DB-035 Things said in a work meeting, DB-036 Reasons to leave a party early and DB-039 Excuses to skip the gym take whole phrases, so any letter works by rewording ("Getting tired", "Taking a nap"). They pass the rule easily, but the letter barely constrains them, and they invite padding challenges.
-- **DB-041 to DB-045 (added and checked Dec 23, 2026, the same way) overlap two starters.** Dog breeds, Birds and Fish answers all fit DB-003 Animals, and most Cars answers fit DB-012 Things with wheels. Fish is the thinnest of the five: four letters lean on fish most players will not know.
-- **DB-038 Shows to binge overlaps DB-024 TV shows.** Most answers fit both. A night that deals both repeats itself.
+- **Phrase categories were reworded (Dec 24, 2026).** Seven categories took whole phrases, so any letter worked by rewording and the letter barely constrained them. Each kept its id and theme and now asks for things or places: DB-026, DB-030, DB-034, DB-035, DB-036, DB-039, DB-040. Checked the same way that day.
+- **Three categories were cut (Dec 24, 2026).** DB-032 Bills you pay (the thinnest, 18 letters), DB-038 Shows to binge (most answers also fit DB-024 TV shows) and DB-045 Fish (four letters leaned on fish most players will not know). Their ids are not reused.
+- **DB-041 to DB-044 (added and checked Dec 23, 2026, the same way) overlap two starters.** Dog breeds and Birds answers fit DB-003 Animals, and most Cars answers fit DB-012 Things with wheels.

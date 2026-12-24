@@ -127,7 +127,7 @@
     },
     {
       "id": "DB-026",
-      "name": "Things you do on a snow day",
+      "name": "Things you see in winter",
       "tag": "family"
     },
     {
@@ -147,17 +147,12 @@
     },
     {
       "id": "DB-030",
-      "name": "Bad first-date moves",
+      "name": "Places to go on a date",
       "tag": "adult"
     },
     {
       "id": "DB-031",
       "name": "Things that cost too much",
-      "tag": "adult"
-    },
-    {
-      "id": "DB-032",
-      "name": "Bills you pay",
       "tag": "adult"
     },
     {
@@ -167,17 +162,17 @@
     },
     {
       "id": "DB-034",
-      "name": "Signs you're getting old",
+      "name": "Things in a grandparent's house",
       "tag": "adult"
     },
     {
       "id": "DB-035",
-      "name": "Things said in a work meeting",
+      "name": "Things in an office",
       "tag": "adult"
     },
     {
       "id": "DB-036",
-      "name": "Reasons to leave a party early",
+      "name": "Things at a house party",
       "tag": "adult"
     },
     {
@@ -186,18 +181,13 @@
       "tag": "adult"
     },
     {
-      "id": "DB-038",
-      "name": "Shows to binge",
-      "tag": "adult"
-    },
-    {
       "id": "DB-039",
-      "name": "Excuses to skip the gym",
+      "name": "Things at a gym",
       "tag": "adult"
     },
     {
       "id": "DB-040",
-      "name": "Things in a group chat",
+      "name": "Apps on a phone",
       "tag": "adult"
     },
     {
@@ -218,11 +208,6 @@
     {
       "id": "DB-044",
       "name": "Birds",
-      "tag": "family"
-    },
-    {
-      "id": "DB-045",
-      "name": "Fish",
       "tag": "family"
     }
   ]
