@@ -115,6 +115,7 @@
 - 2026-12-23: **A host who does not play**: `hostPlays={false}` on `RoomPage` (Leave room can only close), `WaitingRoom` (host left out of the count and of `onStart`), `PracticeNote` and `TvInstructions` (host listed last, marked Host). `WaitingRoom` also takes `blocked`, shown to the host in place of Start game.
 
 ## Preferences
+- **Julian plays these games, so shield him from answers (2026-12-24).** His pick: reporting only, no file changes. Never print an answer, a hidden word, a drawing clue or a photo's place in a report, doc, test or commit message; name items by id and verdict. Applies to Zero In, Chainword, Pin Drop, Sketch Showdown, Don't Jinx It and Pop Quiz. Answer checks are two independent web checks, not his review; disagreements go to him by id. Items that fail a fun-factor audit are shown to him first (keep, reword or cut, by id) and nothing changes until he approves.
 - Julian wants each step explained briefly as we go (relearning mode).
 - Julian prefers getting to visible UI early rather than waiting on backend decisions.
 - When he wants a long run of work, Julian prefers the questions asked up front in one sidebar so the work can then flow without interruption (2026-12-13).

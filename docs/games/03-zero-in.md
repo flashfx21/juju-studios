@@ -19,7 +19,7 @@ Guess a price, year or number. Closest guess wins, over or under. The final roun
 - The host taps Next to move on, like the other games
 - Timer is a host setting called Pace
 - Bots for solo testing: yes
-- Original question pack. Claude drafts, Julian checks the answers. Start with the 32-question test pack and grow it
+- Original question pack. Claude drafts; each answer gets two independent web checks, since Julian plays and does not read the answers (Dec 24). Start with the 32-question test pack and grow it
 - Reports a finishing order only; the engine handles leaderboard points
 - Fits the retro game show lobby style
 
