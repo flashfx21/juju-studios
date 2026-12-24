@@ -199,6 +199,31 @@
       "id": "DB-040",
       "name": "Things in a group chat",
       "tag": "adult"
+    },
+    {
+      "id": "DB-041",
+      "name": "Cars (makes or models)",
+      "tag": "family"
+    },
+    {
+      "id": "DB-042",
+      "name": "Colors (shades count)",
+      "tag": "family"
+    },
+    {
+      "id": "DB-043",
+      "name": "Dog breeds",
+      "tag": "family"
+    },
+    {
+      "id": "DB-044",
+      "name": "Birds",
+      "tag": "family"
+    },
+    {
+      "id": "DB-045",
+      "name": "Fish",
+      "tag": "family"
     }
   ]
 }

@@ -55,8 +55,14 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 17. **Tiebreaker at the end:** most round wins (rounds where you had the first valid answer). Still tied: they share the place (the engine splits the points).
 18. **Reveal moment:** when someone bounced off a "Taken," the reveal names it: "Rugrats: KaliBear, 3 s before Juju." The secret holds during the race; this is the payoff after.
 
-## Waiting on Julian (Dec 13)
-- Nothing open.
+## Waiting on Julian (Dec 23)
+- **No Letter rounds (proposed, not built).** Julian's Dec 23 notes ask for "Name a famous ___" categories with a first name or a last name given. A letter on top of a given name leaves too few answers, and narrow animal groups (sharks, bears) cannot cover 15 letters. The proposal: a category can be marked No Letter. The category appears, then the given name (or "Any letter") drops in place of the letter, and the race starts. Taken, scoring and challenges stay the same.
+  - Name rounds: type the full name. The phone checks that the given name is in the right spot (first or last) and that there is at least one more word. The bounce reads "Must be a Michael" in place of "Must start with R".
+  - Deal again deals another name in a name round, or another category in an Any letter round.
+  - The pack gains one field, `round_type` (letter, first name, last name, any).
+  - Drafted content: first names Michael, Chris, Jennifer, James, Will, Elizabeth, George, David, Emma, Tom, Kevin, Mary. Last names Jackson, Smith, Williams, Johnson, Jones, Brown, Washington, Lee, Davis, King, Scott, Taylor. Any letter animal groups: Sharks, Bears, Snakes, Monkeys and apes, Big cats, Whales and dolphins.
+  - Watch at playtest: Big cats and Bears are short lists, so a 10-player game could run out of answers.
+  - If the answer is no, the name categories and the six animal groups are dropped; DB-041 to DB-045 stay either way.
 
 ## Rules text (instructions screen)
 **How to play**
@@ -142,8 +148,8 @@ Reports a finishing order only: by points, then round wins, then shared places. 
 ## Content pack
 - **Format:** `packs/dibs/categories.json`, each category with id, name and tag (JSON like the other packs in this repo).
 - **Tags:** Family or Adult. Adult means grown-up topics, never explicit. The suite is played with ages 8 and up.
-- **Writing rule:** a category needs answers for at least 15 of the 20 letters. All 40 starters pass (checked Nov 16, 2026: `packs/dibs/letter-check.md`); the lowest is Bills you pay at 18.
-- **Launch:** 40 categories for playtests. Don't mark the game Playable until there are about 100, since a night shouldn't repeat a category.
+- **Writing rule:** a category needs answers for at least 15 of the 20 letters. All 45 pass (40 starters checked Nov 16, 2026, five more Dec 23: `packs/dibs/letter-check.md`); the lowest is Bills you pay at 18.
+- **Launch:** 45 categories for playtests. Don't mark the game Playable until there are about 100, since a night shouldn't repeat a category.
 - No category repeats within a night, across games.
 
 ### Starter list (40)
@@ -189,6 +195,15 @@ Reports a finishing order only: by points, then round wins, then shared places. 
 | DB-038 | Shows to binge | Adult |
 | DB-039 | Excuses to skip the gym | Adult |
 | DB-040 | Things in a group chat | Adult |
+
+### Added Dec 23 (5, from Julian's notes: cars, animals, colors)
+| ID | Category | Tag |
+|---|---|---|
+| DB-041 | Cars (makes or models) | Family |
+| DB-042 | Colors (shades count) | Family |
+| DB-043 | Dog breeds | Family |
+| DB-044 | Birds | Family |
+| DB-045 | Fish | Family |
 
 ## Screens for Claude Design
 Canvas sizes from `docs/design/components.md`: TV 1280x720, phone 390x844. Phones portrait-first; TV text readable from the couch. Original look: no Scattergories branding and no 20-sided letter die. Keep the suite ban list (no colored accent borders, no soft-shadow rounded cards, no close-cousin palettes, no pastel or purple gradients, no emoji icons). Color is never the only identifier; pair player color with initials or name.
@@ -257,7 +272,7 @@ Don't Jinx It is cooperative clue-giving where matching words destroy each other
 2. **2 players (decided Nov 16):** the author votes at 2 players, so a challenge only wins by agreement (a tie keeps the answer). Minimum is 2; a 2-player game is practice and isn't saved.
 3. **Playtest numbers:** race timer, challenge window, vote time, the challenge allowances and failed-challenge costs of both modes (rule 10), point values.
 4. **Taken speed:** does the phone-to-host-to-phone round trip feel instant on the free Firebase plan?
-5. **Pack size:** grow from 40 to about 100 before Playable; check each new category against the 15-of-20-letters rule. Open from the check: six phrase categories (snow day, first dates, getting old, work meetings, leaving parties, skipping the gym) let any letter through by rewording, and Shows to binge overlaps TV shows.
+5. **Pack size:** grow from 45 to about 100 before Playable; check each new category against the 15-of-20-letters rule. Open from the check: six phrase categories (snow day, first dates, getting old, work meetings, leaving parties, skipping the gym) let any letter through by rewording, and Shows to binge overlaps TV shows.
 6. **Look and brand:** palette, type and the letter-drop moment are open for Visual design.
 
 ## Naming and IP

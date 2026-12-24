@@ -1,8 +1,8 @@
 # Dibs letter check
 
-Each starter category against the writing rule: answers for at least 15 of the 20 letters (A to Z without Q, U, V, X, Y and Z). Checked Nov 16, 2026 by finding one plain answer per letter from general knowledge, not from a source. The group still judges every answer in play.
+Each category against the writing rule: answers for at least 15 of the 20 letters (A to Z without Q, U, V, X, Y and Z). Checked Nov 16, 2026 by finding one plain answer per letter from general knowledge, not from a source. The group still judges every answer in play.
 
-**Result: all 40 pass.** The lowest is DB-032 Bills you pay at 18.
+**Result: all 45 pass.** The lowest is DB-032 Bills you pay at 18.
 
 | ID | Category | Letters | Thin letters (best answer found) |
 |---|---|---|---|
@@ -46,8 +46,14 @@ Each starter category against the writing rule: answers for at least 15 of the 2
 | DB-038 | Shows to binge | 20 | |
 | DB-039 | Excuses to skip the gym | 20 | |
 | DB-040 | Things in a group chat | 20 | |
+| DB-041 | Cars (makes or models) | 20 | E (Escalade, Edsel), O (Oldsmobile, Odyssey), W (Wrangler) |
+| DB-042 | Colors (shades count) | 20 | D (denim), H (hot pink, hazel), N (navy) |
+| DB-043 | Dog breeds | 20 | K (Komondor, Keeshond), O (Old English sheepdog) |
+| DB-044 | Birds | 20 | I (ibis), N (nightingale, nuthatch) |
+| DB-045 | Fish | 19 | I (none plain), J (John Dory), N (needlefish), O (oarfish) |
 
 ## Beyond the rule
 
 - **Phrase categories are too loose.** DB-026 Things you do on a snow day, DB-030 Bad first-date moves, DB-034 Signs you're getting old, DB-035 Things said in a work meeting, DB-036 Reasons to leave a party early and DB-039 Excuses to skip the gym take whole phrases, so any letter works by rewording ("Getting tired", "Taking a nap"). They pass the rule easily, but the letter barely constrains them, and they invite padding challenges.
+- **DB-041 to DB-045 (added and checked Dec 23, 2026, the same way) overlap two starters.** Dog breeds, Birds and Fish answers all fit DB-003 Animals, and most Cars answers fit DB-012 Things with wheels. Fish is the thinnest of the five: four letters lean on fish most players will not know.
 - **DB-038 Shows to binge overlaps DB-024 TV shows.** Most answers fit both. A night that deals both repeats itself.

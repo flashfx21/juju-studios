@@ -106,7 +106,7 @@ describe('setup', () => {
     const first = newGame({ rounds: 10 })
     const recent = first.rounds.map((r) => r.question.id)
     const next = rules.setup(PLAYERS, { ...DEFAULT_SETTINGS, rounds: 10 }, ctx('7', recent))
-    // 87 questions, 10 asked: the next 10 regular rounds can all be fresh; the final comes from the price questions of 10 or more.
+    // Over 100 questions, 10 asked: the next 10 regular rounds can all be fresh; the final comes from the price questions of 10 or more.
     const repeats = next.rounds.filter((r) => !r.final && recent.includes(r.question.id))
     expect(repeats).toHaveLength(0)
   })
