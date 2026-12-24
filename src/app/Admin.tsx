@@ -1,4 +1,4 @@
-// ABOUTME: The admin page (#/admin): your style, then tabs for players (profiles, who hosts, who playtests, admins, points), scores, games, rooms and Pop Quiz.
+// ABOUTME: The admin page (#/admin): your style, then tabs for players (profiles, who hosts, who playtests, admins, points), scores, games (on or off, and saved games), rooms and Pop Quiz.
 // ABOUTME: Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { standings } from '../engine/leaderboard'
@@ -14,6 +14,7 @@ import {
   watchPlayers,
   type OpenRoom,
 } from '../engine/net/admin'
+import { setGameOff } from '../engine/net/gameSwitches'
 import { saveProfile, type Profile } from '../engine/net/profiles'
 import { LOBBY } from '../engine/net/rooms'
 import { addScoreAdjustment, resetEveryonesScores, resetPlayerScores, watchScores, type Scores } from '../engine/net/scores'
@@ -34,6 +35,7 @@ import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
 import { PopQuizPanel } from './AdminPopQuiz'
+import { useGamesOff } from './useClosedGames'
 import { href } from './useHashRoute'
 import { useMe } from './useMe'
 import { useProfileDraft } from './useProfileDraft'
@@ -87,6 +89,8 @@ interface AdminData {
 
 /** Runs an admin change, turning a failure into a message on the page. */
 /** Runs an admin change; true when it saved. A failure shows at the top of the page. */
+const POP_QUIZ = 'pop-quiz'
+
 type Run = (action: () => Promise<void>, failure: string) => Promise<boolean>
 
 function gameTitle(id: string): string {
@@ -440,10 +444,54 @@ function ScoresPanel({ data, run }: { data: AdminData; run: Run }) {
 
 // ---------- Games ----------
 
+/** One switch per game: off takes the game out of the picker, the vote, tonight's lobby, How to play and Solo play for everyone. */
+function GameSwitches({ run }: { run: Run }) {
+  const off = useGamesOff()
+  const games = LINEUP.filter((game) => game.id !== POP_QUIZ)
+  return (
+    <section className="admin-section" aria-labelledby="admin-switches-heading">
+      <h2 className="cue-card__label admin-section__heading" id="admin-switches-heading">
+        Games in the lobby
+      </h2>
+      <p className="cue-card__text">
+        Switch a game off and nobody sees it in the picker, the vote, tonight's lobby, How to play or Solo play. Nothing is deleted: its saved games and
+        scores stay, and a game already running carries on. Pop Quiz has its own tab.
+      </p>
+      <p className="cue-card__text" role="status" data-testid="admin-switches-count">
+        {games.length - games.filter((game) => off.has(game.id)).length} of {games.length} on
+      </p>
+      <ul className="admin-list" aria-label="Games, in lineup order" data-testid="admin-switches">
+        {games.map((game) => {
+          const on = !off.has(game.id)
+          return (
+            <li key={game.id} className="admin-list__row">
+              <span className="admin-list__main">
+                {game.number} {game.title}
+              </span>
+              <button
+                type="button"
+                className="admin-player__button"
+                aria-pressed={on}
+                aria-label={`${game.title}: ${on ? 'on, tap to turn off' : 'off, tap to turn on'}`}
+                data-testid={`admin-switch-${game.id}`}
+                onClick={() => void run(() => setGameOff(game.id, on), "The switch didn't change")}
+              >
+                {on ? 'On: tap to turn off' : 'Off: tap to turn on'}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
 function GamesPanel({ data, run }: { data: AdminData; run: Run }) {
   const games = [...(data.scores?.games ?? [])].sort((a, b) => b.at - a.at)
   return (
     <>
+      <GameSwitches run={run} />
+      <h2 className="cue-card__label admin-section__heading">Saved games</h2>
       <p className="cue-card__text">Every saved game, newest first. Delete a bad or test game and it stops counting on the leaderboard.</p>
       {games.length === 0 ? (
         <p className="cue-card__text">No saved games yet.</p>

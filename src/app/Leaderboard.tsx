@@ -16,7 +16,7 @@ import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import '../ui/PhoneForm.css'
 import { PlayerBadge } from './PlayerBadge'
 import { goBack, href } from './useHashRoute'
-import { useHiddenGames } from './useClosedGames'
+import { useSecretGames } from './useClosedGames'
 import { useMe } from './useMe'
 import './Leaderboard.css'
 
@@ -88,7 +88,7 @@ function Board({ uid }: { uid: string }) {
   const [problem, setProblem] = useState('')
   const [game, setGame] = useState('all')
   const [sort, setSort] = useState<LeaderboardSort>('total')
-  const hidden = useHiddenGames()
+  const hidden = useSecretGames()
 
   useEffect(() => {
     const failed = (error: Error) => {
