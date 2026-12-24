@@ -5,7 +5,7 @@ import type { HowToPlay } from '../types'
 import { PACE_SECONDS } from './paceSeconds'
 
 export const howToPlay: HowToPlay = {
-  intro: 'A category, then a letter. Race to claim an answer that fits. First claim keeps it.',
+  intro: 'A category and a letter. Race to claim an answer. Once it is claimed, nobody else can have it.',
   needs: ["Every phone shows the category, the letter and the answers. The host's phone runs the game."],
   steps: [
     'A category appears, then a letter.',

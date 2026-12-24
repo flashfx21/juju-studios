@@ -18,8 +18,57 @@
 .how-to-play__intro {
   margin: 0;
   padding: 0 4px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--color-text-strong);
+}
+
+/* The full rules stay folded under the premise until someone asks for them. */
+.how-to-play__rules {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.how-to-play__rules[open] > .how-to-play__rules-toggle {
+  margin-bottom: 16px;
+}
+
+.how-to-play__rules > .how-to-play__card + .how-to-play__card {
+  margin-top: 16px;
+}
+
+.how-to-play__rules-toggle {
+  min-height: 48px;
+  padding: 0 4px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-family: var(--font-label);
   font-size: 18px;
-  line-height: 1.4;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-text-strong);
+  list-style: none;
+}
+
+.how-to-play__rules-toggle::-webkit-details-marker {
+  display: none;
+}
+
+.how-to-play__rules-toggle::before {
+  content: '+';
+  width: 1ch;
+}
+
+.how-to-play__rules[open] > .how-to-play__rules-toggle::before {
+  content: '-';
+}
+
+.how-to-play__rules-toggle:focus-visible {
+  outline: 3px solid var(--color-text-strong);
+  outline-offset: 2px;
 }
 
 .how-to-play__list {

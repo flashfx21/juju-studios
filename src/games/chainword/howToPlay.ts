@@ -3,7 +3,7 @@
 import type { HowToPlay } from '../types'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Race through a chain of hidden words. Fewest guesses wins.',
+  intro: 'Crack a chain of hidden words. Fewest guesses wins.',
   needs: [
     'Everyone guesses on their own phone. The TV shows colored squares and counts, never letters.',
     'No TV? Every phone shows your place and how many have finished.',

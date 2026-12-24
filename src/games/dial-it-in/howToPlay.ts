@@ -3,7 +3,7 @@
 import type { HowToPlay } from '../types'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Two opposites, one hidden number. One player gives a clue, and everyone guesses where it lands.',
+  intro: 'A hidden spot between two opposites. One player gives a clue. Everyone else guesses where it lands.',
   needs: [
     'Everyone guesses on their own phone, so the loudest person never decides.',
     "No TV? Every phone shows the card, and the host's phone runs the game.",

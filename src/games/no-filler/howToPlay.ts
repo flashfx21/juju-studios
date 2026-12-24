@@ -3,7 +3,7 @@
 import type { HowToPlay } from '../types'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Name 3 things in the category before time runs out, with no um, uh, er or like.',
+  intro: 'Name 3 things out loud before time runs out. No um, uh, er or like.',
   needs: [
     'The TV shows the card, the clock and the scores. No TV? The card and the scores are on every phone too.',
     "You speak out loud. Phones pick the card and take the votes. The host's phone runs the game.",

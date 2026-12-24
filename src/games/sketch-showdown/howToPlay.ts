@@ -3,7 +3,7 @@
 import type { HowToPlay } from '../types'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Two teams, one clue, two drawers. First team to guess it wins the round.',
+  intro: 'Two teams, one clue. Each team has a drawer. First team to guess it wins the round.',
   needs: [
     "Drawers draw on their phone. Guessers watch their own drawer's sketch live on theirs and type guesses.",
     'Sit with your team, away from the other team.',

@@ -5,7 +5,7 @@ import type { HowToPlay } from '../types'
 import { PACE_SECONDS } from './paceSeconds'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Guess a price, a year or a number. The closest guess wins the round, over or under. The final round flips it: don\'t go over.',
+  intro: "Guess a price, a year or a number. Closest wins. In the last round, don't go over.",
   needs: [
     'The TV shows the question and the reveal. Your phone is your private guess.',
     "No TV? Every phone shows the question, and the host's phone runs the game.",

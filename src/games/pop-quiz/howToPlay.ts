@@ -5,7 +5,7 @@ import type { HowToPlay } from '../types'
 import { PACE_SECONDS } from './paceSeconds'
 
 export const howToPlay: HowToPlay = {
-  intro: 'Everyone takes the same quiz on their own phone, each with the questions in a different order. Most right answers wins.',
+  intro: 'One quiz, one clock, everyone on their own phone. Most right answers wins.',
   needs: [
     'Your phone has the whole quiz. The TV shows the clock, then the answers.',
     'The host runs the quiz from their phone and shows the answers. The host does not play.',

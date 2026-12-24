@@ -3,7 +3,7 @@
 import type { HowToPlay } from '../types'
 
 export const howToPlay: HowToPlay = {
-  intro: 'One player guesses a mystery word. Everyone else gives a one-word clue, and matching clues cancel out.',
+  intro: 'One player guesses a mystery word from one-word clues. Give the same clue as someone else and both are wiped.',
   needs: [
     'Everyone plays on their own phone. The guesser sees only the clues that survive.',
     "No TV? The host's phone runs the game.",

@@ -5,7 +5,7 @@ import type { HowToPlay } from '../types'
 import { PACE_SECONDS } from './paceSeconds'
 
 export const howToPlay: HowToPlay = {
-  intro: 'A photo of a real place appears. Drop your pin where you think it is. Closest wins.',
+  intro: 'A photo of a real place. Drop your pin on the map. Closest wins.',
   needs: [
     'The TV shows the photo. Your phone shows a world map.',
     "No TV? Every phone shows the photo above the map, and the host's phone runs the game.",

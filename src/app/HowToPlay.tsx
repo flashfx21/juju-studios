@@ -18,27 +18,32 @@ const SECTIONS: { key: 'needs' | 'steps' | 'scoring' | 'goodToKnow' | 'hostPicks
   { key: 'hostPicks', heading: 'The host picks' },
 ]
 
-/** The intro and every section of a game's page. Section headings sit one level under the page title. */
+/** The game's premise, then every section of its page folded under "Full rules". Section headings sit one level under the page title. */
 function HowToPlayWords({ page, gameId, Heading }: { page: HowToPlayPage; gameId: string; Heading: 'h2' | 'h3' }) {
   return (
     <>
-      <p className="how-to-play__intro">{page.words.intro}</p>
-      {SECTIONS.map(({ key, heading }) => {
-        const lines = page.words[key]
-        const List = key === 'steps' ? 'ol' : 'ul'
-        return (
-          <section key={key} className="cue-card how-to-play__card" aria-labelledby={`htp-${gameId}-${key}`}>
-            <Heading className="cue-card__label" id={`htp-${gameId}-${key}`}>
-              {heading}
-            </Heading>
-            <List className="how-to-play__list">
-              {lines.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </List>
-          </section>
-        )
-      })}
+      <p className="how-to-play__intro" data-testid={`how-to-play-premise-${gameId}`}>
+        {page.words.intro}
+      </p>
+      <details className="how-to-play__rules" data-testid={`how-to-play-rules-${gameId}`}>
+        <summary className="how-to-play__rules-toggle">Full rules</summary>
+        {SECTIONS.map(({ key, heading }) => {
+          const lines = page.words[key]
+          const List = key === 'steps' ? 'ol' : 'ul'
+          return (
+            <section key={key} className="cue-card how-to-play__card" aria-labelledby={`htp-${gameId}-${key}`}>
+              <Heading className="cue-card__label" id={`htp-${gameId}-${key}`}>
+                {heading}
+              </Heading>
+              <List className="how-to-play__list">
+                {lines.map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </List>
+            </section>
+          )
+        })}
+      </details>
     </>
   )
 }
