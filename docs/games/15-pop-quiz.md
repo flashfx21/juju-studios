@@ -37,12 +37,12 @@ A new **Pop Quiz** tab on `#/admin`, beside Players, Scores, Games and Rooms.
 
 | Control | What it does |
 |---|---|
-| **Game: On / Off** | Off: nobody can start it. On needs a live quiz |
-| **Live quiz** | Pick one from the list. Exactly one is live. Everyone gets that quiz |
-| **Add a quiz** | Paste a quiz's JSON, tap Check, see the title, counts and any errors, then Save. The same id replaces the saved quiz |
-| **Delete** | Two taps (`ConfirmButton`). Not offered for the live quiz |
+| **Game: On / Off** | Off: nobody can start it. On needs an active quiz. The switch sits beside the game's name |
+| **Active quizzes** | Each quiz in the list has an Active toggle; any number can be active. With more than one, the host picks which to play in the waiting room. The made-up practice quiz is always in the list and is saved the first time it is made active. Taking the last active quiz away switches the game off |
+| **Adding a quiz** | Not on the Admin page (removed Dec 27). A real quiz goes into the database from its private file |
+| **Delete** | Two taps (`ConfirmButton`). Not offered for an active quiz |
 
-**Class Not In Session (Decided wording).** Shown whenever there's nothing to play: the game is off, or no live quiz is set. Use this exact text everywhere a player could run into it:
+**Class Not In Session (Decided wording).** Shown whenever there's nothing to play: the game is off, or no quiz is active. Use this exact text everywhere a player could run into it:
 - The library tile, which stays in place but locked (Proposed). It can't be picked or voted for
 - The game's own page, if someone opens it directly
 - Play again, if the game was switched off in the meantime
@@ -277,10 +277,10 @@ Julian's answers to section 14, and what they changed. Where this section and an
 
 - There is no `catalog`. Quiz titles are admin-only too; players first see a title on the title card of a game.
 - **The host must be an admin**, because only admins can read a quiz. A host who is not an admin sees "Pop Quiz needs an admin as the host, because the host holds the answers." The Host flag alone is not enough (section 4 said hosts could read quizzes).
-- A running game keeps the quiz it started with in the host's save, so switching off or changing the live quiz never touches it.
+- A running game keeps the quiz it started with in the host's save, so switching off or changing the active quizzes never touches it. `popQuiz/settings` holds only the ids of the active quizzes (`active/{id}: true`), never titles, because anyone can read it; the host's Quiz row reads the titles from the quizzes themselves, which only an admin can.
 
 **Hidden while off** (`src/app/useClosedGames.ts`)
-- Off, or on with no live quiz, counts as closed. A switch that has not loaded yet counts as closed.
+- Off, or on with no active quiz, counts as closed. A switch that has not loaded yet counts as closed.
 - Closed, for everyone but admins: no tile or row in the game picker, no How to play entry or page, no Solo play entry, no leaderboard filter.
 - Closed, for everyone including admins: no row in tonight's lobby vote or on the TV lobby, so every phone in a room agrees. An admin still sees the picker tile, but its page says Class Not In Session until the switch is on.
 - "Class Not In Session" shows on the page opened directly, in a waiting room after the switch goes off (so also after Play again), and on the TV in that room.
@@ -317,7 +317,7 @@ Julian's answers to section 14, and what they changed. Where this section and an
 - Each bot takes 3 to 7 seconds a step, so they finish in about half a minute.
 - Two bots never miss, so hosting always ends in a tiebreaker, and so does playing with every answer right.
 - While the game is off it is for admins only, like everything else; a playtester sees Class Not In Session.
-- The Admin tab has **Load the practice quiz**, which puts the sample quiz through Check without a file, for a rehearsal in a room.
+- The practice quiz is in the Admin list of quizzes with its own Active toggle, for a rehearsal in a room.
 
 **Not built**
 - A hand-off of the host role mid-game.

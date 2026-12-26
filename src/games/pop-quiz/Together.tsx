@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePopQuizSwitch } from '../../app/useClosedGames'
 import { useMe } from '../../app/useMe'
-import { readQuiz } from '../../engine/net/popQuiz'
+import { popQuizOpen, readQuiz } from '../../engine/net/popQuiz'
 import {
   clearPlay,
   playerIds,
@@ -64,7 +64,7 @@ function deadlineFor(state: PopQuizState, now: number): number | null {
 
 export function Together() {
   const settings = usePopQuizSwitch()
-  const open = settings !== null && settings.on && settings.live !== null
+  const open = popQuizOpen(settings)
   // A phone with no room to go back to has nothing to show while the game is switched off.
   if (!open && rememberedRoom(manifest.id) === '') {
     return (
@@ -87,7 +87,7 @@ export function Together() {
           {props.room.play ? (
             <Game {...props} />
           ) : settings === null ? null : open ? (
-            <PopQuizWaitingRoom {...props} live={settings.live!} />
+            <PopQuizWaitingRoom {...props} active={settings.active} />
           ) : (
             <>
               <ClassNotInSession />
@@ -100,8 +100,8 @@ export function Together() {
   )
 }
 
-/** The live quiz, read and checked; a line of plain English when it can't be played. */
-async function liveQuiz(id: string): Promise<{ quiz: Quiz } | { problem: string }> {
+/** The quiz the host picked, read and checked; a line of plain English when it can't be played. */
+async function pickedQuiz(id: string): Promise<{ quiz: Quiz } | { problem: string }> {
   let saved: unknown
   try {
     saved = await readQuiz(id)
@@ -109,25 +109,52 @@ async function liveQuiz(id: string): Promise<{ quiz: Quiz } | { problem: string 
     console.error('Reading the quiz failed', error)
     return { problem: "Couldn't read the quiz. Check you're online and try again." }
   }
-  if (saved === null) return { problem: "The live quiz isn't saved any more. Pick one on the Admin page." }
+  if (saved === null) return { problem: "That quiz isn't saved any more. Pick one on the Admin page." }
   const check = checkQuiz(saved)
-  return check.ok ? { quiz: check.quiz } : { problem: `The live quiz has a problem: ${check.errors[0]}` }
+  return check.ok ? { quiz: check.quiz } : { problem: `That quiz has a problem: ${check.errors[0]}` }
 }
 
-function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: string }) {
+const NO_QUIZZES: string[] = []
+
+/** The titles of these quizzes by id, for the host's pick. Only an admin can read them; until one is read, its id stands in. */
+function useQuizTitles(ids: string[]): Record<string, string> {
+  const [titles, setTitles] = useState<Record<string, string>>({})
+  const wanted = ids.join(' ')
+  useEffect(() => {
+    let stopped = false
+    for (const id of wanted === '' ? [] : wanted.split(' ')) {
+      readQuiz(id)
+        .then((saved) => {
+          const title = (saved as { title?: unknown } | null)?.title
+          if (!stopped && typeof title === 'string' && title !== '') setTitles((known) => ({ ...known, [id]: title }))
+        })
+        .catch((error) => console.error('Reading a quiz title failed', error))
+    }
+    return () => {
+      stopped = true
+    }
+  }, [wanted])
+  return Object.fromEntries(ids.map((id) => [id, titles[id] ?? id]))
+}
+
+function PopQuizWaitingRoom({ room, isHost, active }: RoomScreenProps & { active: string[] }) {
   const me = useMe()
   const isAdmin = me.kind === 'signed-in' && me.isAdmin
   const [pace, setPace] = useState<Pace>(DEFAULT_PACE)
   const [tiebreakers, setTiebreakers] = useState<TiebreakerCount>(DEFAULT_TIEBREAKERS)
   const [problem, setProblem] = useState('')
   const [starting, setStarting] = useState(false)
+  // With more than one active quiz the host picks; a pick that is switched off meanwhile falls back to the first one.
+  const [picked, setPicked] = useState(active[0])
+  const quizId = active.includes(picked) ? picked : active[0]
+  const titles = useQuizTitles(isAdmin && active.length > 1 ? active : NO_QUIZZES)
   const playerCount = playerIds(room).length - 1
 
   async function start(players: PlayerId[]) {
     if (starting) return
     setStarting(true)
     setProblem('')
-    const found = await liveQuiz(live)
+    const found = await pickedQuiz(quizId)
     if ('problem' in found) {
       setProblem(found.problem)
       setStarting(false)
@@ -160,6 +187,7 @@ function PopQuizWaitingRoom({ room, isHost, live }: RoomScreenProps & { live: st
       onStart={(players) => void start(players)}
       settings={
         <>
+          {isAdmin && active.length > 1 && <OptionRow label="Quiz" options={active} names={titles} value={quizId} onChoose={setPicked} />}
           <OptionRow label="Pace" options={PACES} names={PACE_NAMES} value={pace} onChoose={setPace} />
           <OptionRow label="Tiebreakers" options={TIEBREAKER_COUNTS} names={TIEBREAKER_NAMES} value={tiebreakers} onChoose={setTiebreakers} />
           <PracticeNote room={room} hostPlays={false} />

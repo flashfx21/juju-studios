@@ -286,6 +286,15 @@
   line-height: 1.25;
 }
 
+/* A game's name with its on/off switch at the far end of the same line. */
+.admin-page__title-row {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .admin-plain-list {
   margin: 0;
   padding-left: 18px;

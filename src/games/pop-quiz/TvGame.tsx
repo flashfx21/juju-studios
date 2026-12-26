@@ -1,6 +1,7 @@
 // ABOUTME: Pop Quiz on a room's TV: before the game, how to play and who's in (or Class Not In Session while the game is
 // ABOUTME: switched off); during it, the TV screens from the room's public view. Display only: the host's phone runs the game.
 import { usePopQuizSwitch } from '../../app/useClosedGames'
+import { popQuizOpen } from '../../engine/net/popQuiz'
 import type { Room } from '../../engine/net/rooms'
 import { TvFrame } from '../room/TvFrame'
 import { usePlayerLooks } from '../room/usePlayerLooks'
@@ -19,7 +20,7 @@ export function TvGame({ room }: { room: Room }) {
 
   if (!view) {
     if (settings === null) return null
-    if (settings.on && settings.live !== null) return <Instructions room={room} />
+    if (popQuizOpen(settings)) return <Instructions room={room} />
     return (
       <TvFrame title="Pop Quiz" status="Class Not In Session">
         <p className="pq-tv-closed" data-testid="pq-tv-not-in-session">

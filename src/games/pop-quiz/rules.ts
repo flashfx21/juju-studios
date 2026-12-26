@@ -17,7 +17,7 @@ export const DEFAULT_TIEBREAKERS: TiebreakerCount = 1
 
 export interface PopQuizSettings {
   pace: Pace
-  /** The quiz to play, already checked. The game keeps this one even if the live quiz changes. */
+  /** The quiz to play, already checked. The game keeps this one even if the active quizzes change. */
   quiz: Quiz
   /** How many of the quiz's tiebreakers to ask; fewer if the quiz has fewer. */
   tiebreakers?: TiebreakerCount

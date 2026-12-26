@@ -41,7 +41,7 @@ import { Field, TextField } from '../ui/TextField'
 import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
-import { PopQuizPanel } from './AdminPopQuiz'
+import { PopQuizPanel, PopQuizSwitchButton } from './AdminPopQuiz'
 import { howToPlayFor } from './howToPlayPages'
 import { useGamesOff, usePopQuizSwitch } from './useClosedGames'
 import { goTo, href } from './useHashRoute'
@@ -932,21 +932,17 @@ function GamePage({ gameId, run }: { gameId: string; run: Run }) {
   return (
     <div className="admin-player-page" data-testid={`admin-game-page-${game.id}`}>
       {back}
-      <h2 className="admin-page__subtitle">
-        {game.number} {game.title}
-      </h2>
+      <div className="admin-page__title-row">
+        <h2 className="admin-page__subtitle">
+          {game.number} {game.title}
+        </h2>
+        {game.id === POP_QUIZ ? <PopQuizSwitchButton run={run} /> : <GameSwitch id={game.id} title={game.title} on={on} run={run} />}
+      </div>
       <p className="admin-note">Phase: {PHASE_NAMES[game.phase]}.</p>
       {game.id === POP_QUIZ ? (
         <PopQuizPanel run={run} />
       ) : (
         <>
-          <section className="admin-section" aria-labelledby="admin-game-switch-heading">
-            <h3 className="admin-heading" id="admin-game-switch-heading">
-              In the lobby
-            </h3>
-            <p className="admin-note">Off hides it from the picker, the vote, tonight's lobby, How to play and Solo play for everyone. A game already running carries on.</p>
-            <GameSwitch id={game.id} title={game.title} on={on} run={run} />
-          </section>
           <section className="admin-section" aria-labelledby="admin-game-settings-heading">
             <h3 className="admin-heading" id="admin-game-settings-heading">
               Settings

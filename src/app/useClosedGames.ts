@@ -2,7 +2,7 @@
 // ABOUTME: until its own switch is on with a live quiz. Nobody can start a closed game. A switch that hasn't loaded counts as off for Pop Quiz.
 import { useEffect, useMemo, useState } from 'react'
 import { watchGamesOff } from '../engine/net/gameSwitches'
-import { watchPopQuizSwitch, type PopQuizSwitch } from '../engine/net/popQuiz'
+import { popQuizOpen, watchPopQuizSwitch, type PopQuizSwitch } from '../engine/net/popQuiz'
 import { useMe } from './useMe'
 
 const POP_QUIZ = 'pop-quiz'
@@ -27,7 +27,7 @@ export function useGamesOff(): ReadonlySet<string> {
 export function useSecretGames(): ReadonlySet<string> {
   const me = useMe()
   const settings = usePopQuizSwitch()
-  const open = settings?.on && settings.live !== null
+  const open = popQuizOpen(settings)
   return open || (me.kind === 'signed-in' && me.isAdmin) ? NONE : POP_QUIZ_CLOSED
 }
 
@@ -35,7 +35,7 @@ export function useSecretGames(): ReadonlySet<string> {
 export function useClosedGames(): ReadonlySet<string> {
   const settings = usePopQuizSwitch()
   const off = useGamesOff()
-  const popQuizClosed = !(settings?.on && settings.live !== null)
+  const popQuizClosed = !popQuizOpen(settings)
   return useMemo(() => (popQuizClosed ? new Set([...off, POP_QUIZ]) : off), [off, popQuizClosed])
 }
 
