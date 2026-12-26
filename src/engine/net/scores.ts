@@ -1,5 +1,5 @@
 // ABOUTME: Everything the leaderboard counts: saved results, admin score changes (scoreAdjustments) and resets (scoreResets).
-// ABOUTME: Any verified player reads them; only admins write changes and resets. Saved results are never edited, only deleted by an admin.
+// ABOUTME: Any verified player reads them; only admins write changes and resets. A saved result is never edited, except that an admin can delete it or, when merging one person's two accounts, move a player's entry to their other account.
 
 import { onValue, push, ref, serverTimestamp, set } from 'firebase/database'
 import type { ScoreAdjustment, ScoreResets } from '../leaderboard'

@@ -2,10 +2,12 @@
 // ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points, access and sign-in email (with a link to email them), marked as an admin's edit of someone else.
 // ABOUTME: Plain and dense on purpose, with no lobby style: tables of information first. Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { planMerge } from '../engine/accountMerge'
 import { standings } from '../engine/leaderboard'
 import {
   closeRoom,
   deleteResult,
+  mergePlayers,
   resetProfile,
   setAdmin,
   setHost,
@@ -39,7 +41,7 @@ import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
 import { PopQuizPanel } from './AdminPopQuiz'
 import { useGamesOff } from './useClosedGames'
-import { href } from './useHashRoute'
+import { goTo, href } from './useHashRoute'
 import { useMe } from './useMe'
 import { useProfileDraft } from './useProfileDraft'
 import './Admin.css'
@@ -419,6 +421,63 @@ function PlayerRow({ profile, total, ...access }: PlayerRowProps) {
  * One player's own page: a banner that says whose profile this is, then their access, profile and points.
  * Everything here changes that player, not the admin doing it.
  */
+/** For one person with two accounts: moves this account's saved games and score changes to the account they keep, and clears this profile. */
+function MergeAway({ uid, name, data, run }: { uid: string; name: string; data: AdminData; run: Run }) {
+  const [into, setInto] = useState('')
+  const short = uid.slice(0, 6)
+  const others = Object.entries(data.profiles)
+    .filter(([other]) => other !== uid)
+    .sort(([, a], [, b]) => a.username.localeCompare(b.username))
+  const kept = data.profiles[into]
+  const plan = kept && data.scores ? planMerge(data.scores.games, data.scores.adjustments, data.scores.resets, uid, into) : null
+  const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
+
+  async function merge() {
+    if (!plan || !kept || !data.scores) return
+    const games = data.scores.games
+    const merged = await run(() => mergePlayers(uid, into, plan, games), "The accounts didn't merge")
+    if (merged) goTo('admin', 'player', into)
+  }
+
+  return (
+    <section className="admin-section" aria-labelledby="admin-merge-heading">
+      <h3 className="admin-heading" id="admin-merge-heading">
+        Merge into another player
+      </h3>
+      <p className="admin-note">
+        For one person with two accounts. {name}'s saved games and point changes move to the account they keep, and this profile is cleared. It can't be undone.
+      </p>
+      <label className="admin-merge__pick" htmlFor="admin-merge-into">
+        <span>The account they keep</span>
+        <select id="admin-merge-into" value={into} data-testid="admin-merge-into" onChange={(event) => setInto(event.target.value)}>
+          <option value="">Choose a player</option>
+          {others.map(([other, profile]) => (
+            <option key={other} value={other}>
+              {profile.username}
+              {data.emails[other] ? ` (${data.emails[other]})` : ''}
+            </option>
+          ))}
+        </select>
+      </label>
+      {plan && kept && (
+        <>
+          <p className="admin-merge__plan" data-testid="admin-merge-plan">
+            Moves {count(plan.games.length, 'game', 'games')} and {count(plan.adjustments.length, 'point change', 'point changes')} ({count(plan.points, 'point', 'points')}) to{' '}
+            {kept.username}.{plan.shared.length > 0 && ` In ${count(plan.shared.length, 'game', 'games')} both accounts played, ${kept.username}'s result stays and ${name}'s is removed.`}
+          </p>
+          <ConfirmButton
+            label={`Merge into ${kept.username}`}
+            confirmLabel="Tap again to merge"
+            className="admin-button admin-button--start"
+            testId={`admin-merge-${short}`}
+            onConfirm={() => void merge()}
+          />
+        </>
+      )}
+    </section>
+  )
+}
+
 const LINK_RESULT = {
   'daily-limit': "Not sent: the site has used today's sign-in emails (5 a day). Try again tomorrow.",
   failed: "Not sent. Check you're online and try again.",
@@ -566,6 +625,8 @@ function PlayerPage({ uid, data, selfUid, run }: { uid: string; data: AdminData;
         </h3>
         <PointsEditor uid={uid} name={name} total={total} selfUid={selfUid} run={run} />
       </section>
+
+      {!isSelf && <MergeAway key={`merge-${uid}`} uid={uid} name={name} data={data} run={run} />}
 
       {!isSelf && (
         <section className="admin-section" aria-labelledby="admin-reset-heading">

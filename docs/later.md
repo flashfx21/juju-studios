@@ -58,7 +58,6 @@ Ideas and features deliberately left out for now. Each line says why it waits.
 - **Instructions on a late joiner's phone** (Dec 26). Someone who joins after the room has played a game never sees that game's instructions; the room remembers games, not people.
 - **Chainword on the shortest phones** (found Dec 26). The chain bar now has its own row, so at 360x560 in rec room (with the Solo play header) the board's tiles are about 8px; they were already too small to read there. Fine at 390x664.
 - **Dial It In: the dial itself is unchanged** (Dec 26). The number box moved above it instead; plus and minus buttons or tap-a-number-on-the-face were not built.
-- **Merging two accounts of one person** (Dec 26, Julian: "would potentially be nice"). Not built. The admin page can now show both emails; a merge would move one account's saved game results and point changes to the other and reset the spare profile. Wait for Julian's go-ahead and which account is kept.
 - **Sign-in screen remembers how this phone signed in last time** (Dec 26, not picked): "Last time you used Google as m...", to stop second accounts before they happen.
 - **A sign-in URL to text** (Dec 26, not picked): needs the Admin SDK and a service-account key on Julian's PC.
 - **Keyboard, not built** (Dec 26): a setting to turn the buzz off, taller keys for Chainword (its board takes the space), and more key contrast.

@@ -1,9 +1,11 @@
 // ABOUTME: Admin, host and playtester flags (admins/{uid}, hosts/{uid}, playtesters/{uid}) and the admin's tools: profiles, rooms and saved games.
 // ABOUTME: The first admin is added by hand in the Firebase console; the database rules, not the app, enforce what admins can do.
 
-import { onValue, ref, remove, set } from 'firebase/database'
+import { onValue, ref, remove, set, update } from 'firebase/database'
+import type { MergePlan } from '../accountMerge'
 import { firebaseBackend } from './firebase'
 import { watchProfiles, type Profile } from './profiles'
+import type { GameResult } from './results'
 
 /** The lists an admin keeps: who is an admin, who may open rooms, and who sees the games still in testing. */
 export type PlayerFlag = 'admins' | 'hosts' | 'playtesters'
@@ -65,6 +67,22 @@ export function setPlaytester(uid: string, allowed: boolean): Promise<void> {
 /** Admin only: let a player open rooms (and so save their results), or stop them. */
 export function setHost(uid: string, allowed: boolean): Promise<void> {
   return allowed ? set(flagRef('hosts', uid), true) : remove(flagRef('hosts', uid))
+}
+
+/**
+ * Admin only: merges a person's spare account into the one they keep, in one step that either all saves or none of it does.
+ * Each listed saved game's entry and each listed score change moves from `from` to `into`, the spare's entry is dropped from games
+ * both accounts played, and the spare's profile is removed.
+ */
+export function mergePlayers(from: string, into: string, plan: MergePlan, games: readonly GameResult[]): Promise<void> {
+  const changes: Record<string, unknown> = { [`profiles/${from}`]: null }
+  for (const id of plan.games) {
+    changes[`results/${id}/players/${into}`] = games.find((game) => game.id === id)!.players[from]
+    changes[`results/${id}/players/${from}`] = null
+  }
+  for (const id of plan.shared) changes[`results/${id}/players/${from}`] = null
+  for (const id of plan.adjustments) changes[`scoreAdjustments/${id}/uid`] = into
+  return update(ref(firebaseBackend().database), changes)
 }
 
 /** Admin only: removes a player's profile, so they set it up again next time they open the site. */

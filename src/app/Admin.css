@@ -271,6 +271,25 @@
   font-weight: 700;
 }
 
+/* The account to merge into: the label over a list that never grows wider than the page. */
+.admin-merge__pick {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-weight: 700;
+}
+
+.admin-merge__pick select {
+  max-width: 100%;
+  min-height: 32px;
+  font: inherit;
+  font-weight: 400;
+}
+
+.admin-merge__plan {
+  margin: 0;
+}
+
 /* A long address wraps inside the page instead of widening it. */
 .admin-sign-in__email {
   margin: 0;

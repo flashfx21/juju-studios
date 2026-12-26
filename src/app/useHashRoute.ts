@@ -43,8 +43,8 @@ export function href(screen: Screen, step?: string, ...parts: string[]): string 
   return step ? `#/${[screen, step, ...parts].join('/')}` : `#/${screen}`
 }
 
-export function goTo(screen: Screen, step?: string) {
-  window.location.hash = href(screen, step)
+export function goTo(screen: Screen, step?: string, ...parts: string[]) {
+  window.location.hash = href(screen, step, ...parts)
 }
 
 /** Back to wherever the player came from; opened straight from a link, back goes home. */
