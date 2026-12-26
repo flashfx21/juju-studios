@@ -132,7 +132,7 @@ function BeforeGame(props: RoomScreenProps) {
       manifest.id,
       state.deck.slice(0, state.drawOrder[0].length * OPTIONS_PER_PICK).map((clue) => clue.answer),
     )
-    await publish(room, state, deadlineFor(state), { json: null }, true)
+    await publish(room, state, deadlineFor(state), { tv: null, views: new Map() }, true)
   }
 
   return room.teams.roster ? (
@@ -322,30 +322,38 @@ function SketchRoster({ room, self, isHost, roster, onStart }: SketchRosterProps
   )
 }
 
-/** The TV's view as last written, as JSON, so one that hasn't changed isn't written again. Null before the first. */
-interface TvSent {
-  json: string | null
+/** The views as last written, as JSON, so one that hasn't changed isn't written again: the TV's (null before the first) and each player's. */
+interface Sent {
+  tv: string | null
+  views: Map<PlayerId, string>
 }
 
 /**
  * Host only: saves the full game where only the host can read it, gives each person their own view and the TV its own
  * (no drawing, guess or clue before the reveal), and puts only the teams and the phase in the room (every drawing once
- * the game is over). `starting` stamps a new game's start; a finished game is saved.
+ * the game is over). `starting` stamps a new game's start; a finished game is saved. A stroke changes only the drawer's
+ * own team's views, so only those are written, all at once: a drawing reaches its guessers without waiting on the other team's phones.
  */
-async function publish(room: Room, state: SketchShowdownState, deadline: number | null, tvSent: TvSent, starting = false): Promise<void> {
-  await writeHostGame(room.code, state)
-  for (const player of [...state.teams[0], ...state.teams[1]]) {
-    if (botFor(player)) continue
+async function publish(room: Room, state: SketchShowdownState, deadline: number | null, sent: Sent, starting = false): Promise<void> {
+  const views = [...state.teams[0], ...state.teams[1]].flatMap((player) => {
+    if (botFor(player)) return []
     const view = playerView(state, player)
     // The lockout's end goes out in server time; each phone reads it back on its own clock.
-    await writePlayerView(room.code, player, { ...view, lockedUntil: toSharedTime(view.lockedUntil) })
-  }
+    const json = JSON.stringify({ ...view, lockedUntil: toSharedTime(view.lockedUntil) })
+    if (sent.views.get(player) === json) return []
+    return [
+      writePlayerView(room.code, player, JSON.parse(json)).then(() => {
+        sent.views.set(player, json)
+      }),
+    ]
+  })
+  await Promise.all([writeHostGame(room.code, state), ...views])
   const tv = tvView(state)
   const tvJson = JSON.stringify(tv)
-  if (tvSent.json !== tvJson) {
+  if (sent.tv !== tvJson) {
     try {
       await writeTvView(room.code, tv)
-      tvSent.json = tvJson
+      sent.tv = tvJson
     } catch (error) {
       // The phones carry on without the TV; the next change tries again.
       console.error('Publishing the TV view failed', error)
@@ -370,7 +378,7 @@ async function publish(room: Room, state: SketchShowdownState, deadline: number 
 function latestPublisher(room: () => Room) {
   let next: { state: SketchShowdownState; deadline: number | null } | null = null
   let running = false
-  const tvSent: TvSent = { json: null }
+  const sent: Sent = { tv: null, views: new Map() }
   return (state: SketchShowdownState, deadline: number | null) => {
     next = { state, deadline }
     if (running) return
@@ -380,7 +388,7 @@ function latestPublisher(room: () => Room) {
         const job = next
         next = null
         try {
-          await publish(room(), job.state, job.deadline, tvSent)
+          await publish(room(), job.state, job.deadline, sent)
         } catch (error) {
           // A failed write is retried by the next change.
           console.error('Publishing the game failed', error)

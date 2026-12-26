@@ -6,6 +6,7 @@ import {
   endSession,
   LOBBY,
   planSession,
+  setInstructionsOn,
   sessionGames,
   sessionTotals,
   sessionOver,
@@ -77,6 +78,9 @@ export function LobbyRoom() {
 const NIGHT_LENGTHS = [3, 5, 7] as const
 type NightLength = (typeof NIGHT_LENGTHS)[number]
 const NIGHT_LENGTH_NAMES: Record<NightLength, string> = { 3: '3', 5: '5', 7: '7' }
+
+const SWITCH = ['on', 'off'] as const
+const SWITCH_NAMES: Record<(typeof SWITCH)[number], string> = { on: 'On', off: 'Off' }
 
 function pointsText(points: number): string {
   const whole = Math.round(points)
@@ -301,6 +305,24 @@ function LobbyScreen({ room, self, isHost }: RoomScreenProps) {
                   : 'The host will start one of them at random'
                 : 'Vote, then the host starts the game with the most votes'}
           </p>
+          {isHost && (
+            <div className="lobby-room__instructions">
+              <OptionRow
+                label="Instructions"
+                options={SWITCH}
+                names={SWITCH_NAMES}
+                value={room.instructions.on ? 'on' : 'off'}
+                onChoose={(choice) =>
+                  void setInstructionsOn(room.code, choice === 'on').catch((error) => console.error('Saving the instructions switch failed', error))
+                }
+              />
+              <p className="room-status" data-testid="lobby-instructions-note">
+                {room.instructions.on
+                  ? "On: the first time tonight's room plays a game, every phone shows how to play and each player taps I got it."
+                  : 'Off: games start without showing how to play.'}
+              </p>
+            </div>
+          )}
         </>
       )}
 

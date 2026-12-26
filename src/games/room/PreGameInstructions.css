@@ -1,0 +1,73 @@
+/* ABOUTME: A game's instructions on a phone before it starts: the words scroll inside the screen, and who has tapped */
+/* ABOUTME: "I got it" and the buttons stay in view under them. Colors and fonts come from the lobby style's tokens. */
+
+.pregame {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pregame__heading {
+  margin: 0;
+  font-family: var(--font-label);
+  font-size: 20px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.pregame__words {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 4px;
+}
+
+.pregame__intro {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 700;
+}
+
+.pregame__list {
+  margin: 0;
+  padding-left: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.pregame__subheading {
+  margin: 4px 0 0;
+  font-family: var(--font-label);
+  font-size: 16px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pregame__readers,
+.pregame__set {
+  text-align: center;
+}
+
+.pregame__set {
+  font-weight: 700;
+}
+
+:root[data-theme='arcade'] .pregame__heading {
+  font-size: 13px;
+  letter-spacing: 0;
+}
+
+:root[data-theme='arcade'] .pregame__subheading {
+  font-size: 11px;
+  letter-spacing: 0;
+}

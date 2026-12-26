@@ -67,6 +67,13 @@
   text-transform: uppercase;
 }
 
+/* The host's switch for instructions before each game, with a line on what it does. */
+.lobby-room__instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .lobby-room__night {
   margin: 4px 0 0;
   font-family: var(--font-label);

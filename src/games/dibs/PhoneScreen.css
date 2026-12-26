@@ -231,6 +231,13 @@
   margin-top: auto;
 }
 
+/* On all but short screens the race leaves room above the keyboard, so its keys take some of it and are easier to hit. */
+@media (min-height: 660px) {
+  .db-entry .letter-keys {
+    --key-height: clamp(46px, 7.9dvh, 70px);
+  }
+}
+
 .db-entry__message {
   margin: 0;
   min-height: 1.4em;

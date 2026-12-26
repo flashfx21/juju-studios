@@ -86,7 +86,7 @@ function waitingText(count: number): string {
   return count === 0 ? 'Everyone is in' : `Waiting for ${count} ${count === 1 ? 'player' : 'players'}`
 }
 
-/** Characters a physical keyboard may type into an answer; the on-screen keyboard types letters and spaces. */
+/** Characters a physical keyboard may type into an answer; the on-screen keyboard types letters, spaces, apostrophes and hyphens. */
 const TYPABLE = /^[a-z0-9 '&.-]$/i
 
 interface AnswerEntryProps {
@@ -119,7 +119,7 @@ function AnswerEntry({ round, player, onInput }: AnswerEntryProps) {
   function addLetter(letter: string) {
     setError('')
     setLeaving(false)
-    setTyped((current) => (current + (current === '' || current.endsWith(' ') ? letter.toUpperCase() : letter)).slice(0, MAX_ANSWER_LENGTH))
+    setTyped((current) => (current + (/(^|[ -])$/.test(current) ? letter.toUpperCase() : letter)).slice(0, MAX_ANSWER_LENGTH))
   }
 
   function remove() {
@@ -188,6 +188,8 @@ function AnswerEntry({ round, player, onInput }: AnswerEntryProps) {
         <span className="db-typed__caret" aria-hidden="true" />
       </p>
       <LetterKeyboard testIdPrefix="db" onLetter={addLetter} onDelete={remove}>
+        <Key label="'" ariaLabel="Apostrophe" testId="db-key-apostrophe" onPress={() => add("'")} />
+        <Key label="-" ariaLabel="Hyphen" testId="db-key-hyphen" onPress={() => add('-')} />
         <Key label="Space" kind="space" testId="db-key-space" onPress={() => add(' ')} />
         <Key label="Submit" kind="primary" pressOn="release" testId="db-submit" onPress={submit} />
       </LetterKeyboard>

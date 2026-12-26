@@ -3,7 +3,21 @@
 import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react'
 import { goTo, href } from '../../app/useHashRoute'
 import { useMe } from '../../app/useMe'
-import { createRoom, joinRoom, LOBBY, playerIds, switchGame, watchRoom, type Room } from '../../engine/net/rooms'
+import { howToPlayFor } from '../../app/howToPlayPages'
+import { watchConnected } from '../../engine/net/connection'
+import {
+  createRoom,
+  gotInstructions,
+  hideInstructions,
+  joinRoom,
+  LOBBY,
+  markGamePlayed,
+  playerIds,
+  showInstructions,
+  switchGame,
+  watchRoom,
+  type Room,
+} from '../../engine/net/rooms'
 import { rememberedRoom, rememberRoom } from '../../engine/rememberedRoom'
 import { CodeBoxes } from '../../ui/CodeBoxes'
 import { MenuItems } from '../../ui/FrameMenu'
@@ -15,6 +29,7 @@ import type { PlayerId } from '../types'
 import { allBotIds, BOT_SKILLS } from './bots'
 import { BotPicker } from './BotPicker'
 import { LeaveRoom } from './LeaveRoom'
+import { PreGameInstructions } from './PreGameInstructions'
 import { roomPageFor } from './roomPages'
 import { usePlayerLooks, type PlayerLook } from './usePlayerLooks'
 import '../../ui/PhoneForm.css'
@@ -193,6 +208,9 @@ function StartOrJoin({ gameId, gameName, Title, intro, self, canHost, testing, o
   )
 }
 
+/** How long a phone is out of touch before the room says so; a blip shorter than this passes unseen. */
+const OFFLINE_AFTER_MS = 3000
+
 interface InRoomProps {
   code: string
   gameId: string
@@ -215,6 +233,21 @@ function InRoom({ code, gameId, self, Title, hostPlays, onLeave, children }: InR
       }),
     [code],
   )
+
+  // A phone out of touch for a few seconds says so: its screen is behind and its taps wait until it is back.
+  const [offline, setOffline] = useState(false)
+  useEffect(() => {
+    let waiting: ReturnType<typeof setTimeout> | undefined
+    const stop = watchConnected((connected) => {
+      clearTimeout(waiting)
+      if (connected) setOffline(false)
+      else waiting = setTimeout(() => setOffline(true), OFFLINE_AFTER_MS)
+    })
+    return () => {
+      clearTimeout(waiting)
+      stop()
+    }
+  }, [])
 
   // Back in after a refresh, or the room forgot this player: join again, unless they are on their way out.
   const leaving = useRef(false)
@@ -286,6 +319,11 @@ function InRoom({ code, gameId, self, Title, hostPlays, onLeave, children }: InR
       {problem && (
         <p className="preview-note" role="alert">
           {problem}
+        </p>
+      )}
+      {offline && (
+        <p className="preview-note" role="status" data-testid="room-offline">
+          Lost the connection. Reconnecting: this screen may be behind, and your taps are sent once you're back.
         </p>
       )}
     </>
@@ -402,6 +440,46 @@ export function WaitingRoom({
   const bots = isHost || botChoice ? chosenBots : []
   const looks = usePlayerLooks(room, BOT_SKILLS.flatMap(allBotIds))
   const enough = ids.length + bots.length >= minPlayers
+  const me = useMe()
+  // A room for the night shows a game's instructions on every phone the first time it plays the game.
+  const words = room.lobby ? howToPlayFor(room.game)?.words : undefined
+
+  /** Host only: starts the game, and notes that this room has played it. A room that can't keep the note still starts. */
+  function begin() {
+    if (room.lobby) markGamePlayed(room.code, room.game).catch((error) => console.error('Noting the game as played failed', error))
+    onStart([...ids, ...bots])
+  }
+
+  /** Host only: Start game goes by way of the instructions when the room wants them and hasn't played this game. */
+  function start() {
+    if (!enough) return
+    if (words && room.instructions.on && !room.instructions.played[room.game]) {
+      showInstructions(room.code).catch((error) => {
+        console.error('Showing the instructions failed', error)
+        begin()
+      })
+      return
+    }
+    begin()
+  }
+
+  if (words && room.instructions.showing) {
+    return (
+      <PreGameInstructions
+        Title={Title}
+        words={words}
+        readers={playerIds(room)
+          .filter((id) => id !== room.host)
+          .map((id) => ({ id, name: looks[id].name }))}
+        gotIt={room.instructions.gotIt}
+        me={me.kind === 'signed-in' ? me.player.uid : ''}
+        isHost={isHost}
+        onGotIt={() => (me.kind === 'signed-in' ? gotInstructions(room.code, me.player.uid) : Promise.resolve())}
+        onStart={begin}
+        onBack={() => hideInstructions(room.code)}
+      />
+    )
+  }
 
   return (
     <div className="room-waiting">
@@ -424,7 +502,7 @@ export function WaitingRoom({
             className="phone-button"
             aria-disabled={enough ? undefined : 'true'}
             data-testid="room-start-game"
-            onClick={() => enough && onStart([...ids, ...bots])}
+            onClick={start}
           >
             Start game
           </button>

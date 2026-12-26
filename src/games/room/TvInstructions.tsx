@@ -24,8 +24,13 @@ export function TvInstructions({ room, title, steps, scoring, teams, hostPlays =
   const looks = usePlayerLooks(room)
   const players = playerIds(room).filter((id) => hostPlays || id !== room.host)
   const sittingOut = playerIds(room).filter((id) => !players.includes(id))
+  const { showing, gotIt } = room.instructions
   return (
-    <TvFrame title={title} aside="Getting ready" status="The host picks the settings and starts on their phone">
+    <TvFrame
+      title={title}
+      aside="Getting ready"
+      status={showing ? 'Read how to play on your phone, then tap I got it' : 'The host picks the settings and starts on their phone'}
+    >
       <div className="tv-instructions" data-testid="tv-instructions">
         <div className="tv-instructions__rules">
           <span className="tv-label">How to play</span>
@@ -50,6 +55,11 @@ export function TvInstructions({ room, title, steps, scoring, teams, hostPlays =
                   <span className="tv-instructions__name">{looks[id]?.name}</span>
                   {teams && id in teams.picks && <TeamBadge look={teams.looks[teams.picks[id]]} />}
                   {sittingOut.includes(id) && <span className="tv-label">Host</span>}
+                  {showing && gotIt[id] && (
+                    <span className="tv-label" data-testid={`tv-instructions-got-it-${id}`}>
+                      Got it
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>

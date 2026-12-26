@@ -1,5 +1,6 @@
 /* ABOUTME: The on-screen keyboard's rows and keys: the keyboard runs the full width of the phone, keys share a row evenly, */
-/* ABOUTME: every tap between two keys still lands on a key, and key height follows the screen height. Games color marked keys themselves. */
+/* ABOUTME: every tap on the keyboard lands on its nearest key, a pressed key darkens and shows its letter above the finger, */
+/* ABOUTME: and key height follows the screen height (a game with room to spare sets --key-height). Games color marked keys themselves. */
 
 /* On a game screen the keyboard reaches into the frame's side space, so keys are as wide as the phone allows. A game
    whose own container clips or scrolls must reach into that space too (see .db-phone, .cw-phone). */
@@ -10,7 +11,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--key-gap-y);
-  margin-inline: calc(3px - var(--frame-bleed, 3px));
+  /* The keyboard itself reaches the screen's edge, so a thumb that lands just outside Q or P still presses it. */
+  margin-inline: calc(-1 * var(--frame-bleed, 0px));
+  padding-inline: 3px;
 }
 
 .letter-keys__row {
@@ -27,7 +30,7 @@
   position: relative;
   flex: 1 1 0;
   min-width: 0;
-  height: clamp(40px, 7dvh, 62px);
+  height: var(--key-height, clamp(40px, 7dvh, 62px));
   padding: 0;
   border: 0;
   border-radius: 4px;
@@ -45,15 +48,42 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Each key's tap area reaches halfway into the gaps around it, so a tap between keys is never lost. */
-.letter-key::before {
-  content: '';
-  position: absolute;
-  inset: calc(var(--key-gap-y) / -2) calc(var(--key-gap-x) / -2);
+.letter-key:active,
+.letter-key[data-pressed] {
+  background: color-mix(in srgb, currentColor 55%, transparent);
 }
 
-.letter-key:active {
-  background: color-mix(in srgb, currentColor 40%, transparent);
+/* The pressed key's character, large, above the finger that covers the key. */
+.letter-key[data-pop][data-pressed]::before {
+  content: attr(data-pop);
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% + 4px);
+  transform: translateX(-50%);
+  min-width: 46px;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 40%);
+  font-size: 30px;
+  pointer-events: none;
+}
+
+/* At the ends of a row the pop-up stays on the screen. */
+.letter-keys__row[data-row='0'] > .letter-key:first-child::before {
+  left: 0;
+  transform: none;
+}
+
+.letter-keys__row[data-row='0'] > .letter-key:last-child::before {
+  left: auto;
+  right: 0;
+  transform: none;
 }
 
 .letter-key--wide {

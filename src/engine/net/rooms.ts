@@ -52,6 +52,19 @@ export interface Room {
   session: Session
   /** A team game's teams before it starts: how they are chosen, who is on which, and the roster once the host shows it. */
   teams: RoomTeams
+  /** A game's instructions on every phone before it starts, with each player's "I got it". */
+  instructions: RoomInstructions
+}
+
+export interface RoomInstructions {
+  /** The host's switch in the lobby. */
+  on: boolean
+  /** Every phone is showing the instructions now; the host starts the game from them. */
+  showing: boolean
+  /** Who has tapped "I got it" on the instructions showing now. */
+  gotIt: Record<string, true>
+  /** Games this room has started, by game id: their instructions aren't shown again. */
+  played: Record<string, true>
 }
 
 /** How a team game's teams are chosen: split at random, each player picks their own, or the host places everyone. */
@@ -212,6 +225,12 @@ export function watchRoom(code: string, onChange: (room: Room | null) => void, o
           ended: value.session?.ended === true,
         },
         teams: roomTeams(value.teams),
+        instructions: {
+          on: value.instructions?.on !== false,
+          showing: value.instructions?.showing === true,
+          gotIt: value.instructions?.gotIt ?? {},
+          played: value.instructions?.played ?? {},
+        },
       })
   }
   const stopRoom = onValue(
@@ -334,9 +353,44 @@ export function watchTvView(code: string, onChange: (view: unknown) => void): ()
   )
 }
 
-/** Host only: moves a lobby room to another game (or back to LOBBY), clearing the last game and the votes. */
+/** The paths that hold the instructions showing now and who has tapped "I got it". */
+function shownInstructionsPaths(code: string): Record<string, null> {
+  return { [`rooms/${code}/instructions/showing`]: null, [`rooms/${code}/instructions/gotIt`]: null }
+}
+
+/** Host only: moves a lobby room to another game (or back to LOBBY), clearing the last game, the votes and any instructions showing. */
 export function switchGame(code: string, game: string): Promise<void> {
-  return update(ref(firebaseBackend().database), { ...playPaths(code), [`rooms/${code}/votes`]: null, [`rooms/${code}/game`]: game })
+  return update(ref(firebaseBackend().database), {
+    ...playPaths(code),
+    ...shownInstructionsPaths(code),
+    [`rooms/${code}/votes`]: null,
+    [`rooms/${code}/game`]: game,
+  })
+}
+
+/** Host only: whether this room shows a game's instructions on every phone before the game starts. */
+export function setInstructionsOn(code: string, on: boolean): Promise<void> {
+  return set(roomRef(code, 'instructions/on'), on)
+}
+
+/** Host only: puts the game's instructions on every phone, each with its own "I got it". */
+export function showInstructions(code: string): Promise<void> {
+  return update(ref(firebaseBackend().database), { ...shownInstructionsPaths(code), [`rooms/${code}/instructions/showing`]: true })
+}
+
+/** Host only: takes the instructions down, back to the waiting room. */
+export function hideInstructions(code: string): Promise<void> {
+  return update(ref(firebaseBackend().database), shownInstructionsPaths(code))
+}
+
+/** This player has read the instructions showing now. */
+export function gotInstructions(code: string, uid: string): Promise<void> {
+  return set(roomRef(code, `instructions/gotIt/${uid}`), true)
+}
+
+/** Host only: the room is starting this game, so its instructions come down and aren't shown for it again. */
+export function markGamePlayed(code: string, game: string): Promise<void> {
+  return update(ref(firebaseBackend().database), { ...shownInstructionsPaths(code), [`rooms/${code}/instructions/played/${game}`]: true })
 }
 
 /** Host only, in a lobby room: how many games the night will have. */
