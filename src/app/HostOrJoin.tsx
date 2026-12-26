@@ -7,6 +7,7 @@ import { TvStage } from '../ui/TvStage'
 import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import '../ui/TvChrome.css'
+import { LOGO_ON_TRIAL } from './logoTrial'
 import { siteAddress } from './siteAddress'
 import { href } from './useHashRoute'
 import { useMe } from './useMe'
@@ -240,7 +241,10 @@ export function HostOrJoinPhone() {
   return (
     <PhoneFrame label="Host or join" cardTag="Game night">
       <div className="entry-phone__header">
-        <h1 className="entry-phone__heading">{copy.heading}</h1>
+        <h1 className="entry-phone__heading">
+          {LOGO_ON_TRIAL && <img className="entry-phone__logo" src={LOGO_ON_TRIAL} alt="" data-testid="home-logo" />}
+          {copy.heading}
+        </h1>
         {copy.tagline && <p className="entry-phone__tagline">{copy.tagline}</p>}
       </div>
       <div className="entry-phone__choices">

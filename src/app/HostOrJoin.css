@@ -486,6 +486,21 @@
   text-shadow: 3px 3px 0 var(--color-primary);
 }
 
+/* With a logo the name sits beside it on one line, and shrinks on narrow phones to stay there. */
+.entry-phone__heading:has(.entry-phone__logo) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: min(40px, 9.4vw);
+  white-space: nowrap;
+}
+
+.entry-phone__logo {
+  width: 1.5em;
+  height: 1.5em;
+  flex: none;
+}
+
 .entry-phone__tagline {
   margin: 0;
   font-family: var(--font-label);
