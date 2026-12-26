@@ -114,6 +114,34 @@
   line-height: 1.4;
 }
 
+/* Under "Check your email": where the sign-in email may be hiding. Plain text on the page, in the page's own ink. */
+.link-help {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.link-help__heading {
+  margin: 0;
+  font: inherit;
+  font-weight: 700;
+}
+
+.link-help__list {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.link-help__sender {
+  overflow-wrap: anywhere;
+}
+
 .cue-card__stamp {
   position: absolute;
   right: 14px;

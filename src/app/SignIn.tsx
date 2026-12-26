@@ -13,6 +13,7 @@ import { checkEmail } from './formRules'
 import { clearPendingEmail, loadPendingEmail, savePendingEmail } from './pendingEmail'
 import { takeAfterSignIn } from './afterSignIn'
 import { PlayerBadge } from './PlayerBadge'
+import { SIGN_IN_EMAIL_SENDER, SIGN_IN_EMAIL_SUBJECT_START } from './signInEmail'
 import { signInProblem } from './signInProblems'
 import { goTo, href } from './useHashRoute'
 import { useMe } from './useMe'
@@ -148,7 +149,8 @@ function SignInForm({ signingUp }: { signingUp: boolean }) {
           onChange={setEmail}
         />
         <p className="field__hint">
-          We'll email you a sign-in link. Tap it on this phone and you're in. Check your spam folder.
+          We'll email you a sign-in link from {SIGN_IN_EMAIL_SENDER}. Tap it on this phone and you're in. It can take a minute, and it may land in your spam or
+          junk folder.
         </p>
       </div>
 
@@ -212,10 +214,23 @@ function LinkSent() {
         <p className="cue-card__email" data-testid="sent-email">
           {email || 'your email'}
         </p>
-        <p className="cue-card__text">
-          Open it on this phone. The link works once. Not there? Check your spam folder.
-        </p>
+        <p className="cue-card__text">Open it on this phone. The link works once.</p>
       </div>
+      <section className="link-help" aria-labelledby="link-help-heading" data-testid="link-help">
+        <h2 className="link-help__heading" id="link-help-heading">
+          Can't find it?
+        </h2>
+        <ul className="link-help__list">
+          <li>Give it a minute or two.</li>
+          <li>
+            It comes from <strong className="link-help__sender">{SIGN_IN_EMAIL_SENDER}</strong> and the subject starts "{SIGN_IN_EMAIL_SUBJECT_START}". Search your mail
+            for either.
+          </li>
+          <li>Look in Spam or Junk. In Gmail, look under Promotions and Updates too.</li>
+          <li>Check the address above for a typo.</li>
+          <li>Still nothing? Use a different email below and pick Google: no email needed.</li>
+        </ul>
+      </section>
       <div className="phone-actions">
         <button
           type="button"

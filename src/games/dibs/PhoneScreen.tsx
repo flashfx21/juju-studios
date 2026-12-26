@@ -189,7 +189,7 @@ function AnswerEntry({ round, player, onInput }: AnswerEntryProps) {
       </p>
       <LetterKeyboard testIdPrefix="db" onLetter={addLetter} onDelete={remove}>
         <Key label="Space" kind="space" testId="db-key-space" onPress={() => add(' ')} />
-        <Key label="Submit" kind="primary" testId="db-submit" onPress={submit} />
+        <Key label="Submit" kind="primary" pressOn="release" testId="db-submit" onPress={submit} />
       </LetterKeyboard>
     </div>
   )

@@ -1,128 +1,319 @@
-/* ABOUTME: The admin page: player rows (dot, name, points, then toggles and panels), and the score, game and room lists. */
-/* ABOUTME: Colors and fonts come from the lobby style's tokens. */
+/* ABOUTME: The admin page: a plain, dense page of tables (players, point changes, games, rooms) with small switches and buttons. */
+/* ABOUTME: It has no lobby style. The "plain" tokens here stand in for a style's tokens, so shared pieces (tabs, fields, menu) read as plain too. */
 
-.admin-players {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+:root[data-theme='plain'] {
+  --color-background: #ffffff;
+  --color-surface: #f3f5f8;
+  --color-surface-raised: #ffffff;
+  --color-footer: #f3f5f8;
+  --color-frame: #c5cbd3;
+  --color-text: #1b1f24;
+  --color-text-on-surface: #1b1f24;
+  --color-text-strong: #000000;
+  --color-text-muted: #4d5560;
+  --color-field: #ffffff;
+  --color-field-border: #5c6570;
+  --color-line: #d5dae0;
+  --color-accent: #1d4fb8;
+  --color-accent-ink: #ffffff;
+  --color-primary: #1d4fb8;
+  --color-primary-ink: #ffffff;
+  --color-primary-shade: #123377;
+  --color-secondary: #e6eaef;
+  --color-secondary-ink: #1b1f24;
+  --color-secondary-shade: #aab2bd;
+  --color-success: #17693a;
+  --color-danger: #b3261e;
+  --color-danger-ink: #ffffff;
+  --font-logo: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-label: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-body: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --space-hit-target-min: 28px;
+  --radius-button-phone: 4px;
+  --shadow-button: none;
+  --shadow-button-secondary: none;
+  --shadow-card: none;
+  --shadow-tile: none;
+  --shadow-text-headline: none;
+  --selection-ring: #1d4fb8;
+  --focus-ring: #b3261e;
 }
 
-.admin-player {
+.admin-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 8px 12px 24px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.admin-page__inner {
+  max-width: 1100px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--color-line);
+}
+
+.admin-page__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.admin-page :is(a, button, input, summary):focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
+}
+
+.admin-note {
+  margin: 0;
+  max-width: 80ch;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.admin-problem {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 4px solid var(--color-danger);
+  background: var(--color-surface);
+  font-weight: 700;
+}
+
+.admin-heading {
+  margin: 8px 0 0;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.admin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Tabs sit left and stay small, however many there are. */
+.admin-page .tabs {
+  gap: 2px;
+  border-bottom-width: 2px;
+}
+
+.admin-page .tabs .tabs__tab {
+  flex: none;
+  padding: 0 10px;
+  border-width: 1px;
+  border-radius: 4px 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.admin-page .tabs__panel {
+  gap: 8px;
+}
+
+/* A wide table scrolls sideways inside its own box on a phone; the page never does. */
+.admin-scroll {
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 2px 8px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.admin-table thead th {
+  border-bottom: 2px solid var(--color-frame);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-table tbody th {
+  font-weight: 700;
+}
+
+.admin-table tbody tr:nth-child(even) {
+  background: var(--color-surface);
+}
+
+.admin-table .admin-table__num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table__when {
+  white-space: nowrap;
+}
+
+/* The row under a player that holds an open editor. */
+.admin-table tbody tr.admin-table__open {
+  background: var(--color-background);
 }
 
 .admin-player__who {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 6px;
 }
 
 .admin-player__dot {
   flex: none;
-  width: 20px;
-  height: 20px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px var(--color-text);
+  box-shadow: 0 0 0 1px var(--color-text);
 }
 
 .admin-player__name {
-  font-size: 19px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
 }
 
-.admin-player__actions {
+.admin-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 4px;
 }
 
-.admin-player__button {
+/* In a table the buttons stay on one line, so every row is one line tall; the table scrolls sideways when it must. */
+.admin-table .admin-actions {
+  flex-wrap: nowrap;
+}
+
+.admin-button,
+.admin-switch {
   min-height: var(--space-hit-target-min);
-  padding: 0 12px;
-  border: 2px solid currentColor;
-  background: transparent;
+  padding: 0 8px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 4px;
+  background: var(--color-background);
   color: inherit;
   font: inherit;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
-/* Solo play on: filled, so it doesn't rely on the word alone. */
-.admin-player__button[aria-pressed='true'],
-.admin-player__button--on {
-  background: var(--color-primary);
-  color: var(--color-primary-ink);
-  border-color: var(--color-primary);
+.admin-button[aria-expanded='true'] {
+  background: var(--color-secondary);
 }
 
-.admin-player__button[aria-disabled='true'] {
+.admin-button[aria-pressed='true'] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+.admin-button--main {
+  align-self: flex-start;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+/* On is filled and Off is hollow, so the state doesn't rely on the word alone. */
+.admin-switch {
+  min-width: 44px;
+}
+
+.admin-switch[aria-pressed='true'],
+.admin-switch--on {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+.admin-switch[aria-disabled='true'] {
+  border-color: var(--color-secondary-shade);
+  background: var(--color-secondary);
+  color: var(--color-text);
   cursor: default;
 }
 
-/* A titled block of admin controls, such as Your style. */
-.admin-section {
+/* Edit profile and Points open under the player's row. */
+.admin-panel {
+  max-width: 460px;
+  margin: 4px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--color-frame);
+  border-radius: 4px;
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.admin-section__heading {
-  color: var(--color-text);
+/* Your style, folded away under the tables. */
+.admin-fold {
+  margin-top: 12px;
+  border-top: 1px solid var(--color-line);
+  padding-top: 8px;
 }
 
-.admin-player__total {
-  margin-left: auto;
-  font-family: var(--font-label);
-  font-size: 15px;
-  letter-spacing: 0.06em;
+.admin-fold > summary {
+  min-height: var(--space-hit-target-min);
+  display: flex;
+  align-items: center;
+  font-weight: 700;
+  cursor: pointer;
 }
 
-/* Edit profile and Points open as a card under the player's buttons. */
-.admin-player__panel {
-  transform: none;
+.admin-fold[open] > summary {
+  margin-bottom: 8px;
 }
 
-/* Links on the card take the card's ink; the page's link color can match the card. */
-.admin-player__panel .phone-link {
+/* The Pop Quiz tab's wording and lists, in the plain page's sizes. */
+.admin-page .cue-card__text,
+.admin-page .preview-note {
+  margin: 0;
+  max-width: 80ch;
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.admin-page .cue-card__label {
+  margin: 8px 0 0;
   color: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-/* Score changes, saved games and open rooms. */
 .admin-list {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 }
 
 .admin-list__row {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
-  padding-bottom: 10px;
-  border-bottom: 2px solid var(--color-line);
+  gap: 2px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--color-line);
 }
 
 .admin-list__main {
-  font-size: 17px;
   font-weight: 700;
 }
 
 .admin-list__detail {
-  font-size: 15px;
-  line-height: 1.35;
+  font-size: 13px;
   overflow-wrap: anywhere;
 }
 
@@ -131,8 +322,8 @@
   width: 100%;
   box-sizing: border-box;
   padding: 8px;
-  border: 2px solid currentColor;
-  background: var(--color-surface);
+  border: 1px solid var(--color-field-border);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: ui-monospace, Consolas, monospace;
   font-size: 13px;

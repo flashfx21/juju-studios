@@ -63,7 +63,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
         </p>
         <button
           type="button"
-          className="admin-player__button"
+          className="admin-button"
           aria-pressed={on}
           aria-disabled={!on && live === null ? true : undefined}
           data-testid="pq-switch"
@@ -101,7 +101,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
                   <span className="admin-player__actions">
                     <button
                       type="button"
-                      className="admin-player__button"
+                      className="admin-button"
                       aria-pressed={isLive}
                       aria-disabled={isLive || !check.ok ? true : undefined}
                       data-testid={`pq-live-${id}`}
@@ -116,7 +116,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
                       <ConfirmButton
                         label="Delete"
                         confirmLabel="Tap again to delete"
-                        className="admin-player__button"
+                        className="admin-button"
                         testId={`pq-delete-${id}`}
                         onConfirm={() => void run(() => deleteQuiz(id), "The quiz wasn't deleted")}
                       />
@@ -136,7 +136,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
         <p className="cue-card__text">For a rehearsal in a room, load the made-up practice quiz, save it and make it live. Put the real quiz back live before the party.</p>
         <button
           type="button"
-          className="admin-player__button"
+          className="admin-button"
           data-testid="pq-load-practice"
           onClick={() => {
             const text = JSON.stringify(practiceQuiz)
@@ -183,7 +183,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
         />
         <button
           type="button"
-          className="phone-button phone-button--secondary"
+          className="admin-button admin-button--main"
           data-testid="pq-check"
           onClick={() => {
             setChecked(checkPasted(pasted))
@@ -216,14 +216,14 @@ export function PopQuizPanel({ run }: { run: Run }) {
                       <ConfirmButton
                         label="Replace the saved quiz"
                         confirmLabel="Tap again to replace"
-                        className="admin-player__button"
+                        className="admin-button"
                         testId={`pq-save-${check.quiz.id}`}
                         onConfirm={() => void save(check.quiz.id, check.quiz)}
                       />
                     ) : (
                       <button
                         type="button"
-                        className="admin-player__button"
+                        className="admin-button"
                         data-testid={`pq-save-${check.quiz.id}`}
                         onClick={() => void save(check.quiz.id, check.quiz)}
                       >

@@ -38,6 +38,11 @@
   font-size: 19px;
   cursor: pointer;
   touch-action: manipulation;
+  /* A finger resting on a key never selects its letter, opens the phone's copy menu or flashes the browser's tap highlight. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* Each key's tap area reaches halfway into the gaps around it, so a tap between keys is never lost. */
