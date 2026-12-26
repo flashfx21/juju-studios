@@ -80,7 +80,8 @@ juju-studios/
 - `rooms/{code}/inputs/{uid}`: a player's answer, vote or clue. **Only that player writes.**
 
 **Saved (kept)**
-- `profiles/{uid}`: username, color, initials (email stays in Firebase Authentication)
+- `profiles/{uid}`: username, color, initials (the email is not in the profile)
+- `emails/{uid}`: the address the player signs in with, written by their own phone at sign-in (the rules accept only the signed-in address); readable by that player and by admins only, so an admin can email a sign-in link to someone locked out (Dec 26)
 - `usernames/{name}`: claims a username so it's unique
 - `nights/{nightId}`: date, who came
 - `results/{resultId}`: game, night, finishing order, points per player

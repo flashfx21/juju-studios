@@ -271,6 +271,13 @@
   font-weight: 700;
 }
 
+/* A long address wraps inside the page instead of widening it. */
+.admin-sign-in__email {
+  margin: 0;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .admin-button--start {
   align-self: flex-start;
 }

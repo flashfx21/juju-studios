@@ -1,8 +1,9 @@
 // ABOUTME: Watches sign-in and the signed-in player's saved profile once for the whole app, and shares them as useMe().
-// ABOUTME: Also watches whether the player is an admin, may host rooms, or is a playtester (games in testing).
+// ABOUTME: Also watches whether the player is an admin, may host rooms, or is a playtester (games in testing), and records their sign-in email for admins.
 import { useEffect, useState, type ReactNode } from 'react'
 import { watchFlag } from '../engine/net/admin'
 import { watchSignedInPlayer, type SignedInPlayer } from '../engine/net/auth'
+import { rememberEmail } from '../engine/net/emails'
 import { watchProfile, type Profile } from '../engine/net/profiles'
 import { MeContext, type Me } from './useMe'
 
@@ -12,6 +13,12 @@ export function MeProvider({ children }: { children: ReactNode }) {
   const [flags, setFlags] = useState({ uid: '', isAdmin: false, host: false, playtester: false })
 
   useEffect(() => watchSignedInPlayer(setPlayer), [])
+
+  // An admin can only email a sign-in link to an address the player has signed in with, so each sign-in records it.
+  useEffect(() => {
+    if (!player?.email) return
+    rememberEmail(player.uid, player.email).catch((error) => console.error('Recording the sign-in email failed', error))
+  }, [player])
 
   useEffect(() => {
     if (!player) return

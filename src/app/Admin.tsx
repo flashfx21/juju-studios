@@ -1,5 +1,5 @@
 // ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), scores, games (on or off, and saved games), rooms and Pop Quiz, then your style.
-// ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points and access, marked as an admin's edit of someone else.
+// ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points, access and sign-in email (with a link to email them), marked as an admin's edit of someone else.
 // ABOUTME: Plain and dense on purpose, with no lobby style: tables of information first. Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { standings } from '../engine/leaderboard'
@@ -15,7 +15,10 @@ import {
   watchPlayers,
   type OpenRoom,
 } from '../engine/net/admin'
+import { emailSignInLink } from '../engine/net/auth'
+import { watchEmails } from '../engine/net/emails'
 import { setGameOff } from '../engine/net/gameSwitches'
+import { SIGN_IN_EMAIL_SENDER } from './signInEmail'
 import { saveProfile, type Profile } from '../engine/net/profiles'
 import { LOBBY } from '../engine/net/rooms'
 import { addScoreAdjustment, resetEveryonesScores, resetPlayerScores, watchScores, type Scores } from '../engine/net/scores'
@@ -96,6 +99,8 @@ interface AdminData {
   playtesters: Record<string, boolean>
   hosts: Record<string, boolean>
   admins: Record<string, boolean>
+  /** Sign-in emails by player id: only players who have opened the site since emails were recorded. */
+  emails: Record<string, string>
   scores: Scores | null
   rooms: OpenRoom[]
 }
@@ -122,7 +127,7 @@ function nameOf(data: AdminData, uid: string): string {
 function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: string } & AdminProps) {
   const [tab, setTab] = useState<AdminTab>('players')
   const [problem, setProblem] = useState('')
-  const [data, setData] = useState<AdminData>({ profiles: {}, playtesters: {}, hosts: {}, admins: {}, scores: null, rooms: [] })
+  const [data, setData] = useState<AdminData>({ profiles: {}, playtesters: {}, hosts: {}, admins: {}, emails: {}, scores: null, rooms: [] })
   const [loaded, setLoaded] = useState(false)
 
   useEffect(() => {
@@ -136,6 +141,7 @@ function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: strin
         setLoaded(true)
       }, failed),
       watchAdmins((admins) => setData((d) => ({ ...d, admins })), failed),
+      watchEmails((emails) => setData((d) => ({ ...d, emails })), failed),
       watchScores((scores) => setData((d) => ({ ...d, scores })), failed),
       watchOpenRooms((rooms) => setData((d) => ({ ...d, rooms })), failed),
     ]
@@ -230,7 +236,10 @@ function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string
   const totals = data.scores ? standings(data.scores.games, data.scores.adjustments, data.scores.resets, 'all') : []
   const everyone = Object.entries(data.profiles).sort(([, a], [, b]) => a.username.localeCompare(b.username))
   const wanted = search.trim().toLowerCase()
-  const rows = everyone.filter(([, profile]) => profile.username.toLowerCase().includes(wanted) || profile.initials.toLowerCase() === wanted)
+  const rows = everyone.filter(
+    ([uid, profile]) =>
+      profile.username.toLowerCase().includes(wanted) || profile.initials.toLowerCase() === wanted || (wanted !== '' && (data.emails[uid] ?? '').toLowerCase().includes(wanted)),
+  )
   return (
     <>
       <div className="admin-search">
@@ -410,6 +419,65 @@ function PlayerRow({ profile, total, ...access }: PlayerRowProps) {
  * One player's own page: a banner that says whose profile this is, then their access, profile and points.
  * Everything here changes that player, not the admin doing it.
  */
+const LINK_RESULT = {
+  'daily-limit': "Not sent: the site has used today's sign-in emails (5 a day). Try again tomorrow.",
+  failed: "Not sent. Check you're online and try again.",
+}
+
+/** The player's sign-in email, and a button that emails them a sign-in link: for someone who can't get back into their account. */
+function SignInHelp({ name, short, email, isSelf }: { name: string; short: string; email: string | undefined; isSelf: boolean }) {
+  const [sending, setSending] = useState(false)
+  const [result, setResult] = useState('')
+
+  async function send(address: string) {
+    setSending(true)
+    setResult('')
+    const outcome = await emailSignInLink(address)
+    setSending(false)
+    setResult(
+      outcome === 'sent'
+        ? `Sent to ${address}, from ${SIGN_IN_EMAIL_SENDER}. It may land in spam. The link asks them to type this email, then signs them in on that phone.`
+        : LINK_RESULT[outcome],
+    )
+  }
+
+  return (
+    <section className="admin-section" aria-labelledby="admin-sign-in-heading">
+      <h3 className="admin-heading" id="admin-sign-in-heading">
+        Sign-in
+      </h3>
+      {email ? (
+        <>
+          <p className="admin-sign-in__email" data-testid="admin-email">
+            {email}
+          </p>
+          {!isSelf && (
+            <>
+              <p className="admin-note">Emails {name} a link that signs them back into this account. The site can send 5 of these a day.</p>
+              <ConfirmButton
+                label={sending ? 'Sending' : 'Email a sign-in link'}
+                confirmLabel="Tap again to send"
+                className="admin-button admin-button--start"
+                testId={`admin-send-link-${short}`}
+                onConfirm={() => {
+                  if (!sending) void send(email)
+                }}
+              />
+            </>
+          )}
+        </>
+      ) : (
+        <p className="admin-note" data-testid="admin-no-email">
+          No email recorded yet. It is saved the next time {name} opens the site while signed in.
+        </p>
+      )}
+      <p className="admin-saved" role="status" data-testid="admin-link-result">
+        {result}
+      </p>
+    </section>
+  )
+}
+
 function PlayerPage({ uid, data, selfUid, run }: { uid: string; data: AdminData; selfUid: string; run: Run }) {
   const style = useLobbyStyle()
   const [saved, setSaved] = useState(false)
@@ -477,6 +545,8 @@ function PlayerPage({ uid, data, selfUid, run }: { uid: string; data: AdminData;
           </div>
         </dl>
       </section>
+
+      <SignInHelp key={uid} name={name} short={short} email={data.emails[uid]} isSelf={isSelf} />
 
       <section className="admin-section" aria-labelledby="admin-profile-heading">
         <h3 className="admin-heading" id="admin-profile-heading">
