@@ -125,7 +125,7 @@ function distanceTo(box: DOMRect, x: number, y: number): number {
 }
 
 export function LetterKeyboard({ onLetter, onDelete, onEnter, markOf, labelOf, testIdPrefix, children }: LetterKeyboardProps) {
-  const keys = useRef<KeyboardKeys>({ actions: new Map(), fingerAt: 0 })
+  const keys = useRef<KeyboardKeys>({ actions: new Map(), fingerAt: -Infinity })
   const held = useRef(new Map<number, Held>())
 
   /** The key nearest a point on the keyboard; none for a point off the keyboard. */

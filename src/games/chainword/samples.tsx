@@ -11,7 +11,7 @@ import type { ScreenSample } from '../screenSamples'
 import type { PlayerId } from '../types'
 import { chainFor, readChainCode } from './chainCode'
 import { PhoneScreen, type OtherPlayer } from './PhoneScreen'
-import { deadlineOf, gameOver, placeText, progressOf, standings, timeText, type ChainPlay, type Progress } from './roomProgress'
+import { deadlineOf, gameOver, placeText, progressOf, standings, timeText, wordsDoneText, type ChainPlay, type Progress } from './roomProgress'
 import { answersFor, endGame, markGuess, MISSED_WORD_COST, rules, type ChainwordState } from './rules'
 import { TvScreen } from './TvScreen'
 import { chainwordChainLabel, chainwordStatus } from './tvText'
@@ -175,7 +175,7 @@ function results(shared: Record<PlayerId, Progress>, over: boolean, looks: Recor
                   : 'Still playing'
                 : progress.finished
                   ? `${progress.totalGuesses} guesses · ${timeText(progress.timeMs ?? 0)}`
-                  : `word ${progress.words.length + 1} of ${SETTINGS.chainLength}`}
+                  : wordsDoneText(progress, SETTINGS.chainLength)}
             </span>
           </li>
         ))}
@@ -208,7 +208,7 @@ function phone({ mine, now, others }: Moment, taps: string[] = []): ComponentTyp
         <PhoneScreen
           state={state}
           player={SAMPLE_ME}
-          onGuess={(word) => setState((s) => rules.onInput(s, SAMPLE_ME, { type: 'guess', word }, { now, random: Math.random }))}
+          onGuess={(word, wordIndex) => setState((s) => rules.onInput(s, SAMPLE_ME, { type: 'guess', word, wordIndex }, { now, random: Math.random }))}
           infoLine={infoLine(shared, now)}
           others={over ? everyoneElse : undefined}
           summaryAction={results(shared, over, looks)}

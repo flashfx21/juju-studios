@@ -29,6 +29,7 @@ import {
   stoppedAt,
   timeText,
   type ChainPlay,
+  wordsDoneText,
 } from './roomProgress'
 import { CHAIN_LENGTHS, DEFAULT_SETTINGS, endGame, rules, WORD_LENGTHS, type ChainwordSettings, type ChainwordState } from './rules'
 import { useNow } from './useNow'
@@ -186,7 +187,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
       <PhoneScreen
         state={shown}
         player={self.uid}
-        onGuess={(word) => update(rules.onInput(state, self.uid, { type: 'guess', word }, { now: sharedNow(), random: Math.random }))}
+        onGuess={(word, wordIndex) => update(rules.onInput(state, self.uid, { type: 'guess', word, wordIndex }, { now: sharedNow(), random: Math.random }))}
         infoLine={<InfoLine room={room} play={play} />}
         others={over ? others : undefined}
         summaryAction={<Results room={room} play={play} isHost={isHost} />}
@@ -254,7 +255,7 @@ function Results({ room, play, isHost }: { room: Room; play: ChainPlay; isHost: 
                   : 'Still playing'
                 : progress.finished
                   ? `${progress.totalGuesses} guesses · ${timeText(progress.timeMs ?? 0)}`
-                  : `word ${progress.words.length + 1} of ${readChainCode(play.chainCode)!.settings.chainLength}`}
+                  : wordsDoneText(progress, readChainCode(play.chainCode)!.settings.chainLength)}
             </span>
           </li>
         ))}

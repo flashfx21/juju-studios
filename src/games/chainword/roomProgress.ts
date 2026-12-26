@@ -5,7 +5,7 @@ import { seededRandom } from '../../engine/seededRandom'
 import type { BotSkill } from '../room/bots'
 import type { PlayerId } from '../types'
 import { readChainCode } from './chainCode'
-import { GUESSES_PER_WORD, MISSED_WORD_COST, totalGuesses, totalTime, type ChainwordState } from './rules'
+import { GUESSES_PER_WORD, isWordDone, MISSED_WORD_COST, totalGuesses, totalTime, type ChainwordState } from './rules'
 
 /** One finished word: how many guesses it cost (7 for a missed word) and, from people, the guesses themselves. */
 export interface WordProgress {
@@ -17,9 +17,9 @@ export interface WordProgress {
 
 /** What one player shares with the room. */
 export interface Progress {
-  /** One entry per finished word, in chain order. */
-  words: WordProgress[]
-  /** Guesses made on the word in progress. */
+  /** Finished words by their place in the chain; null for a word not finished yet. Words past the last finished one are left off. */
+  words: (WordProgress | null)[]
+  /** Guesses made on words still open. */
   current: number
   finished: boolean
   /** Guesses so far, missed words counting 7: the same total the phone shows. */
@@ -32,14 +32,16 @@ export interface Progress {
 export function progressOf(state: ChainwordState, player: PlayerId): Progress {
   const run = state.runs[player]
   const finished = run.finishedAt !== null
-  const done = finished ? run.attempts : run.attempts.slice(0, -1)
+  const words: Progress['words'] = run.attempts.map((attempt) =>
+    finished || isWordDone(attempt)
+      ? { solved: attempt.solved, cost: attempt.solved ? attempt.guesses.length : MISSED_WORD_COST, guesses: attempt.guesses }
+      : null,
+  )
+  while (words.length > 0 && words[words.length - 1] === null) words.pop()
+  const open = run.attempts.filter((attempt) => !finished && !isWordDone(attempt))
   return {
-    words: done.map((attempt) => ({
-      solved: attempt.solved,
-      cost: attempt.solved ? attempt.guesses.length : MISSED_WORD_COST,
-      guesses: attempt.guesses,
-    })),
-    current: finished ? 0 : run.attempts[run.attempts.length - 1].guesses.length,
+    words,
+    current: open.reduce((sum, attempt) => sum + attempt.guesses.length, 0),
     finished,
     totalGuesses: totalGuesses(run),
     timeMs: totalTime(state, run),
@@ -53,19 +55,29 @@ export interface Standing {
   progress: Progress
 }
 
-/** Nobody has shared anything yet: on word 1, no guesses. */
-const NOT_STARTED: Progress = { words: [], current: 0, finished: false, totalGuesses: 0, timeMs: null }
+/** How many chain words a player has finished. */
+export function wordsDone(progress: Progress): number {
+  return progress.words.filter((word) => word !== null).length
+}
+
+/** "1 of 3 words done", for a player who hasn't finished the chain. */
+export function wordsDoneText(progress: Progress, chainLength: number): string {
+  return `${wordsDone(progress)} of ${chainLength} words done`
+}
+
+/** Nobody has shared anything yet: no word finished, no guesses. */
+export const NOT_STARTED: Progress = { words: [], current: 0, finished: false, totalGuesses: 0, timeMs: null }
 
 /**
  * Standings: finished players first, by fewest guesses then fastest time (the game's own order);
- * then players still going, furthest along first, then fewest guesses.
+ * then players still going, most words finished first, then fewest guesses.
  */
 export function standings(players: readonly PlayerId[], shared: Record<PlayerId, Progress>): Standing[] {
   const rows = players.map((player) => ({ player, progress: shared[player] ?? NOT_STARTED }))
   const compare = (a: Progress, b: Progress) => {
     if (a.finished !== b.finished) return a.finished ? -1 : 1
     if (a.finished) return a.totalGuesses - b.totalGuesses || (a.timeMs ?? 0) - (b.timeMs ?? 0)
-    return b.words.length - a.words.length || a.totalGuesses - b.totalGuesses
+    return wordsDone(b) - wordsDone(a) || a.totalGuesses - b.totalGuesses
   }
   rows.sort((a, b) => compare(a.progress, b.progress))
   return rows.map((row, i) => {
@@ -190,7 +202,7 @@ function botPlan(seed: string, skill: BotSkill, chainLength: number): { guesses:
  */
 export function botProgress(seed: string, skill: BotSkill, chainLength: number, elapsedMs: number, endedAtMs: number | null): Progress {
   const plan = botPlan(seed, skill, chainLength)
-  const words: Progress['words'] = []
+  const words: WordProgress[] = []
   let clock = 0
   let current = 0
   const limit = endedAtMs === null ? elapsedMs : Math.min(elapsedMs, endedAtMs)

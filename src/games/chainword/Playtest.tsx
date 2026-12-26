@@ -272,7 +272,7 @@ function Playing({ state, code, onChange, onNewChain }: PlayingProps) {
             New chain
           </button>
         }
-        onGuess={(word) => onChange(rules.onInput(state, PLAYER, { type: 'guess', word }, now()))}
+        onGuess={(word, wordIndex) => onChange(rules.onInput(state, PLAYER, { type: 'guess', word, wordIndex }, now()))}
       />
       <dialog ref={endDialog} className="cw-end" aria-labelledby="cw-end-question">
         <p className="cw-end__question" id="cw-end-question">

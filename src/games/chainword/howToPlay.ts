@@ -13,6 +13,7 @@ export const howToPlay: HowToPlay = {
     'Type a guess on the keyboard. It has to be a real word with the right number of letters.',
     "Green: right letter, right spot. Yellow: in the word, wrong spot. Gray: not in the word.",
     'You get 6 guesses a word. Solve it and move on to the next word. Miss it and it counts as 7.',
+    'Stuck? Tap another word in the bar at the top to work on it, and come back later. Your guesses stay where you left them.',
     'The chain has a clock: 100 seconds a word. When it runs out, every word you have left counts as 7.',
     "When the game is over, tap a word in the chain bar to see everyone's guesses on it.",
   ],

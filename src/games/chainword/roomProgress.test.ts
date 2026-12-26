@@ -2,7 +2,7 @@
 // ABOUTME: Bot tests use fixed seeds so the same games are checked every run.
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '../../engine/seededRandom'
-import { botProgress, everyoneFinished, finishingOrderOf, progressOf, standings, type Progress } from './roomProgress'
+import { botProgress, everyoneFinished, finishingOrderOf, progressOf, standings, wordsDone, wordsDoneText, type Progress } from './roomProgress'
 import { endGame, rules, totalGuesses, type ChainwordState } from './rules'
 
 function freshGame(): ChainwordState {
@@ -46,8 +46,21 @@ describe('progressOf', () => {
     const ended = endGame(guess(freshGame(), 'crane'), { now: 5000, random: Math.random })
     const progress = progressOf(ended, 'me')
     expect(progress.finished).toBe(true)
-    expect(progress.words.map((w) => w.cost)).toEqual([7, 7, 7])
+    expect(progress.words.map((w) => w?.cost)).toEqual([7, 7, 7])
     expect(progress.timeMs).toBe(4000)
+  })
+
+  it('keeps each finished word at its place in the chain when words are played out of order', () => {
+    let state = rules.onInput(freshGame(), 'me', { type: 'guess', word: 'crane', wordIndex: 0 }, { now: 2000, random: Math.random })
+    state = rules.onInput(state, 'me', { type: 'guess', word: 'slate', wordIndex: 1 }, { now: 2500, random: Math.random })
+    state = rules.onInput(state, 'me', { type: 'guess', word: state.chain[2], wordIndex: 2 }, { now: 3000, random: Math.random })
+    const progress = progressOf(state, 'me')
+    expect(progress.words).toEqual([null, null, { solved: true, cost: 1, guesses: [state.chain[2]] }])
+    expect(wordsDone(progress)).toBe(1)
+    expect(wordsDoneText(progress, 3)).toBe('1 of 3 words done')
+    expect(progress.current).toBe(2)
+    expect(progress.totalGuesses).toBe(3)
+    expect(JSON.stringify(progress)).not.toContain('crane')
   })
 })
 
@@ -83,7 +96,7 @@ describe('botProgress', () => {
     const end = botProgress('room-bot-sharp-1', 'sharp', 3, 60 * 60 * 1000, null)
     expect(end.finished).toBe(true)
     expect(end.words).toHaveLength(3)
-    expect(end.totalGuesses).toBe(end.words.reduce((sum, w) => sum + w.cost, 0))
+    expect(end.totalGuesses).toBe(end.words.reduce((sum, w) => sum + (w?.cost ?? 0), 0))
   })
 
   it('only moves forward as time passes, and the same seed gives the same game', () => {
@@ -111,6 +124,6 @@ describe('botProgress', () => {
     expect(p.finished).toBe(true)
     expect(p.words).toHaveLength(5)
     expect(p.timeMs).toBe(30_000)
-    expect(p.words.filter((w) => !w.solved).length).toBeGreaterThan(0)
+    expect(p.words.filter((w) => !w?.solved).length).toBeGreaterThan(0)
   })
 })

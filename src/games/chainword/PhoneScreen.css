@@ -44,10 +44,13 @@
   gap: 10px;
 }
 
+/* The label and the total share a line; the bar of words gets the full width under them, so each word is easy to tap. */
 .cw-chain {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  justify-content: space-between;
+  gap: 4px 12px;
 }
 
 .cw-chain__label {
@@ -60,7 +63,8 @@
 }
 
 .cw-chain__bar {
-  flex: 1;
+  order: 1;
+  flex: 1 0 100%;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -95,12 +99,13 @@
   text-transform: uppercase;
 }
 
-/* A finished word's segment is a button that opens the word: taller, so it's easy to tap. */
+/* Every word's segment is a button that opens the word: taller, so it's easy to tap. */
 button.cw-chain__step {
   height: 32px;
   padding: 0;
   cursor: pointer;
   color: inherit;
+  background: transparent;
 }
 
 button.cw-chain__step:focus-visible {

@@ -1,10 +1,12 @@
 // ABOUTME: Chainword on a player's phone: chain progress, the guess grid filled from an on-screen keyboard, and results.
-// ABOUTME: Shows how each finished word went (and, in a room, everyone's guesses on it); tap the chain to look back at a word.
+// ABOUTME: Tap the chain to switch to any word still open, or to look back at a finished one (and, in a room, everyone's guesses on it).
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
 import {
   checkGuess,
+  firstOpenWord,
   GUESSES_PER_WORD,
+  isWordDone,
   markGuess,
   MISSED_WORD_COST,
   totalGuesses,
@@ -26,14 +28,15 @@ export interface OtherPlayer {
   name: string
   /** Their color and symbol, shown before the name. */
   badge?: ReactNode
-  /** Their finished words in chain order; guesses are missing for bots. */
-  words: { solved: boolean; guesses?: string[] }[]
+  /** Their finished words by place in the chain (null for one not finished yet); guesses are missing for bots. */
+  words: ({ solved: boolean; guesses?: string[] } | null)[]
 }
 
 interface PhoneScreenProps {
   state: ChainwordState
   player: PlayerId
-  onGuess: (word: string) => void
+  /** A guess for the chain word at this index. */
+  onGuess: (word: string, wordIndex: number) => void
   /** Extra controls for the top bar, such as the playtest's chain code and End game. */
   topAction?: ReactNode
   /** A line under the top bar, such as a room's clock and who has finished. */
@@ -76,10 +79,6 @@ function formatTime(ms: number): string {
 
 function guessCount(n: number): string {
   return `${n} ${n === 1 ? 'guess' : 'guesses'}`
-}
-
-function isWordDone(attempt: WordAttempt): boolean {
-  return attempt.solved || attempt.guesses.length === GUESSES_PER_WORD
 }
 
 /** The best mark each letter has earned in this word, for coloring the keyboard. */
@@ -174,11 +173,12 @@ function chainSteps(state: ChainwordState, run: PlayerRun, shown: number): Chain
         ? { status: 'solved', count: attempt.guesses.length, spoken: `${word}, solved in ${guessCount(attempt.guesses.length)}` }
         : { status: 'missed', count: MISSED_WORD_COST, spoken: `${word}, missed, counts ${MISSED_WORD_COST}` }
     }
-    if (i === shown && attempt) {
-      const made = attempt.guesses.length
-      return { status: 'current', count: made || null, spoken: `${word}, ${guessCount(made)} so far` }
+    const made = attempt.guesses.length
+    return {
+      status: i === shown ? 'current' : 'todo',
+      count: made || null,
+      spoken: made ? `${word}, ${guessCount(made)} so far` : `${word}, not started`,
     }
-    return { status: 'todo', count: null, spoken: `${word}, not started` }
   })
 }
 
@@ -186,11 +186,11 @@ interface ChainProgressProps {
   state: ChainwordState
   run: PlayerRun
   shown: number
-  /** Opens a finished word to look back at it. */
+  /** Opens a word: one still open to guess at it, a finished one to look back at it. */
   onPick: (index: number) => void
 }
 
-/** One numbered segment per chain word, and the running total. A finished word's segment opens that word. */
+/** One numbered segment per chain word, and the running total. A segment opens its word: an open word to play, a finished one to look back at. */
 function ChainProgress({ state, run, shown, onPick }: ChainProgressProps) {
   const finishedAll = shown >= state.chain.length
   const total = totalGuesses(run)
@@ -204,24 +204,18 @@ function ChainProgress({ state, run, shown, onPick }: ChainProgressProps) {
           const done = step.status === 'solved' || step.status === 'missed'
           return (
             <li key={i} className="cw-chain__item">
-              {done ? (
-                <button
-                  type="button"
-                  className="cw-chain__step"
-                  data-status={step.status}
-                  data-shown={i === shown ? 'true' : undefined}
-                  aria-label={`${step.spoken}. Show the guesses`}
-                  aria-current={i === shown ? 'step' : undefined}
-                  data-testid={`cw-step-${i + 1}`}
-                  onClick={() => onPick(i)}
-                >
-                  <span aria-hidden="true">{step.count ?? ''}</span>
-                </button>
-              ) : (
-                <span className="cw-chain__step" data-status={step.status} role="img" aria-label={step.spoken}>
-                  <span aria-hidden="true">{step.count ?? ''}</span>
-                </span>
-              )}
+              <button
+                type="button"
+                className="cw-chain__step"
+                data-status={step.status}
+                data-shown={i === shown ? 'true' : undefined}
+                aria-label={`${step.spoken}. ${done ? 'Show the guesses' : i === shown ? 'You are on this word' : 'Go to this word'}`}
+                aria-current={i === shown ? 'step' : undefined}
+                data-testid={`cw-step-${i + 1}`}
+                onClick={() => onPick(i)}
+              >
+                <span aria-hidden="true">{step.count ?? ''}</span>
+              </button>
             </li>
           )
         })}
@@ -253,6 +247,7 @@ function WordResults({ state, attempts }: { state: ChainwordState; attempts: Wor
 
 /** How a player did on one word, in a few words. */
 function wordOutcome(word: OtherPlayer['words'][number] | undefined): string {
+  // No entry or an empty one: they haven't finished this word.
   if (!word) return 'Still playing'
   if (!word.solved) return 'Missed'
   return word.guesses ? `Solved in ${word.guesses.length}` : 'Solved'
@@ -310,22 +305,29 @@ export function PhoneScreen({ state, player, onGuess, topAction, infoLine, other
   const [reviewIndex, setReviewIndex] = useState<number | null>(null)
   /** True when the word on screen was picked from the chain rather than just finished. */
   const [lookedBack, setLookedBack] = useState(false)
+  /** The open word the player chose to work on; without one (or once it's done) play is on the first open word. */
+  const [pickedIndex, setPickedIndex] = useState<number | null>(null)
 
   const run = state.runs[player]
   const finished = run.finishedAt !== null
   const reviewed = reviewIndex !== null ? run.attempts[reviewIndex] : undefined
   // Once the chain is over, every word can be looked at, including ones the clock or End game cut short.
   const reviewing = reviewIndex !== null && reviewed !== undefined && (isWordDone(reviewed) || finished)
-  const shownIndex = reviewing ? reviewIndex : finished ? state.chain.length : run.attempts.length - 1
+  const pickedOpen = pickedIndex !== null && run.attempts[pickedIndex] !== undefined && !isWordDone(run.attempts[pickedIndex])
+  const currentIndex = pickedOpen ? pickedIndex : firstOpenWord(run)
+  const shownIndex = reviewing ? reviewIndex : finished ? state.chain.length : currentIndex
   const shown = run.attempts[shownIndex]
-  const currentIndex = run.attempts.length - 1
-  // Straight after a word, the button goes on to the next one; looking back at an older word, it goes back.
-  const justFinished = reviewIndex === currentIndex - 1 && run.attempts[currentIndex]?.guesses.length === 0
+  /** The open word after this one, going round the chain; the word to play once this one is finished. */
+  const nextOpenAfter = (index: number) => {
+    const later = run.attempts.findIndex((attempt, i) => i > index && !isWordDone(attempt))
+    return later === -1 ? firstOpenWord(run) : later
+  }
+  // Straight after a word, the button goes on to the next open one; looking back at a finished word, it goes back.
   const moveOnText = finished
-    ? reviewIndex === state.chain.length - 1 && !lookedBack
+    ? !lookedBack
       ? 'See your total'
       : 'Back to your total'
-    : justFinished && !lookedBack
+    : !lookedBack
       ? 'Next word'
       : `Back to word ${currentIndex + 1}`
   const time = totalTime(state, run)
@@ -341,19 +343,20 @@ export function PhoneScreen({ state, player, onGuess, topAction, infoLine, other
   }
 
   function submit() {
-    const problem = checkGuess(state, player, typing)
+    const problem = checkGuess(state, player, typing, currentIndex)
     if (problem) {
       setMessage(describeProblem(problem, state.wordLength))
       return
     }
-    setReviewIndex(run.attempts.length - 1)
+    setReviewIndex(currentIndex)
     setLookedBack(false)
-    onGuess(typing)
+    onGuess(typing, currentIndex)
     setTyping('')
     setMessage('')
   }
 
   function moveOn() {
+    if (!finished && !lookedBack && reviewIndex !== null) setPickedIndex(nextOpenAfter(reviewIndex))
     setReviewIndex(null)
     setLookedBack(false)
   }
@@ -362,6 +365,19 @@ export function PhoneScreen({ state, player, onGuess, topAction, infoLine, other
     setMessage('')
     setReviewIndex(index)
     setLookedBack(true)
+  }
+
+  /** A tap on the chain: an open word becomes the one being played (what was typed is cleared); a finished one is looked back at. */
+  function pickWord(index: number) {
+    if (finished || isWordDone(run.attempts[index])) {
+      lookBack(index)
+      return
+    }
+    setMessage('')
+    if (index !== currentIndex) setTyping('')
+    setPickedIndex(index)
+    setReviewIndex(null)
+    setLookedBack(false)
   }
 
   // A physical keyboard types too (laptops, tablets with keyboards).
@@ -401,7 +417,7 @@ export function PhoneScreen({ state, player, onGuess, topAction, infoLine, other
           {topAction && <div className="cw-top__action">{topAction}</div>}
         </div>
         {infoLine}
-        <ChainProgress state={state} run={run} shown={shownIndex} onPick={lookBack} />
+        <ChainProgress state={state} run={run} shown={shownIndex} onPick={pickWord} />
       </header>
 
       {finished && !reviewing ? (

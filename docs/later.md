@@ -56,6 +56,9 @@ Ideas and features deliberately left out for now. Each line says why it waits.
 - **Sketch Showdown sends the whole drawing on every stroke** (found Dec 26, looking into a phone that lagged). Each stroke rewrites the full drawing to the drawer's teammates, so a busy drawing costs more with every stroke and a phone on a weak connection falls behind. Views now go out together and only when changed; the deeper fix is to send each stroke once and let phones add it to what they have. That changes how the room stores a drawing, so it needs Julian's OK.
 - **Instructions before a game, outside tonight's lobby** (Dec 26). Rooms opened from a game's own page start without them; only a room for the night shows them and has the switch.
 - **Instructions on a late joiner's phone** (Dec 26). Someone who joins after the room has played a game never sees that game's instructions; the room remembers games, not people.
+- **Chainword on the shortest phones** (found Dec 26). The chain bar now has its own row, so at 360x560 in rec room (with the Solo play header) the board's tiles are about 8px; they were already too small to read there. Fine at 390x664.
+- **Dial It In: the dial itself is unchanged** (Dec 26). The number box moved above it instead; plus and minus buttons or tap-a-number-on-the-face were not built.
+- **Getting a signed-up player back in** (Dec 26): options presented to Julian, nothing built. Also: no way to merge or remove a duplicate account from the admin page, and the admin list shows no email.
 - **Keyboard, not built** (Dec 26): a setting to turn the buzz off, taller keys for Chainword (its board takes the space), and more key contrast.
 - **Dibs on the TV cuts long answers short** with an ellipsis at review in rec room (found Dec 26).
 - **Dibs review on the shortest phones in rec room** (found Dec 26). With ten answers at 375x548 each cell shows the answer only; the name and note are clipped.

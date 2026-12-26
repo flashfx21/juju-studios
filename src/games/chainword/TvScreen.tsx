@@ -5,7 +5,7 @@ import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
 import { chainFor, readChainCode } from './chainCode'
-import { placeText, standings, timeText, type ChainPlay, type Progress } from './roomProgress'
+import { NOT_STARTED, placeText, standings, timeText, wordsDoneText, type ChainPlay, type Progress } from './roomProgress'
 import '../../ui/TvGame.css'
 import './TvScreen.css'
 
@@ -34,12 +34,14 @@ function Dot({ look, size }: { look: PlayerLook | undefined; size: number }) {
 
 // ---------- While the chain runs ----------
 
-/** One player's place in the chain: a box per word, checked once done. Never how many guesses a word took, or how it went. */
-function ChainSteps({ done, finished, chainLength }: { done: number; finished: boolean; chainLength: number }) {
+/** One player's place in the chain: a box per word, checked once done (in any order). Never how many guesses a word took, or how it went. */
+function ChainSteps({ progress, chainLength }: { progress: Progress | undefined; chainLength: number }) {
+  const isDone = (i: number) => progress?.finished || Boolean(progress?.words[i])
+  const firstOpen = Array.from({ length: chainLength }, (_, i) => i).find((i) => !isDone(i))
   return (
     <span className="cw-tv-steps" aria-hidden="true">
       {Array.from({ length: chainLength }, (_, i) => {
-        const status = finished || i < done ? 'done' : i === done ? 'current' : 'ahead'
+        const status = isDone(i) ? 'done' : i === firstOpen ? 'current' : 'ahead'
         return (
           <span key={i} className="cw-tv-step" data-status={status}>
             {status === 'done' ? '✓' : i + 1}
@@ -57,17 +59,16 @@ function Playing({ play, shared, looks, secondsLeft }: TvScreenProps) {
     <div className="cw-tv-split" data-testid="cw-tv-playing">
       <div className="cw-tv-main">
         <span className="tv-label">Where everyone is</span>
-        <ul className="cw-tv-racers" aria-label="Which word each player is on">
+        <ul className="cw-tv-racers" aria-label="How many words each player has finished">
           {play.players.map((id) => {
             const progress = shared[id]
             const isFinished = progress?.finished ?? false
-            const done = progress?.words.length ?? 0
             return (
               <li key={id} className="cw-tv-racer" data-finished={isFinished || undefined} data-testid={`cw-tv-racer-${id}`}>
                 <Dot look={looks[id]} size={30} />
                 <span className="cw-tv-racer__name">{nameOf(looks, id)}</span>
-                <ChainSteps done={done} finished={isFinished} chainLength={chainLength} />
-                <span className="cw-tv-racer__state">{isFinished ? '✓ Finished' : `Word ${done + 1} of ${chainLength}`}</span>
+                <ChainSteps progress={progress} chainLength={chainLength} />
+                <span className="cw-tv-racer__state">{isFinished ? '✓ Finished' : wordsDoneText(progress ?? NOT_STARTED, chainLength)}</span>
               </li>
             )
           })}
@@ -165,7 +166,7 @@ function Standings({ play, shared, looks }: Pick<TvScreenProps, 'play' | 'shared
                 </>
               ) : (
                 <td className="cw-tv-table__num" colSpan={2}>
-                  Word {progress.words.length + 1} of {chainLength}
+                  {wordsDoneText(progress, chainLength)}
                 </td>
               )}
             </tr>

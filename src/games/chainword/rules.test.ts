@@ -15,6 +15,7 @@ import {
   totalGuesses,
   totalTime,
   tvProgress,
+  firstOpenWord,
   WORD_LENGTHS,
   type ChainwordState,
 } from './rules'
@@ -81,7 +82,8 @@ describe('setup', () => {
   it('gives every player the same chain', () => {
     const state = game(['ann', 'bo'])
     expect(Object.keys(state.runs)).toEqual(['ann', 'bo'])
-    expect(state.runs.ann.attempts).toHaveLength(1)
+    expect(state.runs.ann.attempts).toHaveLength(3)
+    expect(firstOpenWord(state.runs.ann)).toBe(0)
   })
 })
 
@@ -143,7 +145,7 @@ describe('onInput', () => {
 
   it('moves to the next word when a word is solved', () => {
     const state = guessAll(game(['ann']), 'ann', ['chair', 'chain'])
-    expect(state.runs.ann.attempts).toHaveLength(2)
+    expect(firstOpenWord(state.runs.ann)).toBe(1)
     expect(state.runs.ann.attempts[0].solved).toBe(true)
     expect(totalGuesses(state.runs.ann)).toBe(2)
   })
@@ -152,8 +154,37 @@ describe('onInput', () => {
     const misses = ['plump', 'fudge', 'store', 'jolly', 'proud', 'debut']
     const state = guessAll(game(['ann']), 'ann', misses)
     expect(state.runs.ann.attempts[0].solved).toBe(false)
-    expect(state.runs.ann.attempts).toHaveLength(2)
+    expect(firstOpenWord(state.runs.ann)).toBe(1)
     expect(totalGuesses(state.runs.ann)).toBe(MISSED_WORD_COST)
+  })
+
+  it('takes a guess for any open word, so a player can leave a word and come back', () => {
+    let state = guess(game(['ann']), 'ann', 'chair')
+    state = rules.onInput(state, 'ann', { type: 'guess', word: 'grape', wordIndex: 2 }, at(START))
+    expect(state.runs.ann.attempts.map((attempt) => attempt.guesses.length)).toEqual([1, 0, 1])
+    expect(state.runs.ann.attempts[2].solved).toBe(true)
+    expect(firstOpenWord(state.runs.ann)).toBe(0)
+    expect(totalGuesses(state.runs.ann)).toBe(2)
+    state = rules.onInput(state, 'ann', { type: 'guess', word: 'chain', wordIndex: 0 }, at(START))
+    expect(state.runs.ann.finishedAt).toBeNull()
+    state = rules.onInput(state, 'ann', { type: 'guess', word: 'spice', wordIndex: 1 }, at(START + 9000))
+    expect(state.runs.ann.finishedAt).toBe(START + 9000)
+    expect(totalGuesses(state.runs.ann)).toBe(4)
+  })
+
+  it('refuses a guess for a word that is done or not in the chain', () => {
+    const state = guess(game(['ann']), 'ann', 'chain')
+    expect(checkGuess(state, 'ann', 'spice', 0)).toEqual({ kind: 'not-playing' })
+    expect(checkGuess(state, 'ann', 'spice', 3)).toEqual({ kind: 'not-playing' })
+    expect(rules.onInput(state, 'ann', { type: 'guess', word: 'spice', wordIndex: 0 }, at(START))).toBe(state)
+  })
+
+  it('checks hard mode against the word the guess is for', () => {
+    let state = guess(game(['ann'], ['chain', 'spice', 'grape'], true), 'ann', 'chair')
+    expect(checkGuess(state, 'ann', 'grape', 0)).not.toBeNull()
+    expect(checkGuess(state, 'ann', 'grape', 2)).toBeNull()
+    state = rules.onInput(state, 'ann', { type: 'guess', word: 'grape', wordIndex: 2 }, at(START))
+    expect(state.runs.ann.attempts[2].solved).toBe(true)
   })
 
   it('finishes a player after the last word and records the time', () => {
@@ -221,6 +252,7 @@ describe('tvProgress', () => {
         ['green', 'green', 'green', 'green', 'green'],
       ],
       [['yellow', 'yellow', 'gray', 'gray', 'gray']],
+      [],
     ])
     expect(ann).toMatchObject({ wordIndex: 1, solvedWords: 1, totalGuesses: 3, finished: false })
 

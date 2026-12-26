@@ -1,4 +1,4 @@
-// ABOUTME: Chainword's rulebook: everyone races the same chain of hidden words (4 to 7 letters), with hard mode as an option.
+// ABOUTME: Chainword's rulebook: everyone races the same chain of hidden words (4 to 7 letters), in any order, with hard mode as an option.
 // ABOUTME: Fewest total guesses wins (a missed word counts as 7); ties go to the faster total time.
 import answerPack from '../../../packs/chainword/answers.json'
 import guessPack from '../../../packs/chainword/guesses.json'
@@ -26,6 +26,8 @@ export const DEFAULT_SETTINGS: ChainwordSettings = { chainLength: 3, wordLength:
 export interface GuessInput {
   type: 'guess'
   word: string
+  /** Which chain word the guess is for. Left out, it goes to the first word still open. */
+  wordIndex?: number
 }
 
 export type ChainwordInput = GuessInput
@@ -40,7 +42,7 @@ export interface WordAttempt {
 }
 
 export interface PlayerRun {
-  /** One entry per word started, in chain order. */
+  /** One entry per chain word, in chain order. Every word is open from the start, so a player can leave one and come back. */
   attempts: WordAttempt[]
   /** Set when the player has finished the last word in the chain. */
   finishedAt: number | null
@@ -133,18 +135,26 @@ function hardModeProblem(guess: string, attempt: WordAttempt): GuessProblem | nu
   return null
 }
 
-function currentAttempt(run: PlayerRun): WordAttempt {
-  return run.attempts[run.attempts.length - 1]
+/** A word takes no more guesses once it is solved or its guesses are used up. */
+export function isWordDone(attempt: WordAttempt): boolean {
+  return attempt.solved || attempt.guesses.length >= GUESSES_PER_WORD
 }
 
-/** Checks a guess before it is sent. Returns null when the guess is allowed. */
-export function checkGuess(state: ChainwordState, player: PlayerId, word: string): GuessProblem | null {
+/** The first chain word that still takes guesses, or -1 when every word is done. */
+export function firstOpenWord(run: PlayerRun): number {
+  return run.attempts.findIndex((attempt) => !isWordDone(attempt))
+}
+
+/** Checks a guess before it is sent. Returns null when the guess is allowed. Without a word index, the guess is for the first open word. */
+export function checkGuess(state: ChainwordState, player: PlayerId, word: string, wordIndex?: number): GuessProblem | null {
   const run = state.runs[player]
   if (!run || run.finishedAt !== null) return { kind: 'not-playing' }
+  const attempt = run.attempts[wordIndex ?? firstOpenWord(run)]
+  if (!attempt || isWordDone(attempt)) return { kind: 'not-playing' }
   const guess = normalize(word)
   if (guess.length !== state.wordLength) return { kind: 'wrong-length' }
   if (!acceptedWords(state.wordLength).has(guess)) return { kind: 'not-a-word' }
-  return state.hardMode ? hardModeProblem(guess, currentAttempt(run)) : null
+  return state.hardMode ? hardModeProblem(guess, attempt) : null
 }
 
 function emptyAttempt(): WordAttempt {
@@ -164,24 +174,25 @@ function dealChain(settings: ChainwordSettings, random: () => number): string[] 
 }
 
 function setup(players: readonly PlayerId[], settings: ChainwordSettings, ctx: RulesContext): ChainwordState {
+  const chain = dealChain(settings, ctx.random)
   const runs: Record<PlayerId, PlayerRun> = {}
-  for (const player of players) runs[player] = { attempts: [emptyAttempt()], finishedAt: null }
+  for (const player of players) runs[player] = { attempts: chain.map(emptyAttempt), finishedAt: null }
   return {
     wordLength: settings.wordLength,
     hardMode: settings.hardMode,
-    chain: dealChain(settings, ctx.random),
+    chain,
     startedAt: ctx.now,
     runs,
   }
 }
 
 function onInput(state: ChainwordState, player: PlayerId, input: ChainwordInput, ctx: RulesContext): ChainwordState {
-  if (checkGuess(state, player, input.word) !== null) return state
+  if (checkGuess(state, player, input.word, input.wordIndex) !== null) return state
 
   const run = state.runs[player]
   const guess = normalize(input.word)
-  const wordIndex = run.attempts.length - 1
-  const attempt = currentAttempt(run)
+  const wordIndex = input.wordIndex ?? firstOpenWord(run)
+  const attempt = run.attempts[wordIndex]
   const marks = markGuess(guess, state.chain[wordIndex])
   const solved = marks.every((mark) => mark === 'green')
   const updated: WordAttempt = {
@@ -190,10 +201,8 @@ function onInput(state: ChainwordState, player: PlayerId, input: ChainwordInput,
     solved,
   }
 
-  const attempts = [...run.attempts.slice(0, -1), updated]
-  const wordDone = solved || updated.guesses.length === GUESSES_PER_WORD
-  const chainDone = wordDone && wordIndex === state.chain.length - 1
-  if (wordDone && !chainDone) attempts.push(emptyAttempt())
+  const attempts = run.attempts.map((before, i) => (i === wordIndex ? updated : before))
+  const chainDone = attempts.every(isWordDone)
 
   return {
     ...state,
@@ -207,7 +216,7 @@ function onTimer(state: ChainwordState): ChainwordState {
 }
 
 /**
- * Ends the game now for everyone still playing: the word in progress and every word not reached count as missed.
+ * Ends the game now for everyone still playing: every word not solved counts as missed.
  * Finished players keep their results.
  */
 export function endGame(state: ChainwordState, ctx: RulesContext): ChainwordState {
@@ -217,9 +226,7 @@ export function endGame(state: ChainwordState, ctx: RulesContext): ChainwordStat
       runs[player] = run
       continue
     }
-    const attempts = [...run.attempts]
-    while (attempts.length < state.chain.length) attempts.push(emptyAttempt())
-    runs[player] = { attempts, finishedAt: ctx.now }
+    runs[player] = { ...run, finishedAt: ctx.now }
   }
   return { ...state, runs }
 }
@@ -232,11 +239,11 @@ function attemptCost(attempt: WordAttempt): number {
   return attempt.solved ? attempt.guesses.length : MISSED_WORD_COST
 }
 
-/** Guesses so far, counting each missed word as 7. A word in progress counts the guesses made on it. */
+/** Guesses so far, counting each missed word as 7. A word still open counts the guesses made on it. */
 export function totalGuesses(run: PlayerRun): number {
-  return run.attempts.reduce((sum, attempt, i) => {
-    const inProgress = i === run.attempts.length - 1 && run.finishedAt === null
-    return sum + (inProgress ? attempt.guesses.length : attemptCost(attempt))
+  return run.attempts.reduce((sum, attempt) => {
+    const open = run.finishedAt === null && !isWordDone(attempt)
+    return sum + (open ? attempt.guesses.length : attemptCost(attempt))
   }, 0)
 }
 
@@ -267,7 +274,7 @@ export interface PlayerProgress {
   player: PlayerId
   /** Marks for every guess, grouped by chain word. */
   words: Mark[][][]
-  /** Index of the word being worked on; equals the chain length once finished. */
+  /** Index of the first word still open; equals the chain length once finished. */
   wordIndex: number
   solvedWords: number
   totalGuesses: number
@@ -280,7 +287,7 @@ export function tvProgress(state: ChainwordState): PlayerProgress[] {
     return {
       player,
       words: run.attempts.map((attempt) => attempt.marks.map((marks) => [...marks])),
-      wordIndex: finished ? state.chain.length : run.attempts.length - 1,
+      wordIndex: finished ? state.chain.length : firstOpenWord(run),
       solvedWords: run.attempts.filter((attempt) => attempt.solved).length,
       totalGuesses: totalGuesses(run),
       finished,
