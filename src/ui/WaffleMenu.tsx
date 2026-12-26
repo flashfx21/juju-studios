@@ -1,6 +1,6 @@
 // ABOUTME: The top-left menu button (a 3x3 grid of dots) that opens a short list of places to go, such as Home and Leaderboard.
 // ABOUTME: Escape, a tap outside or picking an item closes it, and focus returns to the button. Items can also be placed in it from elsewhere.
-// A menu whose only item is a link has nothing to choose: the button is that link, a round JuJu mark for Home, an arrow for anywhere else.
+// A menu whose only item is a link has nothing to choose: the button is that link, a house for Home, an arrow for anywhere else.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import './WaffleMenu.css'
 
@@ -68,9 +68,9 @@ export function WaffleMenu({ children, slotRef }: WaffleMenuProps) {
       {onlyLink && (
         <a className="waffle__button waffle__direct" href={onlyLink.to} aria-label={onlyLink.label} data-testid="waffle-direct">
           {onlyLink.to === HOME ? (
-            <span className="waffle__mark" aria-hidden="true">
-              JJ
-            </span>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M3 12 12 4l9 8M6 10v10h12V10" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" />
+            </svg>
           ) : (
             <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
               <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" />
