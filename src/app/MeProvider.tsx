@@ -8,10 +8,10 @@ import { watchProfile, type Profile } from '../engine/net/profiles'
 import { MeContext, type Me } from './useMe'
 
 /**
- * The phone preview's "as a player" view: an admin sees the site as someone with no admin rights would.
- * It only ever takes rights away on screen; the database still decides what anyone may do.
+ * The phone preview's other views: an admin sees the site as a player would (no admin rights, no hosting),
+ * or as a host who is not an admin. It only ever takes rights away on screen; the database still decides what anyone may do.
  */
-const VIEW_AS_PLAYER = new URLSearchParams(window.location.search).has('as-player')
+const VIEW_AS = new URLSearchParams(window.location.search).has('as-player') ? 'player' : new URLSearchParams(window.location.search).has('as-host') ? 'host' : null
 
 export function MeProvider({ children }: { children: ReactNode }) {
   const [player, setPlayer] = useState<SignedInPlayer | null | undefined>(undefined)
@@ -57,13 +57,13 @@ export function MeProvider({ children }: { children: ReactNode }) {
   else if (player === null) me = { kind: 'signed-out' }
   else {
     const mine = flags.uid === player.uid
-    const isAdmin = mine && flags.isAdmin && !VIEW_AS_PLAYER
+    const isAdmin = mine && flags.isAdmin && VIEW_AS === null
     me = {
       kind: 'signed-in',
       player,
       profile: profile?.uid === player.uid ? profile.value : undefined,
       isAdmin,
-      canHost: mine && (isAdmin || flags.host),
+      canHost: mine && (flags.isAdmin || flags.host) && VIEW_AS !== 'player',
       canPlaytest: mine && (isAdmin || flags.playtester),
     }
   }
