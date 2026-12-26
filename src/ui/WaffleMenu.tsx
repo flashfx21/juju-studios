@@ -1,5 +1,6 @@
 // ABOUTME: The top-left menu button (a 3x3 grid of dots) that opens a short list of places to go, such as Home and Leaderboard.
 // ABOUTME: Escape, a tap outside or picking an item closes it, and focus returns to the button. Items can also be placed in it from elsewhere.
+// A menu whose only item is a link has nothing to choose: the button is that link, a round JuJu mark for Home, an arrow for anywhere else.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import './WaffleMenu.css'
 
@@ -9,12 +10,32 @@ interface WaffleMenuProps {
   slotRef?: (element: HTMLDivElement | null) => void
 }
 
+/** The home screen's address. */
+const HOME = '#/'
+
 export function WaffleMenu({ children, slotRef }: WaffleMenuProps) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLElement>(null)
   const button = useRef<HTMLButtonElement>(null)
   const panelId = useId()
+  const [onlyLink, setOnlyLink] = useState<{ to: string; label: string } | null>(null)
+
+  // Items arrive from elsewhere on the page, so the list is watched to see when a link is alone in it.
+  useEffect(() => {
+    const list = panel.current
+    if (!list) return
+    const look = () => {
+      const items = list.querySelectorAll<HTMLElement>('a, button')
+      const link = items.length === 1 && items[0] instanceof HTMLAnchorElement ? items[0] : null
+      const next = link ? { to: link.getAttribute('href') ?? '', label: link.textContent?.trim() ?? '' } : null
+      setOnlyLink((now) => (now?.to === next?.to && now?.label === next?.label ? now : next))
+    }
+    look()
+    const watcher = new MutationObserver(look)
+    watcher.observe(list, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['href'] })
+    return () => watcher.disconnect()
+  }, [])
 
   useEffect(() => {
     if (!open) return
@@ -44,7 +65,21 @@ export function WaffleMenu({ children, slotRef }: WaffleMenuProps) {
 
   return (
     <div className="waffle" ref={box}>
+      {onlyLink && (
+        <a className="waffle__button waffle__direct" href={onlyLink.to} aria-label={onlyLink.label} data-testid="waffle-direct">
+          {onlyLink.to === HOME ? (
+            <span className="waffle__mark" aria-hidden="true">
+              JJ
+            </span>
+          ) : (
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">
+              <path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="square" />
+            </svg>
+          )}
+        </a>
+      )}
       <button
+        hidden={onlyLink !== null}
         ref={button}
         type="button"
         className="waffle__button"
