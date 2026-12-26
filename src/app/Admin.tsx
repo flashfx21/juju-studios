@@ -1,4 +1,5 @@
-// ABOUTME: The admin page (#/admin): tabs for players (profiles, who hosts, who playtests, admins, points), scores, games (on or off, and saved games), rooms and Pop Quiz, then your style.
+// ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), scores, games (on or off, and saved games), rooms and Pop Quiz, then your style.
+// ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points and access, marked as an admin's edit of someone else.
 // ABOUTME: Plain and dense on purpose, with no lobby style: tables of information first. Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { standings } from '../engine/leaderboard'
@@ -43,6 +44,8 @@ import './Admin.css'
 interface AdminProps {
   style: LobbyStyleId
   onStyleChange: (style: LobbyStyleId) => void
+  /** The player whose page is open (#/admin/player/<uid>); the tabs when left out. */
+  playerId?: string
 }
 
 /** The page around the admin screens: wide, plain and left-aligned, with the same top-left menu as every phone screen. */
@@ -56,7 +59,7 @@ function AdminFrame({ children }: { children?: ReactNode }) {
   )
 }
 
-export function Admin({ style, onStyleChange }: AdminProps) {
+export function Admin({ style, onStyleChange, playerId }: AdminProps) {
   const me = useMe()
   if (me.kind === 'checking' || (me.kind === 'signed-in' && me.profile === undefined)) {
     return <AdminFrame />
@@ -76,7 +79,7 @@ export function Admin({ style, onStyleChange }: AdminProps) {
       </AdminFrame>
     )
   }
-  return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} />
+  return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} playerId={playerId} />
 }
 
 type AdminTab = 'players' | 'scores' | 'games' | 'rooms' | 'pop-quiz'
@@ -116,7 +119,7 @@ function nameOf(data: AdminData, uid: string): string {
   return data.profiles[uid]?.username ?? 'Former player'
 }
 
-function AdminPage({ selfUid, style, onStyleChange }: { selfUid: string } & AdminProps) {
+function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: string } & AdminProps) {
   const [tab, setTab] = useState<AdminTab>('players')
   const [problem, setProblem] = useState('')
   const [data, setData] = useState<AdminData>({ profiles: {}, playtesters: {}, hosts: {}, admins: {}, scores: null, rooms: [] })
@@ -149,6 +152,30 @@ function AdminPage({ selfUid, style, onStyleChange }: { selfUid: string } & Admi
       setProblem(`${failure}. Check you're online and try again.`)
       return false
     }
+  }
+
+  if (playerId) {
+    return (
+      <AdminFrame>
+        <PlayerBadge />
+        <h1 className="admin-page__title">Admin</h1>
+        {problem && (
+          <p className="admin-problem" role="alert">
+            {problem}
+          </p>
+        )}
+        {!loaded && !problem && <p className="admin-note">Loading...</p>}
+        {loaded && <PlayerPage key={playerId} uid={playerId} data={data} selfUid={selfUid} run={run} />}
+        <MenuItems>
+          <a href={href('admin')} data-testid="admin-back">
+            All players
+          </a>
+          <a href={href('home')} data-testid="menu-home">
+            Home
+          </a>
+        </MenuItems>
+      </AdminFrame>
+    )
   }
 
   return (
@@ -189,17 +216,46 @@ function AdminPage({ selfUid, style, onStyleChange }: { selfUid: string } & Admi
 
 // ---------- Players ----------
 
-function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string; run: Run }) {
+/** A player's leaderboard total, rounded as the tables show it. */
+function totalOf(data: AdminData, uid: string): number {
   const totals = data.scores ? standings(data.scores.games, data.scores.adjustments, data.scores.resets, 'all') : []
-  const rows = Object.entries(data.profiles).sort(([, a], [, b]) => a.username.localeCompare(b.username))
+  return Math.round(totals.find((row) => row.uid === uid)?.total ?? 0)
+}
+
+/** What was last typed into Find a player, so it is still there on the way back from a player's page. */
+let lastSearch = ''
+
+function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string; run: Run }) {
+  const [search, setSearch] = useState(lastSearch)
+  const totals = data.scores ? standings(data.scores.games, data.scores.adjustments, data.scores.resets, 'all') : []
+  const everyone = Object.entries(data.profiles).sort(([, a], [, b]) => a.username.localeCompare(b.username))
+  const wanted = search.trim().toLowerCase()
+  const rows = everyone.filter(([, profile]) => profile.username.toLowerCase().includes(wanted) || profile.initials.toLowerCase() === wanted)
   return (
     <>
+      <div className="admin-search">
+        <label htmlFor="admin-search">Find a player</label>
+        <input
+          id="admin-search"
+          type="search"
+          autoComplete="off"
+          value={search}
+          data-testid="admin-search"
+          onChange={(event) => {
+            lastSearch = event.target.value
+            setSearch(event.target.value)
+          }}
+        />
+        <span role="status" data-testid="admin-search-count">
+          {wanted ? `${rows.length} of ${everyone.length}` : everyone.length} {everyone.length === 1 ? 'player' : 'players'}
+        </span>
+      </div>
       <p className="admin-note">
-        {rows.length} {rows.length === 1 ? 'player' : 'players'}. Host: may open rooms and save results. Playtest: sees games still in testing. Admins always have
+        Tap a name for the player's profile, points and reset. Host: may open rooms and save results. Playtest: sees games still in testing. Admins always have
         both.
       </p>
-      <div className="admin-scroll">
-        <table className="admin-table" data-testid="admin-players">
+      <div>
+        <table className="admin-table admin-table--players" data-testid="admin-players">
           <caption className="visually-hidden">Players</caption>
           <thead>
             <tr>
@@ -210,7 +266,6 @@ function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string
               <th scope="col">Host</th>
               <th scope="col">Playtest</th>
               <th scope="col">Admin</th>
-              <th scope="col">Change</th>
             </tr>
           </thead>
           <tbody>
@@ -224,7 +279,6 @@ function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string
                 host={data.hosts[uid] === true}
                 admin={data.admins[uid] === true}
                 total={Math.round(totals.find((row) => row.uid === uid)?.total ?? 0)}
-                selfUid={selfUid}
                 run={run}
               />
             ))}
@@ -235,127 +289,230 @@ function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string
   )
 }
 
-interface PlayerRowProps {
+interface PlayerAccess {
   uid: string
-  profile: Profile
+  name: string
   isSelf: boolean
   playtester: boolean
   host: boolean
   admin: boolean
-  total: number
-  selfUid: string
   run: Run
 }
 
-/** Columns in the players table, for the row an open editor spans. */
-const PLAYER_COLUMNS = 6
-
-function PlayerRow({ uid, profile, isSelf, playtester, host, admin, total, selfUid, run }: PlayerRowProps) {
-  const style = useLobbyStyle()
-  const [open, setOpen] = useState<'edit' | 'points' | null>(null)
-  const short = uid.slice(0, 6)
-  const toggle = (panel: 'edit' | 'points') => setOpen(open === panel ? null : panel)
-  const name = profile.username
-  // An admin, and you yourself, always host and playtest: those switches show On and don't change.
+/** Host on or off: who may open rooms. An admin, and you yourself, always host: the switch shows On and doesn't change. */
+function HostSwitch({ uid, name, isSelf, host, admin, run }: PlayerAccess) {
   const fixed = isSelf || admin
+  return (
+    <button
+      type="button"
+      className="admin-switch"
+      aria-pressed={host || fixed}
+      aria-disabled={fixed || undefined}
+      aria-label={`Host, ${name}: ${host || fixed ? 'on' : 'off'}`}
+      data-testid={`admin-host-${uid.slice(0, 6)}`}
+      onClick={() => {
+        if (!fixed) void run(() => setHost(uid, !host), "Host didn't change")
+      }}
+    >
+      {host || fixed ? 'On' : 'Off'}
+    </button>
+  )
+}
+
+/** Playtest on or off: who sees the games still in testing. Fixed On for admins and yourself, like Host. */
+function PlaytestSwitch({ uid, name, isSelf, playtester, admin, run }: PlayerAccess) {
+  const fixed = isSelf || admin
+  return (
+    <button
+      type="button"
+      className="admin-switch"
+      aria-pressed={playtester || fixed}
+      aria-disabled={fixed || undefined}
+      aria-label={`Playtest, ${name}: ${playtester || fixed ? 'on' : 'off'}`}
+      data-testid={`admin-solo-play-${uid.slice(0, 6)}`}
+      onClick={() => {
+        if (!fixed) void run(() => setPlaytester(uid, !playtester), "Playtest didn't change")
+      }}
+    >
+      {playtester || fixed ? 'On' : 'Off'}
+    </button>
+  )
+}
+
+/** Admin on or off, asking for a second tap either way. You can't change your own. */
+function AdminSwitch({ uid, isSelf, admin, run }: PlayerAccess) {
+  const testId = `admin-admin-${uid.slice(0, 6)}`
+  if (isSelf) {
+    return (
+      <button type="button" className="admin-switch" aria-pressed="true" aria-disabled="true" aria-label="Admin: you" data-testid={testId}>
+        You
+      </button>
+    )
+  }
+  return admin ? (
+    <ConfirmButton
+      label="On"
+      confirmLabel="Tap again: remove admin"
+      className="admin-switch admin-switch--on"
+      testId={testId}
+      onConfirm={() => void run(() => setAdmin(uid, false), "Admin didn't change")}
+    />
+  ) : (
+    <ConfirmButton
+      label="Off"
+      confirmLabel="Tap again: make admin"
+      className="admin-switch"
+      testId={testId}
+      onConfirm={() => void run(() => setAdmin(uid, true), "Admin didn't change")}
+    />
+  )
+}
+
+interface PlayerRowProps extends Omit<PlayerAccess, 'name'> {
+  profile: Profile
+  total: number
+}
+
+function PlayerRow({ profile, total, ...access }: PlayerRowProps) {
+  const style = useLobbyStyle()
+  const { uid, isSelf } = access
+  const short = uid.slice(0, 6)
+  const name = profile.username
 
   return (
-    <>
-      <tr data-testid={`admin-player-${short}`}>
-        <th scope="row">
-          <span className="admin-player__who">
-            <span className="admin-player__dot" style={{ background: PLAYER_COLORS[style][profile.color] }} aria-hidden="true" />
-            <span className="admin-player__name">
-              {name}
-              {isSelf ? ' (you)' : ''}
-            </span>
-          </span>
-        </th>
-        <td className="admin-table__num" data-testid={`admin-total-${short}`}>
-          {total}
-        </td>
-        <td>
-          <button
-            type="button"
-            className="admin-switch"
-            aria-pressed={host || fixed}
-            aria-disabled={fixed || undefined}
-            aria-label={`Host, ${name}: ${host || fixed ? 'on' : 'off'}`}
-            data-testid={`admin-host-${short}`}
-            onClick={() => {
-              if (!fixed) void run(() => setHost(uid, !host), "Host didn't change")
-            }}
-          >
-            {host || fixed ? 'On' : 'Off'}
-          </button>
-        </td>
-        <td>
-          <button
-            type="button"
-            className="admin-switch"
-            aria-pressed={playtester || fixed}
-            aria-disabled={fixed || undefined}
-            aria-label={`Playtest, ${name}: ${playtester || fixed ? 'on' : 'off'}`}
-            data-testid={`admin-solo-play-${short}`}
-            onClick={() => {
-              if (!fixed) void run(() => setPlaytester(uid, !playtester), "Playtest didn't change")
-            }}
-          >
-            {playtester || fixed ? 'On' : 'Off'}
-          </button>
-        </td>
-        <td>
-          {isSelf ? (
-            <button type="button" className="admin-switch" aria-pressed="true" aria-disabled="true" aria-label="Admin: you" data-testid={`admin-admin-${short}`}>
-              You
-            </button>
-          ) : admin ? (
-            <ConfirmButton
-              label="On"
-              confirmLabel="Tap again: remove admin"
-              className="admin-switch admin-switch--on"
-              testId={`admin-admin-${short}`}
-              onConfirm={() => void run(() => setAdmin(uid, false), "Admin didn't change")}
-            />
-          ) : (
-            <ConfirmButton
-              label="Off"
-              confirmLabel="Tap again: make admin"
-              className="admin-switch"
-              testId={`admin-admin-${short}`}
-              onConfirm={() => void run(() => setAdmin(uid, true), "Admin didn't change")}
-            />
-          )}
-        </td>
-        <td>
-          <span className="admin-actions">
-            <button type="button" className="admin-button" aria-expanded={open === 'edit'} aria-label={`Edit ${name}'s profile`} data-testid={`admin-edit-${short}`} onClick={() => toggle('edit')}>
-              Edit
-            </button>
-            <button type="button" className="admin-button" aria-expanded={open === 'points'} aria-label={`Change ${name}'s points`} data-testid={`admin-points-${short}`} onClick={() => toggle('points')}>
-              Points
-            </button>
-            {!isSelf && (
-              <ConfirmButton
-                label="Reset profile"
-                confirmLabel="Tap again to reset"
-                className="admin-button"
-                testId={`admin-reset-${short}`}
-                onConfirm={() => void run(() => resetProfile(uid), "The profile didn't reset")}
-              />
-            )}
-          </span>
-        </td>
-      </tr>
-      {open && (
-        <tr className="admin-table__open">
-          <td colSpan={PLAYER_COLUMNS}>
-            {open === 'edit' && <ProfileEditor uid={uid} profile={profile} run={run} onDone={() => setOpen(null)} />}
-            {open === 'points' && <PointsEditor uid={uid} name={name} total={total} selfUid={selfUid} run={run} />}
-          </td>
-        </tr>
+    <tr data-testid={`admin-player-${short}`}>
+      <th scope="row">
+        <span className="admin-player__who">
+          <span className="admin-player__dot" style={{ background: PLAYER_COLORS[style][profile.color] }} aria-hidden="true" />
+          <a className="admin-player__name" href={href('admin', 'player', uid)} data-testid={`admin-edit-${short}`}>
+            {name}
+            {isSelf ? ' (you)' : ''}
+          </a>
+        </span>
+      </th>
+      <td className="admin-table__num" data-testid={`admin-total-${short}`}>
+        {total}
+      </td>
+      <td>
+        <HostSwitch {...access} name={name} />
+      </td>
+      <td>
+        <PlaytestSwitch {...access} name={name} />
+      </td>
+      <td>
+        <AdminSwitch {...access} name={name} />
+      </td>
+    </tr>
+  )
+}
+
+/**
+ * One player's own page: a banner that says whose profile this is, then their access, profile and points.
+ * Everything here changes that player, not the admin doing it.
+ */
+function PlayerPage({ uid, data, selfUid, run }: { uid: string; data: AdminData; selfUid: string; run: Run }) {
+  const style = useLobbyStyle()
+  const [saved, setSaved] = useState(false)
+  const profile = data.profiles[uid]
+  if (!profile) {
+    return (
+      <>
+        <p className="admin-note" data-testid="admin-no-player">
+          There's no player with that id. They may have been reset.
+        </p>
+        <a className="admin-button admin-link" href={href('admin')} data-testid="admin-all-players">
+          All players
+        </a>
+      </>
+    )
+  }
+  const isSelf = uid === selfUid
+  const name = profile.username
+  const short = uid.slice(0, 6)
+  const total = totalOf(data, uid)
+  const access: PlayerAccess = {
+    uid,
+    name,
+    isSelf,
+    playtester: data.playtesters[uid] === true,
+    host: data.hosts[uid] === true,
+    admin: data.admins[uid] === true,
+    run,
+  }
+  return (
+    <div className="admin-player-page" data-testid={`admin-player-page-${short}`}>
+      <a className="admin-button admin-link" href={href('admin')} data-testid="admin-all-players">
+        <span aria-hidden="true">&lt;</span> All players
+      </a>
+      <div className="admin-editing" data-own={isSelf || undefined} data-testid="admin-editing">
+        <span className="admin-player__dot" style={{ background: PLAYER_COLORS[style][profile.color] }} aria-hidden="true" />
+        <h2 className="admin-editing__name">{name}</h2>
+        <p className="admin-editing__what">
+          {isSelf ? 'This is your own profile.' : `Admin edit: you are changing ${name}'s profile, not your own.`}
+        </p>
+      </div>
+
+      <section className="admin-section" aria-labelledby="admin-access-heading">
+        <h3 className="admin-heading" id="admin-access-heading">
+          Access
+        </h3>
+        <dl className="admin-access">
+          <div>
+            <dt>Host</dt>
+            <dd>
+              <HostSwitch {...access} /> <span className="admin-note">may open rooms and save results</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Playtest</dt>
+            <dd>
+              <PlaytestSwitch {...access} /> <span className="admin-note">sees games still in testing</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Admin</dt>
+            <dd>
+              <AdminSwitch {...access} /> <span className="admin-note">this page; always hosts and playtests</span>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section className="admin-section" aria-labelledby="admin-profile-heading">
+        <h3 className="admin-heading" id="admin-profile-heading">
+          Profile
+        </h3>
+        <ProfileEditor uid={uid} profile={profile} run={run} onChange={() => setSaved(false)} onDone={() => setSaved(true)} />
+        {saved && (
+          <p className="admin-saved" role="status" data-testid="admin-saved">
+            Saved {name}'s profile.
+          </p>
+        )}
+      </section>
+
+      <section className="admin-section" aria-labelledby="admin-points-heading">
+        <h3 className="admin-heading" id="admin-points-heading">
+          Points
+        </h3>
+        <PointsEditor uid={uid} name={name} total={total} selfUid={selfUid} run={run} />
+      </section>
+
+      {!isSelf && (
+        <section className="admin-section" aria-labelledby="admin-reset-heading">
+          <h3 className="admin-heading" id="admin-reset-heading">
+            Reset
+          </h3>
+          <p className="admin-note">Clears {name}'s profile, so they set it up again the next time they sign in. Their saved games stay.</p>
+          <ConfirmButton
+            label="Reset profile"
+            confirmLabel="Tap again to reset"
+            className="admin-button admin-button--start"
+            testId={`admin-reset-${short}`}
+            onConfirm={() => void run(() => resetProfile(uid), "The profile didn't reset")}
+          />
+        </section>
       )}
-    </>
+    </div>
   )
 }
 
@@ -363,7 +520,7 @@ const STYLE_IDS = LOBBY_STYLES.map((s) => s.id)
 const STYLE_NAMES = Object.fromEntries(LOBBY_STYLES.map((s) => [s.id, s.label])) as Record<LobbyStyleId, string>
 
 /** Another player's name, initials, color, symbol and style, with the same checks as Profile. */
-function ProfileEditor({ uid, profile, run, onDone }: { uid: string; profile: Profile; run: Run; onDone: () => void }) {
+function ProfileEditor({ uid, profile, run, onChange, onDone }: { uid: string; profile: Profile; run: Run; onChange: () => void; onDone: () => void }) {
   const style = useLobbyStyle()
   const draft = useProfileDraft(profile)
   const [theirStyle, setTheirStyle] = useState<LobbyStyleId>(profile.style ?? 'game-show')
@@ -376,7 +533,7 @@ function ProfileEditor({ uid, profile, run, onDone }: { uid: string; profile: Pr
   }
 
   return (
-    <form className="admin-panel" noValidate onSubmit={save} aria-label={`Edit ${profile.username}`}>
+    <form className="admin-panel" noValidate onSubmit={save} onChange={onChange} onClick={onChange} aria-label={`Edit ${profile.username}`}>
       <TextField
         id={`admin-name-${short}`}
         label="Username"
@@ -478,7 +635,7 @@ function ScoresPanel({ data, run }: { data: AdminData; run: Run }) {
       />
       <h2 className="admin-heading">Point changes ({changes.length})</h2>
       {changes.length === 0 ? (
-        <p className="admin-note">No point changes yet. Add one from a player's Points button.</p>
+        <p className="admin-note">No point changes yet. Add one from a player's page: tap their name on the Players tab.</p>
       ) : (
         <div className="admin-scroll">
           <table className="admin-table" data-testid="admin-changes">

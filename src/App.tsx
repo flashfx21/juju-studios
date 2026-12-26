@@ -87,7 +87,7 @@ function CurrentScreen({ route, kind, settings, updateSettings, style, setStyle:
     case 'lobby':
       return <LobbyPlaceholder />
     case 'admin':
-      return <Admin style={style} onStyleChange={setStyle} />
+      return <Admin style={style} onStyleChange={setStyle} playerId={route.step === 'player' ? route.parts[0] : undefined} />
     case 'room':
       return <LobbyRoom />
     case 'leaderboard':
