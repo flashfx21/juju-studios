@@ -31,6 +31,11 @@
   color: var(--color-accent);
 }
 
+/* Rec room's gold is for the wood; on the cream card the code takes the card's ink so it reads from across a room. */
+:root[data-theme='rec-room'] .room-code__letters {
+  color: inherit;
+}
+
 .room-players {
   margin: 0;
   padding: 0;

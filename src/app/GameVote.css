@@ -72,8 +72,9 @@
   align-items: center;
   gap: 12px;
   border: 0;
+  /* A game without colors of its own gets the style's surface and the ink that goes with it. */
   background: var(--row-bg, var(--color-surface));
-  color: var(--row-ink, var(--color-text));
+  color: var(--row-ink, var(--color-text-on-surface));
   text-align: left;
   font: inherit;
   cursor: pointer;
@@ -204,9 +205,10 @@
   text-transform: uppercase;
 }
 
+/* The thin inner line keeps a cream row (Zero In) a box on the cream card. */
 :root[data-theme='rec-room'] .game-vote__row {
   border-radius: 4px;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3), inset 0 0 0 2px rgba(61, 39, 22, 0.3);
 }
 
 :root[data-theme='rec-room'] .game-vote__chips {

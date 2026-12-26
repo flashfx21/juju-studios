@@ -67,7 +67,11 @@ export function Together() {
   const open = settings !== null && settings.on && settings.live !== null
   // A phone with no room to go back to has nothing to show while the game is switched off.
   if (!open && rememberedRoom(manifest.id) === '') {
-    return <PhoneFrame label="Pop Quiz">{settings !== null && <ClassNotInSession />}</PhoneFrame>
+    return (
+      <PhoneFrame label="Pop Quiz" cardTag="Solo play">
+        {settings !== null && <ClassNotInSession />}
+      </PhoneFrame>
+    )
   }
   return (
     <RoomPage

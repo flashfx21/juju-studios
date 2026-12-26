@@ -34,7 +34,7 @@
 .lobby-room__mine {
   flex: none;
   padding: 1px 6px;
-  background: var(--row-ink, var(--color-text));
+  background: var(--row-ink, var(--color-text-on-surface));
   color: var(--row-bg, var(--color-surface));
   font-family: var(--font-label);
   font-size: 12px;
@@ -178,4 +178,9 @@
 
 :root[data-theme='rec-room'] .lobby-room__tie {
   border: 2px dashed currentColor;
+}
+
+/* Rec room's gold is for the wood; on the cream card the heading takes the card's ink. */
+:root[data-theme='rec-room'] .lobby-room__heading {
+  color: inherit;
 }

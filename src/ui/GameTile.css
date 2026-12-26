@@ -297,8 +297,9 @@
   height: 62px;
   padding: 6px 12px;
   border-radius: 3px;
-  background: var(--tile-bg);
-  color: var(--tile-ink);
+  /* A game without colors of its own is a plain cream box. */
+  background: var(--tile-bg, var(--color-surface));
+  color: var(--tile-ink, var(--color-text-on-surface));
   box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.3);
   font-family: var(--font-label);
 }

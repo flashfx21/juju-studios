@@ -67,7 +67,7 @@
 }
 
 .how-to-play__rules-toggle:focus-visible {
-  outline: 3px solid var(--color-text-strong);
+  outline: 3px solid currentColor;
   outline-offset: 2px;
 }
 
@@ -98,6 +98,13 @@
   line-height: 1.3;
   text-transform: uppercase;
   color: var(--color-text-strong);
+}
+
+/* Rec room shows these on its cream card (the page's and the panel's), so they take the card's ink, not the cream meant for the wood. */
+:root[data-theme='rec-room'] .how-to-play__intro,
+:root[data-theme='rec-room'] .how-to-play__rules-toggle,
+:root[data-theme='rec-room'] .how-to-play__facts {
+  color: inherit;
 }
 
 /* Rec room form screens drop the card labels; here they are the section headings, so they stay. */
