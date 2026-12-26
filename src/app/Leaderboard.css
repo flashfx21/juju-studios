@@ -1,235 +1,181 @@
-/* ABOUTME: The leaderboard page: facts line, game and sort chips, ranked rows, the unranked list and the empty state. */
-/* ABOUTME: Base look is the game show (top three on gold, cream and orange faces); arcade and rec room follow below. */
+/* ABOUTME: The leaderboard: a plain, dense table (rank, player, games, average, total) with the game picker above it. */
+/* ABOUTME: It has no lobby style: the "plain" tokens (src/ui/themes/plain.css) stand in for a style's tokens. */
 
-.board__facts {
-  margin: 0;
-  padding: 0 4px;
-  font-family: var(--font-label);
-  font-size: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-}
+@import '../ui/themes/plain.css';
 
-/* Six game chips wrap onto two lines instead of squeezing. */
-.board__filters .option-row__buttons {
-  flex-wrap: wrap;
-}
-
-.board__filters .option-row__button {
-  flex: 1 1 auto;
-}
-
-.board {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.board-row {
-  min-height: 52px;
-  padding: 6px 10px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--color-surface);
-  color: var(--color-text);
-}
-
-.board-row__rank {
-  flex: none;
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background: var(--color-secondary);
-  color: var(--color-secondary-ink);
-  font-family: var(--font-label);
+.board-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 8px 12px 24px;
   font-size: 15px;
+  line-height: 1.35;
 }
 
-.board-row__dot {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-}
-
-.board-row__dot svg {
-  width: 20px;
-  height: 20px;
-}
-
-.board-row__initials {
-  flex: none;
-  width: 44px;
-  font-family: var(--font-label);
-  font-size: 12px;
-}
-
-.board-row__who {
-  flex: 1;
-  min-width: 0;
+.board-page__inner {
+  max-width: 720px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-}
-
-.board-row__name {
-  font-family: var(--font-display);
-  font-size: 20px;
-  line-height: 1.1;
-  overflow-wrap: anywhere;
-}
-
-.board-row__you {
-  font-family: var(--font-label);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-}
-
-.board-row__detail {
-  font-family: var(--font-label);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-}
-
-.board-row__total {
-  flex: none;
-  font-family: var(--font-display);
-  font-size: 26px;
-}
-
-.board__unranked-heading {
-  margin: 8px 0 0;
-  font-family: var(--font-label);
-  font-weight: 400;
-  font-size: 15px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.board__empty {
-  padding: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  background: var(--color-surface);
-}
-
-.board__empty-title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 28px;
-}
-
-/* ---------- Retro game show: the top three get gold, cream and orange faces ---------- */
-:root[data-theme='game-show'] .board-row[data-rank='1'] {
-  background: var(--color-accent);
-  color: var(--color-background);
-}
-
-:root[data-theme='game-show'] .board-row[data-rank='2'] {
-  background: var(--color-secondary);
-  color: var(--color-secondary-ink);
-}
-
-:root[data-theme='game-show'] .board-row[data-rank='3'] {
-  background: var(--color-primary);
-  color: var(--color-primary-ink);
-}
-
-/* ---------- 90s arcade: high-score table on black ---------- */
-:root[data-theme='arcade'] .board__facts {
-  font-size: 10px;
-  line-height: 1.6;
-  letter-spacing: 0;
-}
-
-:root[data-theme='arcade'] .board__title {
-  position: static;
-  width: auto;
-  height: auto;
-  overflow: visible;
-  clip: auto;
-  font-family: var(--font-label);
-  font-size: 22px;
-  text-transform: uppercase;
-  color: var(--color-text-strong);
-}
-
-:root[data-theme='arcade'] .board-row {
-  background: none;
   gap: 8px;
 }
 
-:root[data-theme='arcade'] .board-row[data-me] {
-  background: var(--color-primary);
-  color: var(--color-primary-ink);
+.board-page__title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
 }
 
-:root[data-theme='arcade'] .board-row__rank {
-  width: 30px;
-  background: none;
-  color: var(--color-accent);
-  font-size: 11px;
+.board-page :is(a, button, select):focus-visible {
+  outline-width: 3px;
+  outline-offset: 2px;
 }
 
-:root[data-theme='arcade'] .board-row__name {
-  font-family: var(--font-body);
-  font-size: 16px;
-}
-
-:root[data-theme='arcade'] .board-row__you,
-:root[data-theme='arcade'] .board-row__detail {
-  font-size: 9px;
-  letter-spacing: 0;
-}
-
-:root[data-theme='arcade'] .board-row__total {
-  font-family: var(--font-label);
+.board-note {
+  margin: 0;
+  color: var(--color-text-muted);
   font-size: 13px;
 }
 
-:root[data-theme='arcade'] .board__unranked-heading,
-:root[data-theme='arcade'] .board__empty-title {
-  font-family: var(--font-label);
-  font-size: 11px;
-  line-height: 1.6;
-  letter-spacing: 0;
+.board-problem {
+  margin: 0;
+  padding: 6px 8px;
+  border-left: 4px solid var(--color-danger);
+  background: var(--color-surface);
+  font-weight: 700;
 }
 
-/* ---------- 70s rec room: lines on the cream card ---------- */
-:root[data-theme='rec-room'] .board__facts {
-  color: var(--color-text-on-surface);
+/* Which game the table is for, then how many players it lists. */
+.board-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
 }
 
-:root[data-theme='rec-room'] .board-row {
+.board-filter label {
+  font-weight: 700;
+}
+
+.board-filter select,
+.board-button {
+  min-height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--color-field-border);
+  border-radius: 4px;
+  background: var(--color-field);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.board-button {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.board-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.board-table th,
+.board-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.board-table thead th {
+  border-bottom: 2px solid var(--color-frame);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.board-table tbody tr:nth-child(even) {
+  background: var(--color-surface);
+}
+
+.board-table .board-table__num {
+  width: 1%;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.board-table__total {
+  font-weight: 700;
+}
+
+/* Total and Average sort the table; the column in use is underlined and carries the arrow. */
+.board-table__sort {
+  min-height: 28px;
+  padding: 0 2px;
+  border: 0;
   background: none;
-  color: var(--color-text-on-surface);
-  border-bottom: 1px solid currentColor;
-}
-
-:root[data-theme='rec-room'] .board-row[data-me] .board-row__name {
   color: var(--color-primary);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
-:root[data-theme='rec-room'] .board-row__rank {
-  background: none;
-  color: inherit;
+.board-table__sort[aria-pressed='true'] {
+  color: var(--color-text);
+  text-decoration: none;
 }
 
-:root[data-theme='rec-room'] .board-row__name {
-  font-family: var(--font-body);
+.board-table__who {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
 }
 
-:root[data-theme='rec-room'] .board__empty {
-  background: none;
+.board-table__dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--color-text);
+}
+
+.board-table__name {
+  overflow-wrap: anywhere;
+}
+
+/* This player's own row: a bar at the left and the word, not color alone. */
+.board-table tbody tr[data-me] {
+  box-shadow: inset 4px 0 0 var(--color-primary);
+}
+
+.board-table__you {
+  padding: 0 5px;
+  border: 1px solid var(--color-primary);
+  border-radius: 3px;
+  color: var(--color-primary);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.board-table tbody tr.board-table__group th {
+  padding-top: 12px;
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 420px) {
+  .board-table th,
+  .board-table td {
+    padding-inline: 4px;
+  }
 }

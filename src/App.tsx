@@ -109,8 +109,8 @@ function App() {
   // A sample screen shows in the style its address names, without changing this person's own style.
   const sampleStyle = route.screen === 'sample' && isLobbyStyleId(route.parts[2]) ? route.parts[2] : null
   const shownStyle = sampleStyle ?? style
-  // The admin page is plain on purpose (its own tokens in Admin.css), whatever this person's style is.
-  const pageTheme = route.screen === 'admin' ? 'plain' : shownStyle
+  // The admin page and the leaderboard are plain on purpose (tokens in src/ui/themes/plain.css), whatever this person's style is.
+  const pageTheme = route.screen === 'admin' || route.screen === 'leaderboard' ? 'plain' : shownStyle
   useLayoutEffect(() => {
     document.documentElement.dataset.theme = pageTheme
   }, [pageTheme, style])

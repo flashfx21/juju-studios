@@ -1,88 +1,65 @@
-// ABOUTME: The leaderboard (#/leaderboard): every player's points, games and average, overall or per game, by total or average.
-// ABOUTME: Signed-in players only (scores live behind sign-in). Players with fewer than 3 games sit apart when sorting by average.
-import { useEffect, useState, type CSSProperties } from 'react'
+// ABOUTME: The leaderboard (#/leaderboard): a plain table of every player's rank, games, average and total, overall or for one game.
+// ABOUTME: Tap Total or Average to sort. Signed-in players only (scores live behind sign-in). Under 3 games sits apart when sorting by average.
+import { useEffect, useState, type ReactNode } from 'react'
 import { leaderboard, MIN_GAMES_FOR_AVERAGE, type LeaderboardSort, type Standing } from '../engine/leaderboard'
 import { watchProfiles, type Profile } from '../engine/net/profiles'
 import { watchScores, type Scores } from '../engine/net/scores'
 import { LINEUP } from '../games/lineup'
 import { ROOM_GAMES } from '../games/room/roomPages'
-import { MenuItems } from '../ui/FrameMenu'
-import { OptionRow } from '../ui/OptionRow'
-import { PhoneFrame } from '../ui/PhoneFrame'
-import { inkOn, PLAYER_COLORS } from '../ui/playerColors'
-import { PlayerSymbol } from '../ui/PlayerSymbol'
-import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
+import { FrameTop, MenuItems } from '../ui/FrameMenu'
+import { PLAYER_COLORS } from '../ui/playerColors'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
-import '../ui/PhoneForm.css'
 import { PlayerBadge } from './PlayerBadge'
 import { goBack, href } from './useHashRoute'
 import { useSecretGames } from './useClosedGames'
 import { useMe } from './useMe'
 import './Leaderboard.css'
 
-const TITLES: Record<LobbyStyleId, string> = { 'game-show': 'The standings', arcade: 'High scores', 'rec-room': 'Standings' }
-const EMPTY: Record<LobbyStyleId, string> = {
-  'game-show': 'No scores yet',
-  arcade: 'No high scores yet',
-  'rec-room': "Nobody's on the board yet",
-}
-
 /** Games that can be played in a room, so can have scores, in lineup order. */
 const BOARD_GAMES = LINEUP.filter((game) => ROOM_GAMES.includes(game.id))
 const GAME_FILTERS = ['all', ...BOARD_GAMES.map((game) => game.id)]
 const GAME_NAMES: Record<string, string> = Object.fromEntries([['all', 'All games'], ...BOARD_GAMES.map((game) => [game.id, game.title])])
-const SORTS: readonly LeaderboardSort[] = ['total', 'average']
 const SORT_NAMES: Record<LeaderboardSort, string> = { total: 'Total', average: 'Average' }
-
-function totalText(total: number, style: LobbyStyleId): string {
-  const whole = Math.round(total)
-  return style === 'arcade' ? String(Math.max(0, whole)).padStart(5, '0') : String(whole)
-}
 
 function averageText(average: number | null): string {
   return average === null ? '-' : average.toFixed(1)
 }
 
-function PlayerChip({ profile, style }: { profile: Profile | undefined; style: LobbyStyleId }) {
-  const hex = PLAYER_COLORS[style][profile?.color ?? 'silver']
-  if (style === 'arcade') {
-    return (
-      <span className="board-row__initials" style={{ color: hex }} aria-hidden="true">
-        {profile?.initials ?? '?'}
-      </span>
-    )
-  }
+function BoardRow({ standing, profile, isMe }: { standing: Standing; profile: Profile | undefined; isMe: boolean }) {
+  const style = useLobbyStyle()
   return (
-    <span className="board-row__dot" style={{ background: hex, color: inkOn(hex) } as CSSProperties} aria-hidden="true">
-      {profile?.symbol && <PlayerSymbol symbol={profile.symbol} />}
-    </span>
+    <tr data-rank={standing.rank ?? undefined} data-me={isMe || undefined} data-testid={`board-row-${standing.uid}`}>
+      <td className="board-table__num">{standing.rank ?? '-'}</td>
+      <th scope="row">
+        <span className="board-table__who">
+          <span className="board-table__dot" style={{ background: PLAYER_COLORS[style][profile?.color ?? 'silver'] }} aria-hidden="true" />
+          <span className="board-table__name">{profile?.username ?? 'Former player'}</span>
+          {isMe && <span className="board-table__you">you</span>}
+        </span>
+      </th>
+      <td className="board-table__num">{standing.games}</td>
+      <td className="board-table__num">{averageText(standing.average)}</td>
+      <td className="board-table__num board-table__total" data-testid={`board-total-${standing.uid}`}>
+        {Math.round(standing.total)}
+      </td>
+    </tr>
   )
 }
 
-function BoardRow({ standing, profile, isMe, style }: { standing: Standing; profile: Profile | undefined; isMe: boolean; style: LobbyStyleId }) {
-  const name = profile?.username ?? 'Former player'
+/** A column heading that sorts the table by its column; the one in use says so to the eye and to a screen reader. */
+function SortHeading({ column, sort, onSort }: { column: LeaderboardSort; sort: LeaderboardSort; onSort: (sort: LeaderboardSort) => void }) {
+  const current = sort === column
   return (
-    <li className="board-row" data-rank={standing.rank ?? undefined} data-me={isMe || undefined} data-testid={`board-row-${standing.uid}`}>
-      <span className="board-row__rank">{standing.rank ?? '-'}</span>
-      <PlayerChip profile={profile} style={style} />
-      <span className="board-row__who">
-        <span className="board-row__name">
-          {name}
-          {isMe && <span className="board-row__you"> (you)</span>}
-        </span>
-        <span className="board-row__detail">
-          {standing.games} {standing.games === 1 ? 'game' : 'games'} · avg {averageText(standing.average)}
-        </span>
-      </span>
-      <span className="board-row__total" data-testid={`board-total-${standing.uid}`}>
-        {totalText(standing.total, style)}
-      </span>
-    </li>
+    <th scope="col" className="board-table__num" aria-sort={current ? 'descending' : undefined}>
+      <button type="button" className="board-table__sort" aria-pressed={current} data-testid={`board-sort-${column}`} onClick={() => onSort(column)}>
+        {SORT_NAMES[column]}
+        <span aria-hidden="true">{current ? ' ▼' : ''}</span>
+      </button>
+    </th>
   )
 }
 
 function Board({ uid }: { uid: string }) {
-  const style = useLobbyStyle()
   const [scores, setScores] = useState<Scores | null>(null)
   const [profiles, setProfiles] = useState<Record<string, Profile>>({})
   const [problem, setProblem] = useState('')
@@ -104,63 +81,96 @@ function Board({ uid }: { uid: string }) {
   }, [])
 
   const board = scores ? leaderboard(scores.games, scores.adjustments, scores.resets, { game, sort }) : null
-  const row = (standing: Standing) => <BoardRow key={standing.uid} standing={standing} profile={profiles[standing.uid]} isMe={standing.uid === uid} style={style} />
+  const row = (standing: Standing) => <BoardRow key={standing.uid} standing={standing} profile={profiles[standing.uid]} isMe={standing.uid === uid} />
+  const players = board ? board.ranked.length + board.unranked.length : 0
 
   return (
     <>
-      <p className="board__facts" data-testid="board-facts">
-        {GAME_NAMES[game]} · by {SORT_NAMES[sort].toLowerCase()}
-      </p>
-      <div className="board__filters">
-        <OptionRow label="Game" options={GAME_FILTERS.filter((id) => !hidden.has(id))} names={GAME_NAMES} value={game} onChoose={setGame} />
-        <OptionRow label="Sort" options={SORTS} names={SORT_NAMES} value={sort} onChoose={setSort} />
+      <div className="board-filter">
+        <label htmlFor="board-game">Game</label>
+        <select id="board-game" value={game} data-testid="board-game" onChange={(event) => setGame(event.target.value)}>
+          {GAME_FILTERS.filter((id) => !hidden.has(id)).map((id) => (
+            <option key={id} value={id}>
+              {GAME_NAMES[id]}
+            </option>
+          ))}
+        </select>
+        <span role="status" data-testid="board-facts">
+          {board ? `${players} ${players === 1 ? 'player' : 'players'}, by ${SORT_NAMES[sort].toLowerCase()}` : ''}
+        </span>
       </div>
       {problem && (
-        <p className="preview-note" role="alert">
+        <p className="board-problem" role="alert">
           {problem}
         </p>
       )}
-      {!board && !problem && <p className="cue-card__text">Loading the standings...</p>}
-      {board && board.ranked.length === 0 && board.unranked.length === 0 && (
-        <div className="board__empty" data-testid="board-empty">
-          <p className="board__empty-title">{EMPTY[style]}</p>
-          <p className="cue-card__text">Play a game in a room and the standings start here.</p>
-        </div>
+      {!board && !problem && <p className="board-note">Loading the standings...</p>}
+      {board && players === 0 && (
+        <p className="board-note" data-testid="board-empty">
+          No scores yet{game === 'all' ? '' : ` for ${GAME_NAMES[game]}`}. Play a game in a room with 3 or more people and the standings start here.
+        </p>
       )}
-      {board && board.ranked.length > 0 && (
-        <ol className="board" aria-label={`${GAME_NAMES[game]}, by ${SORT_NAMES[sort].toLowerCase()}`} data-testid="board-ranked">
-          {board.ranked.map(row)}
-        </ol>
+      {board && players > 0 && (
+        <table className="board-table" data-testid="board-table">
+          <caption className="visually-hidden">
+            {GAME_NAMES[game]}, by {SORT_NAMES[sort].toLowerCase()}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col" className="board-table__num">
+                <abbr title="Rank">#</abbr>
+              </th>
+              <th scope="col">Player</th>
+              <th scope="col" className="board-table__num">
+                Games
+              </th>
+              <SortHeading column="average" sort={sort} onSort={setSort} />
+              <SortHeading column="total" sort={sort} onSort={setSort} />
+            </tr>
+          </thead>
+          {board.ranked.length > 0 && <tbody data-testid="board-ranked">{board.ranked.map(row)}</tbody>}
+          {board.unranked.length > 0 && (
+            <tbody data-testid="board-unranked">
+              <tr className="board-table__group">
+                <th scope="rowgroup" colSpan={5}>
+                  Fewer than {MIN_GAMES_FOR_AVERAGE} games: not ranked by average yet
+                </th>
+              </tr>
+              {board.unranked.map(row)}
+            </tbody>
+          )}
+        </table>
       )}
-      {board && board.unranked.length > 0 && (
-        <>
-          <h2 className="board__unranked-heading">Fewer than {MIN_GAMES_FOR_AVERAGE} games: not ranked by average yet</h2>
-          <ul className="board" aria-label="Not ranked by average yet" data-testid="board-unranked">
-            {board.unranked.map(row)}
-          </ul>
-        </>
-      )}
+      {board && players > 0 && <p className="board-note">Every game is worth 100 points. Average is points per game.</p>}
     </>
+  )
+}
+
+/** The page around the table: wide, plain and left-aligned, with the same top-left menu as every phone screen. */
+function BoardFrame({ children }: { children: ReactNode }) {
+  return (
+    <main className="board-page" aria-label="Leaderboard">
+      <div className="board-page__inner">
+        <FrameTop>{children}</FrameTop>
+      </div>
+    </main>
   )
 }
 
 export function Leaderboard() {
   const me = useMe()
-  const style = useLobbyStyle()
   const signedIn = me.kind === 'signed-in' && me.profile
 
   return (
-    <PhoneFrame label="Leaderboard" cardTag="Standings">
+    <BoardFrame>
       <PlayerBadge />
-      <div className="phone-top board__top">
-        <h1 className="phone-top__title board__title">{TITLES[style]}</h1>
-      </div>
+      <h1 className="board-page__title">Leaderboard</h1>
       {me.kind === 'checking' ? null : signedIn ? (
         <Board uid={me.player.uid} />
       ) : (
         <>
-          <p className="cue-card__text">Sign in to see the standings.</p>
-          <a className="phone-button" href={href('sign-in')} data-testid="board-sign-in">
+          <p className="board-note">Sign in to see the standings.</p>
+          <a className="board-button" href={href('sign-in')} data-testid="board-sign-in">
             Sign in
           </a>
         </>
@@ -173,6 +183,6 @@ export function Leaderboard() {
           Home
         </a>
       </MenuItems>
-    </PhoneFrame>
+    </BoardFrame>
   )
 }

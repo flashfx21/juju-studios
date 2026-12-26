@@ -1,44 +1,7 @@
 /* ABOUTME: The admin page: a plain, dense page of tables (players, point changes, games, rooms) with small switches and buttons. */
-/* ABOUTME: It has no lobby style. The "plain" tokens here stand in for a style's tokens, so shared pieces (tabs, fields, menu) read as plain too. */
+/* ABOUTME: It has no lobby style: the "plain" tokens (src/ui/themes/plain.css) stand in for a style's tokens. */
 
-:root[data-theme='plain'] {
-  --color-background: #ffffff;
-  --color-surface: #f3f5f8;
-  --color-surface-raised: #ffffff;
-  --color-footer: #f3f5f8;
-  --color-frame: #c5cbd3;
-  --color-text: #1b1f24;
-  --color-text-on-surface: #1b1f24;
-  --color-text-strong: #000000;
-  --color-text-muted: #4d5560;
-  --color-field: #ffffff;
-  --color-field-border: #5c6570;
-  --color-line: #d5dae0;
-  --color-accent: #1d4fb8;
-  --color-accent-ink: #ffffff;
-  --color-primary: #1d4fb8;
-  --color-primary-ink: #ffffff;
-  --color-primary-shade: #123377;
-  --color-secondary: #e6eaef;
-  --color-secondary-ink: #1b1f24;
-  --color-secondary-shade: #aab2bd;
-  --color-success: #17693a;
-  --color-danger: #b3261e;
-  --color-danger-ink: #ffffff;
-  --font-logo: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-display: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-label: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --font-body: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --space-hit-target-min: 28px;
-  --radius-button-phone: 4px;
-  --shadow-button: none;
-  --shadow-button-secondary: none;
-  --shadow-card: none;
-  --shadow-tile: none;
-  --shadow-text-headline: none;
-  --selection-ring: #1d4fb8;
-  --focus-ring: #b3261e;
-}
+@import '../ui/themes/plain.css';
 
 .admin-page {
   min-height: 100vh;
