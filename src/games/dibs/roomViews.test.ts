@@ -1,5 +1,5 @@
-// ABOUTME: Tests for Dibs' room views: nothing secret reaches the public state (letter, answers, Taken, notes, how anyone voted),
-// ABOUTME: who has voted is public by name, and each phone gets its own answer, note and vote back. Run with `npm test`.
+// ABOUTME: Tests for Dibs' room views: nothing secret reaches the public state (letter, answers, Taken, notes),
+// ABOUTME: every vote is public by name as it is cast, and each phone gets its own answer and note back. Run with `npm test`.
 import { describe, expect, it } from 'vitest'
 import { seededRandom } from '../../engine/seededRandom'
 import type { RulesContext } from '../types'
@@ -45,27 +45,7 @@ describe('public state', () => {
     expect(currentRound(publicState(state)).claims.map((c) => c.player)).toEqual(['ana'])
   })
 
-  it('hides how people voted until the verdict', () => {
-    let state = play(racing(), [
-      ['ana', { type: 'answer', text: 'Rugrats' }],
-      ['bo', { type: 'answer', text: 'Recess' }],
-      ['cy', { type: 'out' }],
-    ])
-    state = play(state, [
-      ['cy', { type: 'challenge', author: 'ana', reason: 'doesnt-fit' }],
-      ['ana', { type: 'done' }],
-      ['bo', { type: 'done' }],
-      ['cy', { type: 'done' }],
-    ])
-    state = play(state, [['bo', { type: 'vote', vote: 'not-valid' }]])
-    expect(currentChallenge(publicState(state))?.votes).toEqual({
-      bo: 'hidden',
-    })
-    const bo = stateForPhone(publicState(state), privateView(state, 'bo'), 'bo')
-    expect(currentChallenge(bo)?.votes.bo).toBe('not-valid')
-  })
-
-  it('names who has voted so far, in the order they voted, to the TV and every phone, with no trace of how', () => {
+  it('shows every vote, by name, to the TV and every phone as soon as it is cast', () => {
     const four = [...PLAYERS, 'di']
     let state = play(racing(four), [
       ['ana', { type: 'answer', text: 'Rugrats' }],
@@ -82,13 +62,11 @@ describe('public state', () => {
     ])
     expect(state.phase).toBe('vote')
     const shown = publicState(state)
-    expect(Object.keys(currentChallenge(shown)!.votes)).toEqual(['cy', 'bo'])
-    expect(JSON.stringify(currentRound(shown).challenges)).not.toContain('valid')
-    // A phone gets its own vote back and nobody else's.
-    const cy = stateForPhone(shown, privateView(state, 'cy'), 'cy')
-    expect(currentChallenge(cy)?.votes).toEqual({ cy: 'not-valid', bo: 'hidden' })
-    const ana = stateForPhone(shown, privateView(state, 'ana'), 'ana')
-    expect(currentChallenge(ana)?.votes).toEqual({ cy: 'hidden', bo: 'hidden' })
+    expect(currentChallenge(shown)?.votes).toEqual({ cy: 'not-valid', bo: 'valid' })
+    // Every phone sees the same votes, whoever it belongs to.
+    for (const player of four) {
+      expect(currentChallenge(stateForPhone(shown, privateView(state, player), player))?.votes).toEqual({ cy: 'not-valid', bo: 'valid' })
+    }
   })
 
   it('shows who challenged and each reason from review on, and how everyone voted at the verdict', () => {

@@ -1,5 +1,5 @@
 // ABOUTME: Dibs words and numbers for screens: claim times as "4.2 s", why a player scored what they did in a round,
-// ABOUTME: and a challenge in words: who challenged and why, who has voted so far, and what the verdict means for everyone.
+// ABOUTME: and a challenge in words: who challenged and why, who has voted which way so far, and what the verdict means for everyone.
 import type { PlayerId } from '../types'
 import { failedChallengeCost, type Challenge, type ChallengeMode, type ChallengeReason, type Claim, type DibsSettings, type PlayerResult, type Round } from './rules'
 
@@ -61,11 +61,25 @@ export function challengersText(challenge: Challenge, names: Record<PlayerId, st
     .join(', ')
 }
 
-/** Who has voted so far, in the order they voted, never how: "4 of 6 votes in: KaliBear, Juju, Angie, RubyRed". */
-export function votesInText(challenge: Challenge, voters: readonly PlayerId[], names: Record<PlayerId, string>): string {
+/** How many of the voters have voted: "4 of 6 votes in". */
+export function votesInText(challenge: Challenge, voters: readonly PlayerId[]): string {
+  return `${Object.keys(challenge.votes).length} of ${voters.length} votes in`
+}
+
+/** A vote by name: who voted Valid and who voted Not valid, each in the order they voted, and the voters still to vote. */
+export interface VoteSides {
+  valid: PlayerId[]
+  notValid: PlayerId[]
+  waiting: PlayerId[]
+}
+
+export function voteSides(challenge: Challenge, voters: readonly PlayerId[]): VoteSides {
   const voted = Object.keys(challenge.votes)
-  const count = `${voted.length} of ${voters.length} votes in`
-  return voted.length === 0 ? count : `${count}: ${voted.map((id) => names[id]).join(', ')}`
+  return {
+    valid: voted.filter((id) => challenge.votes[id] === 'valid'),
+    notValid: voted.filter((id) => challenge.votes[id] === 'not-valid'),
+    waiting: voters.filter((id) => !(id in challenge.votes)),
+  }
 }
 
 /** What a decided challenge means, in words: who scores 0, who loses points, and what happens to the challenge itself. */

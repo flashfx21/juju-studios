@@ -1,5 +1,5 @@
 // ABOUTME: Dibs' sample screens for the admin Screens page: one seeded game played by the real rules, with the spec's
-// ABOUTME: Cartoons and R round as round 3 under Civilized challenges (and once under Chaos), stopped at each moment worth checking. Tapping through a sample carries on with the real rules.
+// ABOUTME: Cartoons and R round as round 3 under Civilized challenges (and once under Chaos), stopped at each moment worth checking, plus a ten-player review. Tapping through a sample carries on with the real rules.
 import { useState, type ComponentType } from 'react'
 import { seededRandom } from '../../engine/seededRandom'
 import { SAMPLE_ME, SAMPLE_NAMES, samplePlayerIds, useSampleLooks } from '../room/samplePlayers'
@@ -8,14 +8,17 @@ import type { ScreenSample } from '../screenSamples'
 import type { PlayerId, RulesContext } from '../types'
 import { PhoneScreen } from './PhoneScreen'
 import { privateView, publicState, stateForPhone } from './roomViews'
-import { currentRound, dealAgain, DEFAULT_SETTINGS, PACE_SECONDS, rules, type DibsInput, type DibsState, type Phase, type Vote } from './rules'
+import { CATEGORIES, currentRound, dealAgain, DEFAULT_SETTINGS, PACE_SECONDS, rules, type DibsInput, type DibsState, type Phase, type Vote } from './rules'
 import { TvScreen } from './TvScreen'
 import { dibsRoundLabel, dibsStatus } from './tvText'
 
 const PLAYERS = samplePlayerIds()
-/** Deals Things at a wedding with M in round 1 and Cartoons with R in round 3. The answers below are written for those. */
-const SEED = 'dibs-samples-166'
-const random = seededRandom(SEED)
+/** A full room, for the screens that must fit ten answers. */
+const FULL_ROOM = samplePlayerIds(10)
+const random = seededRandom('dibs-samples-166')
+/** The rounds the answers below are written for. */
+const WEDDING = 'DB-028'
+const CARTOONS = 'DB-001'
 /** The host's clock when the letter drops, in every sample round. */
 const RACE_START = 1_000_000
 const RACE_SECONDS = PACE_SECONDS[DEFAULT_SETTINGS.pace]
@@ -34,7 +37,26 @@ const answer = (state: DibsState, player: PlayerId, text: string, seconds: numbe
 const votes = (state: DibsState, voters: PlayerId[], vote: Vote) => voters.reduce((next, player) => send(next, player, { type: 'vote', vote }), state)
 
 /** The same move from every player; the rules ignore it from anyone it doesn't apply to. */
-const everyone = (state: DibsState, input: DibsInput) => PLAYERS.reduce((next, player) => send(next, player, input), state)
+const everyone = (state: DibsState, input: DibsInput) => state.players.reduce((next, player) => send(next, player, input), state)
+
+/**
+ * Gives a round this category and letter whatever the deal was. A round that already had either one takes this
+ * round's in exchange, so the game still never repeats a category or a letter.
+ */
+function withDeal(state: DibsState, roundIndex: number, categoryId: string, letter: string): DibsState {
+  const category = CATEGORIES.find((entry) => entry.id === categoryId)!
+  const before = state.rounds[roundIndex]
+  const rounds = state.rounds.map((round, i) =>
+    i === roundIndex
+      ? { ...round, category, letter }
+      : {
+          ...round,
+          category: round.category.id === categoryId ? before.category : round.category,
+          letter: round.letter === letter ? before.letter : round.letter,
+        },
+  )
+  return { ...state, rounds }
+}
 
 /**
  * A round nobody looks at, from its category to its scores: the players in `order` claim in that order with
@@ -56,7 +78,8 @@ function playOut(category: DibsState, orders: PlayerId[][]): DibsState {
 
 /** One seeded game, stopped at each moment the samples show. */
 function moments() {
-  let state = tick(rules.setup(PLAYERS, DEFAULT_SETTINGS, { now: RACE_START, random }))
+  const dealt = withDeal(withDeal(rules.setup(PLAYERS, DEFAULT_SETTINGS, { now: RACE_START, random }), 0, WEDDING, 'M'), 2, CARTOONS, 'R')
+  let state = tick(dealt)
 
   // Round 1, Things at a wedding, M: JMohawk taps I'm out and Angie runs out of time.
   state = answer(state, 'kalibear', 'Music', 3.1)
@@ -128,7 +151,29 @@ function moments() {
     ['jmohawk', 'sadrique', 'geegee', 'kalibear', 'rubyred', 'angie'],
   ])
 
+  // A ten-player room, Cartoons and R in round 1: everyone answers, one bounces off a taken answer, one is a near
+  // duplicate, and two answers are challenged (one of them by two players).
+  let full = tick(withDeal(rules.setup(FULL_ROOM, DEFAULT_SETTINGS, { now: RACE_START, random }), 0, CARTOONS, 'R'))
+  full = answer(full, 'kalibear', 'Rugrats', 4.2)
+  full = answer(full, SAMPLE_ME, 'Rugrats', 7.1)
+  full = answer(full, SAMPLE_ME, 'Recess', 9)
+  full = answer(full, 'rubyred', 'Ren & Stimpy', 11.3)
+  full = answer(full, 'sadrique', 'Road Runner', 12)
+  full = answer(full, 'geegee', 'Rugratz', 14.5)
+  full = answer(full, 'unclemo', 'Rick and Morty', 16.2)
+  full = answer(full, 'jmohawk', "Rocko's Modern Life", 18)
+  full = answer(full, 'nanabee', 'Rocky and Bullwinkle', 19.6)
+  full = answer(full, 'angie', 'Robin Hood', 21.4)
+  const fullReview = answer(full, 'dexter', 'Rainbow Brite', 23.8)
+  let fullChallenged = send(fullReview, 'jmohawk', { type: 'challenge', author: 'geegee', reason: 'duplicate' })
+  fullChallenged = send(fullChallenged, 'sadrique', { type: 'challenge', author: 'geegee', reason: 'made-up' })
+  fullChallenged = send(fullChallenged, 'nanabee', { type: 'challenge', author: 'angie', reason: 'doesnt-fit' })
+  const fullVote = everyone(fullChallenged, { type: 'done' })
+
   return {
+    fullReview,
+    fullChallenged,
+    fullVote,
     firstReview,
     firstScores,
     category,
@@ -210,6 +255,9 @@ export const SAMPLES: ScreenSample[] = [
   sample('vote-author', 'Vote, your own answer is challenged, 2 of 6 votes in by name', game.voteAuthor),
   sample('verdict-out', 'Verdict, voted out 4 to 2: the challenges are handed back', game.verdictOut),
   sample('verdict-stands', 'Verdict, a 3 to 3 tie keeps the answer: -2 points, challenge spent', game.verdictStands),
+  sample('review-full', 'Review, a full room: 10 answers, nothing challenged yet', game.fullReview),
+  sample('review-full-challenged', 'Review, a full room: 10 answers, 2 challenged (tap Challenge for the reasons)', game.fullChallenged, 5),
+  sample('vote-full', 'Vote, a full room: 9 voters, none in yet', game.fullVote),
   sample('review-chaos', 'Chaos challenges: review, challenge used, no reasons', game.chaosReview, 5),
   sample('vote-chaos', 'Chaos challenges: vote, as a voter, 3 of 6 votes in by name', game.chaosVote),
   sample('scores-first', 'Round scores, round 1', game.firstScores),

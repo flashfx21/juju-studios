@@ -1,7 +1,7 @@
 // ABOUTME: Tests for Dibs' screen words: claim times, the reason a player scored what they did in a round,
-// ABOUTME: and a challenge in words (challengers and reasons, who has voted, the verdict's consequence). Run with `npm test`.
+// ABOUTME: and a challenge in words (challengers and reasons, who has voted which way, the verdict's consequence). Run with `npm test`.
 import { describe, expect, it } from 'vitest'
-import { challengersText, reasonText, secondsAt, verdictText, votesInText } from './format'
+import { challengersText, reasonText, secondsAt, verdictText, voteSides, votesInText } from './format'
 import { DEFAULT_SETTINGS, type Challenge, type DibsSettings } from './rules'
 
 describe('secondsAt', () => {
@@ -41,11 +41,13 @@ describe('a challenge in words', () => {
     expect(challengersText(plain, names)).toBe('JMohawk, Juju')
   })
 
-  it('names who has voted so far, in order, and never how they voted', () => {
-    const voters = ['juju', 'jmo', 'kali']
-    expect(votesInText(one, voters, names)).toBe('0 of 3 votes in')
-    const voting: Challenge = { ...one, votes: { kali: 'hidden', juju: 'not-valid' } }
-    expect(votesInText(voting, voters, names)).toBe('2 of 3 votes in: KaliBear, Juju')
+  it('counts the votes in, and sorts the voters by how they voted, in the order they voted', () => {
+    const voters = ['juju', 'jmo', 'kali', 'gee']
+    expect(votesInText(one, voters)).toBe('0 of 4 votes in')
+    expect(voteSides(one, voters)).toEqual({ valid: [], notValid: [], waiting: voters })
+    const voting: Challenge = { ...one, votes: { kali: 'valid', juju: 'not-valid', gee: 'valid' } }
+    expect(votesInText(voting, voters)).toBe('3 of 4 votes in')
+    expect(voteSides(voting, voters)).toEqual({ valid: ['kali', 'gee'], notValid: ['juju'], waiting: ['jmo'] })
   })
 
   it('spells out a Civilized verdict: -2 and spent when the answer stands, handed back when it is voted out', () => {

@@ -1,6 +1,6 @@
 // ABOUTME: Dibs on a player's phone: the category, the letter drop and the race (Taken and wrong-letter bounces), the review
-// ABOUTME: with challenges (and their reasons in Civilized), the votes with who has voted so far, the verdicts, the round's points with the host's Next, and the final standings.
-import { useEffect, useState, type ReactNode } from 'react'
+// ABOUTME: with challenges (and their reasons in Civilized), the votes with who has voted which way so far, the verdicts, the round's points with the host's Next, and the final standings.
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import type { PlayerId } from '../types'
 import { PhoneClock } from '../room/PhoneClock'
 import { RoundSummary } from '../room/RoundSummary'
@@ -27,7 +27,7 @@ import {
 import { MenuItems } from '../../ui/FrameMenu'
 import { Key, LetterKeyboard } from '../../ui/LetterKeyboard'
 import '../../ui/PhoneForm.css'
-import { bounceText, challengersText, REASON_NAMES, reasonText, secondsAt, verdictText, votesInText } from './format'
+import { bounceText, challengersText, REASON_NAMES, reasonText, secondsAt, verdictText, voteSides, votesInText } from './format'
 import './PhoneScreen.css'
 
 interface PhoneScreenProps {
@@ -242,48 +242,36 @@ function Race({ state, player, isHost, onInput, onDealAgain }: PhoneScreenProps)
   )
 }
 
-interface AnswerRowProps {
+interface AnswerLinesProps {
   round: Round
   claim: Claim
   names: Record<PlayerId, string>
-  /** The challenge control on this row, if any. */
-  action?: ReactNode
-  /** Extra words after the author, such as how the vote went. */
-  aside?: string
-  /** Shown across the row under the answer: the reasons to pick from. */
-  below?: ReactNode
+  /** The cell's state in a word: Challenge, Challenged or Yours. */
+  tag: string
 }
 
-function AnswerRow({ round, claim, names, action, aside, below }: AnswerRowProps) {
+/** One answer's cell at review: the answer, its author beside the cell's tag, and a line with its time and callouts. */
+function AnswerLines({ round, claim, names, tag }: AnswerLinesProps) {
   const near = nearDuplicateOf(round, claim)
   const challenge = round.challenges.find((c) => c.author === claim.player)
+  // What matters most to a challenger comes first: a short cell cuts the line off at its end.
+  const notes = [
+    ...(challenge ? [`Challenged by ${challengersText(challenge, names)}`] : []),
+    ...(near ? [`? close to ${near.text}`] : []),
+    ...bounceText(round, claim, names).map((line) => `Dibs! ${line}`),
+    secondsAt(claim.at),
+  ]
   return (
-    <li className="db-answers__row" data-testid={`db-answer-${claim.player}`}>
-      <span className="db-answers__time">{secondsAt(claim.at)}</span>
-      <span className="db-answers__main">
-        <span className="db-answers__text">
-          {claim.text}
-          {near && (
-            <span className="db-answers__near" data-testid={`db-near-${claim.player}`}>
-              {' '}
-              ? close to {near.text}
-            </span>
-          )}
-        </span>
-        <span className="db-answers__who">
-          {names[claim.player]}
-          {aside ? `: ${aside}` : ''}
-        </span>
-        {bounceText(round, claim, names).map((line) => (
-          <span key={line} className="db-answers__taken">
-            Dibs! {line}
-          </span>
-        ))}
-        {challenge && <span className="db-answers__challenged">Challenged by {challengersText(challenge, names)}</span>}
+    <>
+      <span className="db-answers__text">{claim.text}</span>
+      <span className="db-answers__meta">
+        <span className="db-answers__who">{names[claim.player]}</span>
+        <span className="db-answers__tag">{tag}</span>
       </span>
-      {action}
-      {below}
-    </li>
+      <span className="db-answers__note" data-testid={`db-note-${claim.player}`}>
+        {notes.join(' · ')}
+      </span>
+    </>
   )
 }
 
@@ -299,15 +287,18 @@ function NoAnswers({ state, names }: { state: DibsState; names: Record<PlayerId,
   )
 }
 
-/** "2 challenges left this game. A failed challenge costs 2 points.", in the mode's own words. */
+/** "Tap an answer to challenge it. 2 left this game. A failed challenge costs 2 points.", in the mode's own words. */
 function challengesLeftText(state: DibsState, player: PlayerId): string {
   const left = challengesLeft(state, player)
   const cost = failedChallengeCost(state.settings)
   const costs = `A failed challenge costs ${cost} ${cost === 1 ? 'point' : 'points'}.`
-  if (state.settings.challenges === 'chaos') return left > 0 ? `${left} challenge left. ${costs}` : 'Challenge used. Tap it again to take it back.'
-  if (left > 0) return `${left} ${left === 1 ? 'challenge' : 'challenges'} left this game. ${costs}`
-  return challengesMade(currentRound(state), player) > 0 ? 'No challenges left this game. Tap Challenged to take one back.' : 'No challenges left this game.'
+  if (state.settings.challenges === 'chaos') return left > 0 ? `Tap an answer to challenge it. ${left} left. ${costs}` : 'Challenge used. Tap it again to take it back.'
+  if (left > 0) return `Tap an answer to challenge it. ${left} left this game. ${costs}`
+  return challengesMade(currentRound(state), player) > 0 ? 'No challenges left this game. Tap a challenged answer to take it back.' : 'No challenges left this game.'
 }
+
+/** Answers in one column before the list takes a second, so ten answers are five rows. */
+const ROWS_PER_COLUMN = 5
 
 function Review({ state, player, names, onInput }: PhoneScreenProps) {
   const round = currentRound(state)
@@ -316,62 +307,79 @@ function Review({ state, player, names, onInput }: PhoneScreenProps) {
   const left = challengesLeft(state, player)
   // Civilized: the answer whose reasons are open. Tapping a reason sends the challenge.
   const [picking, setPicking] = useState<PlayerId | null>(null)
+  const challengedByMe = (author: PlayerId) => round.challenges.some((c) => c.author === author && c.challengers.includes(player))
+  const canChallenge = !done && left > 0
+  const pickingClaim = civilized && canChallenge ? round.claims.find((claim) => claim.player === picking && !challengedByMe(picking)) : undefined
+  const columns = round.claims.length > ROWS_PER_COLUMN ? 2 : 1
+  const rows = Math.ceil(round.claims.length / columns)
   return (
     <>
-      <p className="db-headline">
-        {round.category.name}: {round.letter}
-      </p>
-      <ol className="db-answers" aria-label="Answers in the order they were claimed">
+      {/* Every answer stays on screen: the rows share the list's height, so nothing waits below a scroll. */}
+      <ol
+        className="db-answers"
+        aria-label="Answers in the order they were claimed"
+        style={{ '--db-columns': columns, '--db-rows': rows } as CSSProperties}
+        data-columns={columns}
+        data-testid="db-answers"
+      >
         {round.claims.map((claim) => {
           const mine = claim.player === player
-          const challenged = round.challenges.some((c) => c.author === claim.player && c.challengers.includes(player))
-          const blocked = done || (!challenged && left <= 0)
-          const open = civilized && picking === claim.player && !challenged && !blocked
-          const action = mine ? (
-            <span className="db-answers__yours">Yours</span>
-          ) : (
-            <button
-              type="button"
-              className="db-answers__challenge"
-              aria-pressed={challenged}
-              aria-expanded={civilized && !challenged ? open : undefined}
-              aria-disabled={blocked && !challenged ? 'true' : undefined}
-              aria-label={`${challenged ? 'Take back challenge on' : 'Challenge'} ${claim.text}`}
-              data-testid={`db-challenge-${claim.player}`}
-              onClick={() => {
-                if (done) return
-                if (challenged) onInput({ type: 'withdraw', author: claim.player })
-                else if (blocked) return
-                else if (civilized) setPicking(open ? null : claim.player)
-                else onInput({ type: 'challenge', author: claim.player })
-              }}
-            >
-              {challenged ? 'Challenged' : 'Challenge'}
-            </button>
-          )
-          const reasons = open && (
-            <span className="db-reasons" role="group" aria-label={`Why challenge ${claim.text}?`} data-testid={`db-reasons-${claim.player}`}>
-              {CHALLENGE_REASONS.map((reason) => (
+          const challenged = challengedByMe(claim.player)
+          const blocked = !challenged && !canChallenge
+          const open = pickingClaim?.player === claim.player
+          return (
+            <li key={claim.player} className="db-answers__row" data-testid={`db-answer-${claim.player}`}>
+              {mine ? (
+                <span className="db-answers__cell" data-mine="true">
+                  <AnswerLines round={round} claim={claim} names={names} tag="Yours" />
+                </span>
+              ) : (
                 <button
-                  key={reason}
                   type="button"
-                  className="db-reasons__button"
-                  data-testid={`db-reason-${claim.player}-${reason}`}
+                  className="db-answers__cell"
+                  aria-pressed={challenged}
+                  aria-expanded={civilized && !challenged ? open : undefined}
+                  aria-disabled={blocked ? 'true' : undefined}
+                  aria-label={`${challenged ? 'Take back challenge on' : 'Challenge'} ${claim.text}, ${names[claim.player]}'s answer`}
+                  data-testid={`db-challenge-${claim.player}`}
                   onClick={() => {
-                    setPicking(null)
-                    onInput({ type: 'challenge', author: claim.player, reason })
+                    if (done) return
+                    if (challenged) onInput({ type: 'withdraw', author: claim.player })
+                    else if (blocked) return
+                    else if (civilized) setPicking(open ? null : claim.player)
+                    else onInput({ type: 'challenge', author: claim.player })
                   }}
                 >
-                  {REASON_NAMES[reason]}
+                  <AnswerLines round={round} claim={claim} names={names} tag={challenged ? 'Challenged' : 'Challenge'} />
                 </button>
-              ))}
-            </span>
+              )}
+            </li>
           )
-          return <AnswerRow key={claim.player} round={round} claim={claim} names={names} action={action} below={reasons} />
         })}
       </ol>
       <NoAnswers state={state} names={names} />
-      {done ? (
+      {pickingClaim ? (
+        <div className="db-reasons" role="group" aria-label={`Why challenge ${pickingClaim.text}?`} data-testid={`db-reasons-${pickingClaim.player}`}>
+          <p className="db-reasons__ask">Why challenge {pickingClaim.text}?</p>
+          <button type="button" className="db-reasons__button db-reasons__button--back" data-testid="db-reasons-back" onClick={() => setPicking(null)}>
+            Never mind
+          </button>
+          {CHALLENGE_REASONS.map((reason) => (
+            <button
+              key={reason}
+              type="button"
+              className="db-reasons__button"
+              data-testid={`db-reason-${pickingClaim.player}-${reason}`}
+              onClick={() => {
+                setPicking(null)
+                onInput({ type: 'challenge', author: pickingClaim.player, reason })
+              }}
+            >
+              {REASON_NAMES[reason]}
+            </button>
+          ))}
+        </div>
+      ) : done ? (
         <p className="db-status" role="status" data-testid="db-done-waiting">
           Done. {round.done.length} of {state.players.length} done
         </p>
@@ -409,6 +417,20 @@ function ChallengeCard({ state, names }: { state: DibsState; names: Record<Playe
   )
 }
 
+/** Who voted Valid and who voted Not valid, by name; while the vote is open, who is still to vote as well. */
+function VoteNames({ state, names, open = false }: { state: DibsState; names: Record<PlayerId, string>; open?: boolean }) {
+  const challenge = currentChallenge(state)!
+  const sides = voteSides(challenge, votersFor(state, challenge))
+  const listed = (ids: PlayerId[]) => (ids.length ? ids.map((id) => names[id]).join(', ') : 'nobody')
+  return (
+    <ul className="db-votes" aria-label={open ? 'Votes so far' : 'How everyone voted'} data-testid="db-vote-names">
+      <li data-testid="db-voted-valid">Valid: {listed(sides.valid)}</li>
+      <li data-testid="db-voted-not-valid">Not valid: {listed(sides.notValid)}</li>
+      {open && sides.waiting.length > 0 && <li data-testid="db-still-voting">Still voting: {listed(sides.waiting)}</li>}
+    </ul>
+  )
+}
+
 function VoteScreen({ state, player, names, onInput }: PhoneScreenProps) {
   const challenge = currentChallenge(state)!
   const voters = votersFor(state, challenge)
@@ -422,8 +444,9 @@ function VoteScreen({ state, player, names, onInput }: PhoneScreenProps) {
         </p>
       )}
       <p className="db-status" role="status" data-testid="db-votes-in">
-        {votesInText(challenge, voters, names)}
+        {votesInText(challenge, voters)}
       </p>
+      <VoteNames state={state} names={names} open />
       {voters.includes(player) &&
         (mine === 'valid' || mine === 'not-valid' ? (
           <p className="db-headline" data-testid="db-vote-in">
@@ -462,22 +485,13 @@ function VoteScreen({ state, player, names, onInput }: PhoneScreenProps) {
 function Verdict({ state, names }: PhoneScreenProps) {
   const challenge = currentChallenge(state)!
   const kept = challenge.outcome === 'valid'
-  const byVote = (vote: string) =>
-    Object.entries(challenge.votes)
-      .filter(([, v]) => v === vote)
-      .map(([id]) => names[id])
-  const valid = byVote('valid')
-  const notValid = byVote('not-valid')
   return (
     <>
       <ChallengeCard state={state} names={names} />
       <p className="db-stamp" data-kept={kept ? 'true' : undefined} role="status" data-testid="db-verdict">
         {kept ? 'Valid' : 'Not valid'}
       </p>
-      <ul className="db-votes" aria-label="How everyone voted">
-        <li>Valid: {valid.length ? valid.join(', ') : 'nobody'}</li>
-        <li>Not valid: {notValid.length ? notValid.join(', ') : 'nobody'}</li>
-      </ul>
+      <VoteNames state={state} names={names} />
       <p className="db-status" data-testid="db-verdict-effect">
         {verdictText(challenge, state.settings, names)}
       </p>
@@ -606,10 +620,12 @@ const STEP_NAMES: Partial<Record<DibsState['phase'], string>> = {
   scores: 'Scores',
 }
 
+/** The step's name beside the clock. At review it is the category and letter instead, so the answers get the room a headline would take. */
 function Info({ state, secondsLeft }: Pick<PhoneScreenProps, 'state' | 'secondsLeft'>) {
+  const round = currentRound(state)
   return (
     <p className="db-info" data-testid="db-info">
-      <span>{STEP_NAMES[state.phase]}</span>
+      <span className="db-info__step">{state.phase === 'review' ? `${round.category.name}: ${round.letter}` : STEP_NAMES[state.phase]}</span>
       {secondsLeft !== undefined && secondsLeft !== null && (
         <PhoneClock secondsLeft={secondsLeft} testId="db-clock" lowAt={5} />
       )}
@@ -621,7 +637,7 @@ export function PhoneScreen(props: PhoneScreenProps) {
   const { state } = props
   const over = state.phase === 'over'
   return (
-    <div className="db-phone">
+    <div className="db-phone" data-phase={state.phase}>
       <div className="db-top">
         <DibsTitle />
         {!over && (

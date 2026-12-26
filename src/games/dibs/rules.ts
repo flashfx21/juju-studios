@@ -46,7 +46,7 @@ export const CATEGORY_SECONDS = 4
 /** Seconds to look over the answers and challenge. */
 export const REVIEW_SECONDS = 15
 /** Seconds for each challenge vote, and for showing how everyone voted. */
-export const VOTE_SECONDS = 8
+export const VOTE_SECONDS = 12
 export const VERDICT_SECONDS = 4
 
 export interface DibsSettings {
@@ -102,8 +102,6 @@ export interface Note {
 }
 
 export type Vote = 'valid' | 'not-valid'
-/** A vote that has been cast but isn't shown yet. */
-export type VoteMark = Vote | 'hidden'
 
 /** Everyone who challenged one answer, in one vote. */
 export interface Challenge {
@@ -111,7 +109,7 @@ export interface Challenge {
   challengers: PlayerId[]
   /** Civilized: each challenger's reason. Empty in Chaos. */
   reasons: Record<PlayerId, ChallengeReason>
-  votes: Record<PlayerId, VoteMark>
+  votes: Record<PlayerId, Vote>
   outcome: Vote | null
 }
 
@@ -206,7 +204,7 @@ export function votersFor(state: DibsState, challenge: Challenge): PlayerId[] {
 }
 
 /** Most votes wins; a tie, or no votes, keeps the answer. */
-export function outcomeOf(votes: Record<PlayerId, VoteMark>): Vote {
+export function outcomeOf(votes: Record<PlayerId, Vote>): Vote {
   const cast = Object.values(votes)
   const notValid = cast.filter((vote) => vote === 'not-valid').length
   const valid = cast.filter((vote) => vote === 'valid').length

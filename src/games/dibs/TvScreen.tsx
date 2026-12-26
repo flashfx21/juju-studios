@@ -1,11 +1,11 @@
 // ABOUTME: Dibs on the TV: the category alone with the scoreboard, the letter drop and race (who's in, never what), answers
-// ABOUTME: filling in by claim order with Taken callouts and challenges (with reasons in Civilized), each vote with who has voted so far and its named verdict, round scores and the final standings.
+// ABOUTME: filling in by claim order with Taken callouts and challenges (with reasons in Civilized), each vote with who has voted which way so far and its named verdict, round scores and the final standings.
 import { useEffect, useState, type ReactNode } from 'react'
 import { FitHeight } from '../room/FitHeight'
 import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
-import { bounceText, challengersText, reasonText, secondsAt, verdictText } from './format'
+import { bounceText, challengersText, reasonText, secondsAt, verdictText, voteSides } from './format'
 import { currentChallenge, currentRound, failedChallengeCost, nearDuplicateOf, roundNet, rules, totals, votersFor, type DibsState, type Round } from './rules'
 import '../../ui/TvGame.css'
 import './TvScreen.css'
@@ -219,6 +219,9 @@ function ChallengedAnswer({ state, looks }: Pick<TvScreenProps, 'state' | 'looks
   )
 }
 
+/** A cast vote beside the voter's name while the vote is open. */
+const VOTE_WORDS: Record<string, string> = { valid: '✓ Valid', 'not-valid': '✗ Not valid' }
+
 function Vote({ state, looks, secondsLeft }: TvScreenProps) {
   const challenge = currentChallenge(state)!
   const voters = votersFor(state, challenge)
@@ -237,12 +240,12 @@ function Vote({ state, looks, secondsLeft }: TvScreenProps) {
           Votes in · {Object.keys(challenge.votes).length} of {voters.length}
         </span>
         <FitHeight size="rest">
-          <ul className="db-tv-people" aria-label="Who has voted">
+          <ul className="db-tv-people" aria-label="Who has voted, and how">
             {voters.map((id) => (
-              <li key={id} className="db-tv-person" data-in={id in challenge.votes || undefined}>
+              <li key={id} className="db-tv-person" data-in={id in challenge.votes || undefined} data-testid={`db-tv-vote-${id}`}>
                 <PlayerDot look={looks[id]} size={34} />
                 <span className="db-tv-person__name">{looks[id]?.name}</span>
-                <span className="db-tv-person__state">{id in challenge.votes ? '✓ Voted' : '…'}</span>
+                <span className="db-tv-person__state">{VOTE_WORDS[challenge.votes[id]] ?? '…'}</span>
               </li>
             ))}
           </ul>
@@ -255,9 +258,7 @@ function Vote({ state, looks, secondsLeft }: TvScreenProps) {
 function Verdict({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   const challenge = currentChallenge(state)!
   const kept = challenge.outcome === 'valid'
-  const byVote = (vote: string) => Object.keys(challenge.votes).filter((id) => challenge.votes[id] === vote)
-  const valid = byVote('valid')
-  const notValid = byVote('not-valid')
+  const { valid, notValid } = voteSides(challenge, votersFor(state, challenge))
   return (
     <div className="db-tv-split" data-testid="db-tv-verdict">
       <div className="db-tv-main">

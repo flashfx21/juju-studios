@@ -44,7 +44,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
       - Taking a challenge back during review returns it.
       - The challenger picks a **reason** when challenging: Doesn't fit, Made up, Padding or Duplicate. There is deliberately no typo reason, and the vote screen says "Spelling doesn't count." When several players challenge the same answer, each keeps their own reason and the vote shows them all.
     - **Chaos:** the rules from before the reform. 1 challenge per player per round, a failed challenge costs the challenger 1 point, no reasons.
-    - **Vote transparency (both modes, phone and TV):** while a vote is open, the screens show the answer, its author, who challenged (with each reason in Civilized) and a running list of who has voted so far by name, with the count ("4 of 6 votes in: KaliBear, Juju, ..."). Names only, never how they voted, until the verdict. The verdict lists the names under Valid and Not valid and spells out the consequence, for example "The answer stands. Juju's challenge failed: -2 points, challenge spent." or "Voted out. GeeGee scores 0 this round. JMohawk gets the challenge back." No Filler will need the same named reveal (its judging is still open), so build it as an engine piece.
+    - **Vote transparency (both modes, phone and TV):** while a vote is open, the screens show the answer, its author, who challenged (with each reason in Civilized) and the votes as they come in, by name: who has voted Valid, who has voted Not valid and who is still voting, with the count ("4 of 6 votes in"). Votes are open to everyone, on every phone and the TV, from the moment they are cast (Dec 26, after the Christmas game night; before that they showed names only until the verdict). The verdict lists the names under Valid and Not valid and spells out the consequence, for example "The answer stands. Juju's challenge failed: -2 points, challenge spent." or "Voted out. GeeGee scores 0 this round. JMohawk gets the challenge back." No Filler will need the same named reveal (its judging is still open), so build it as an engine piece.
     - The review screen shows how many challenges the player has left (for the game in Civilized: "2 challenges left this game") and what a failed one costs.
 11. **Reasons to vote Not valid:** doesn't fit the category, padding ("Rotten banana" for R in Fruits is still a banana), made up, or a near duplicate of an earlier claim.
 12. **Near duplicates:** the review shows near matches linked with a "?". Only the **later** answer can be challenged as a duplicate. If the challenge wins, the later answer scores 0 and the first claim keeps its points. (Opposite of Don't Jinx It, where close calls wipe both words.)
@@ -70,7 +70,7 @@ The TV shows a category, then a letter, and the race starts. Everyone types one 
 2. Race to type one answer that fits and starts with the letter.
 3. If someone already claimed it, your phone says Taken. Try another. The clock keeps running.
 4. When everyone's in, all answers are revealed.
-5. Think an answer doesn't fit? Challenge it. Everyone votes, and you can see who has voted. A tie goes to the answer. Spelling doesn't count.
+5. Think an answer doesn't fit? Challenge it. Everyone votes, and you can see how each person votes. A tie goes to the answer. Spelling doesn't count.
 6. Civilized challenges: 2 a game for 5 rounds, 3 for 7, 4 for 9. Pick a reason. Fail and you lose 2 points and the challenge. Win and you get the challenge back. Chaos challenges: 1 every round, no reasons, and a failed challenge costs you 1 point.
 7. Any good answer scores 2. The first three good answers score 5, 4 and 3.
 8. Most points after the last round wins.
@@ -96,7 +96,7 @@ That's the whole list. Anything else waits for playtest evidence.
 | Race | 30 s default | Ends early when everyone has submitted or tapped I'm out |
 | Reveal | about 1 s per answer | Answers fill in by claim order with seconds and author |
 | Challenge window | 15 s | Closes early when everyone taps Done |
-| Each challenge vote | 8 s | One at a time, in claim order |
+| Each challenge vote | 12 s | One at a time, in claim order |
 | Round scores | 5 s | Points this round, totals |
 
 ## Game length (estimate, not measured)
@@ -115,13 +115,13 @@ Measure real round times at the first game night and replace this table.
 - During the race: who has submitted (initials chips, filled or empty), never what.
 - Reveal: every answer in claim order with author and seconds, Taken callouts, "?" links on near duplicates.
 - Challenge window: challenge markers on answers (challengers by name), countdown, how many are done.
-- Votes: the answer, author, each challenger with their reason, and who has voted so far by name; then the named result and its consequence in words.
+- Votes: the answer, author, each challenger with their reason, and who has voted Valid or Not valid so far, by name; then the named result and its consequence in words.
 - Round scores and round X of Y.
 
 **Every phone**
 - Race: category, letter, timer, answer box, Submit, I'm out. Private states: Taken, Must start with R, Locked in.
-- Review: every answer with author and seconds. Challenge buttons on other players' answers (in Civilized, tapping one opens the four reasons and tapping a reason sends the challenge), challenges left, Done.
-- Vote: who has voted so far by name, then Valid or Not valid, full width. The author sees "Your answer is being challenged" instead.
+- Review: every answer with author and seconds, all on screen at once with no scrolling, up to ten (Dec 26: with 8 players some answers sat below a scroll and went unseen). Answers are cells that share the list's height, in two columns past five answers. Tapping another player's answer challenges it (in Civilized, that opens the four reasons in place of Done and tapping a reason sends the challenge), challenges left, Done.
+- Vote: who has voted Valid or Not valid so far and who is still voting, by name, then Valid and Not valid side by side. The author sees "Your answer is being challenged" instead.
 - Round result: your points this round, total and place.
 
 ## Edge cases
@@ -221,7 +221,7 @@ Canvas sizes from `docs/design/components.md`: TV 1280x720, phone 390x844. Phone
 11. **P2 Race:** category, letter, timer, answer box, Submit, I'm out. States: typing; **TAKEN, try another**; **Must start with R**
 12. **P3 Locked in:** your answer, "Waiting for 3 players"
 13. **P4 Review:** every answer with author and seconds; Challenge on others' answers, "1 challenge left," Done; your own answer marked and not challengeable; "?" tag on near duplicates. States: no challenge used, challenge used, done
-14. **P5 Vote:** Valid / Not valid, 8 s, then a "Vote in" state
+14. **P5 Vote:** Valid / Not valid, 12 s, then a "Vote in" state
 15. **P6 Being challenged (author):** "Juju challenged Robin Hood," the live votes-in count
 16. **P7 Round result:** your points this round with the reason (2nd valid: 4 points; failed challenge: -1), total, place
 

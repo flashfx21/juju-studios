@@ -1,5 +1,5 @@
 // ABOUTME: The made-up players every game's sample screens share, so the Screens page shows the same seven people in every game.
-// ABOUTME: Juju is the player whose phone is shown, and the host.
+// ABOUTME: Juju is the player whose phone is shown, and the host. Three more fill a ten-player room for samples that ask for one.
 import { PLAYER_COLORS, type PlayerColorId } from '../../ui/playerColors'
 import type { PlayerSymbolId } from '../../ui/playerSymbols'
 import { useLobbyStyle } from '../../ui/themes/useLobbyStyle'
@@ -22,13 +22,19 @@ const PLAYERS: SamplePlayer[] = [
   { id: 'geegee', name: 'GeeGee', initials: 'GEE', color: 'gold', symbol: 'owl' },
   { id: 'jmohawk', name: 'JMohawk', initials: 'JMO', color: 'purple', symbol: 'wolf' },
   { id: 'angie', name: 'Angie', initials: 'ANG', color: 'orange', symbol: 'cat' },
+  { id: 'unclemo', name: 'UncleMo', initials: 'MO', color: 'olive', symbol: 'lion' },
+  { id: 'nanabee', name: 'NanaBee', initials: 'NAN', color: 'brown', symbol: 'bee' },
+  { id: 'dexter', name: 'Dexter', initials: 'DEX', color: 'silver', symbol: 'robot' },
 ]
+
+/** How many players a sample game has unless it asks for a fuller room. */
+const USUAL_COUNT = 7
 
 /** The player whose phone the samples show. Also the host. */
 export const SAMPLE_ME: PlayerId = 'juju'
 
-/** The first `count` sample players, Juju first. */
-export function samplePlayerIds(count = PLAYERS.length): PlayerId[] {
+/** The first `count` sample players, Juju first: seven unless a sample asks for more (up to ten). */
+export function samplePlayerIds(count = USUAL_COUNT): PlayerId[] {
   return PLAYERS.slice(0, count).map((player) => player.id)
 }
 

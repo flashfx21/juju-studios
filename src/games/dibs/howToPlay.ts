@@ -14,7 +14,7 @@ export const howToPlay: HowToPlay = {
     "No answer? Tap I'm out.",
     'Spotted a typo, or thought of something better? Tap Change answer while the race is on. You give up your place in line: the new answer gets a new time.',
     "When everyone's in, all answers are revealed.",
-    "Think an answer doesn't fit? Challenge it. Everyone votes, and you can see who has voted. A tie goes to the answer. Spelling doesn't count.",
+    "Think an answer doesn't fit? Challenge it. Everyone votes, and you can see how each person votes. A tie goes to the answer. Spelling doesn't count.",
   ],
   scoring: [
     'Any good answer scores 2. The first three good answers score 5, 4 and 3.',

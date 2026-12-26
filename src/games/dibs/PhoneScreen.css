@@ -4,7 +4,7 @@
 .db-phone {
   flex: 1 1 auto;
   min-height: 0;
-  /* Fits one screen on most phones; a long answer list scrolls rather than hide Done. */
+  /* Fits one screen on most phones; on a very short one the screen scrolls rather than hide its last button. */
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -36,9 +36,17 @@
 .db-info {
   margin: 0;
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   text-transform: uppercase;
+}
+
+/* A long category at review wraps beside the clock. */
+.db-info__step {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .db-headline {
@@ -238,103 +246,137 @@
 }
 
 /* ---------- Answers at review ---------- */
+/* Every answer is on screen at once, up to ten: the rows share whatever height the list gets, and past five answers
+   the list takes a second column. Nothing scrolls, so no answer can wait unseen below the fold. */
 .db-answers {
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
-  flex-direction: column;
-  /* A long list scrolls inside itself, so challenges left and Done stay on screen. */
-  flex: 0 1 auto;
-  min-height: 140px;
-  overflow-y: auto;
-}
-
-.db-answers__row {
-  flex: none;
-}
-
-.db-answers__row {
+  flex: 1 1 0;
+  min-height: 0;
+  max-height: calc(var(--db-rows) * 84px);
   display: grid;
-  grid-template-columns: 3.4em 1fr auto;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0;
-  border-bottom: 1px solid currentColor;
+  grid-template-columns: repeat(var(--db-columns), minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
 }
 
-.db-answers__time {
-  font-family: var(--font-label);
-  font-size: 13px;
-}
-
-.db-answers__main {
+.db-answers__row {
   min-width: 0;
+  min-height: 0;
+  display: flex;
+}
+
+/* One answer. Tapping the whole cell challenges it; your own answer's cell is not a button. When a cell is short,
+   the lines below the answer are the ones cut off. */
+.db-answers__cell {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-}
-
-.db-answers__text {
-  font-weight: 700;
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.db-answers__near {
-  font-weight: 400;
-  font-size: 14px;
-}
-
-.db-answers__who,
-.db-answers__taken,
-.db-answers__challenged {
-  font-size: 14px;
-}
-
-.db-answers__challenged {
-  font-style: italic;
-}
-
-.db-answers__yours {
-  font-family: var(--font-label);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.db-answers__challenge {
-  min-height: var(--space-hit-target-min);
-  padding: 0 10px;
+  gap: 1px;
+  padding: 4px 8px;
   border: 2px solid currentColor;
   background: transparent;
   color: inherit;
-  font-family: var(--font-body);
-  font-weight: 700;
-  font-size: 14px;
+  font: inherit;
+  text-align: left;
+}
+
+button.db-answers__cell {
   cursor: pointer;
 }
 
-.db-answers__challenge[aria-pressed='true'] {
+.db-answers__cell[data-mine] {
+  border-style: dashed;
+}
+
+.db-answers__cell[aria-pressed='true'] {
   background: var(--color-primary);
   color: var(--color-primary-ink);
   border-color: var(--color-primary);
 }
 
-.db-answers__challenge[aria-disabled='true'] {
-  opacity: 0.45;
+.db-answers__cell[aria-disabled='true'] {
   cursor: not-allowed;
 }
 
-/* The reasons to pick from, across the row under the answer being challenged. */
-.db-reasons {
-  grid-column: 1 / -1;
+.db-answers__cell[aria-disabled='true'] .db-answers__tag {
+  display: none;
+}
+
+.db-answers__text {
+  flex: none;
+  font-weight: 700;
+  font-size: 17px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.db-answers__meta {
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+.db-answers__who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.db-answers__tag {
+  flex: none;
+  font-family: var(--font-label);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+}
+
+.db-answers__cell[data-mine] .db-answers__tag,
+.db-answers__cell[aria-pressed='true'] .db-answers__tag {
+  text-decoration: none;
+}
+
+.db-answers__note {
+  flex: none;
+  font-size: 13px;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* With room to spare (five answers or fewer, one column), the callouts wrap instead of being cut short. */
+.db-answers[data-columns='1'] .db-answers__note {
+  white-space: normal;
+}
+
+/* The reasons to pick from, in place of Done while an answer is being challenged. */
+.db-reasons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 6px;
 }
 
+.db-reasons__ask {
+  align-self: center;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .db-reasons__button {
-  flex: 1 1 auto;
   min-height: var(--space-hit-target-min);
   padding: 0 8px;
   border: 2px solid var(--color-primary);
@@ -342,8 +384,15 @@
   color: var(--color-primary-ink);
   font-family: var(--font-body);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 15px;
   cursor: pointer;
+}
+
+/* Never mind sits beside the question, so the panel is no taller than it has to be. */
+.db-reasons__button--back {
+  border-color: currentColor;
+  background: transparent;
+  color: inherit;
 }
 
 /* ---------- Votes ---------- */
@@ -368,10 +417,15 @@
   font-size: 15px;
 }
 
+/* Valid and Not valid side by side, so the names of who voted which way have room above them. */
 .db-vote {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
+}
+
+.db-vote .db-status {
+  grid-column: 1 / -1;
 }
 
 .db-vote__rule {
@@ -534,6 +588,16 @@
   }
 
   /* The vote keeps who has voted and both buttons on screen. */
+  .db-phone[data-phase='vote'] .db-top,
+  .db-phone[data-phase='verdict'] .db-top {
+    display: none;
+  }
+
+  .db-phone[data-phase='vote'] .db-info,
+  .db-phone[data-phase='verdict'] .db-info {
+    padding-top: 6px;
+  }
+
   .db-challenge {
     gap: 0;
   }
@@ -544,6 +608,28 @@
 
   .db-race__letter {
     font-size: 40px;
+  }
+
+  /* Review: the answers get the room the game's title would take. */
+  .db-phone[data-phase='review'] .db-top {
+    display: none;
+  }
+
+  /* The clock is then the first thing on the screen: room for its ring in the last seconds. */
+  .db-phone[data-phase='review'] .db-info {
+    padding-top: 6px;
+  }
+
+  .db-answers {
+    gap: 4px;
+  }
+
+  .db-answers__cell {
+    padding: 2px 6px;
+  }
+
+  .db-answers__text {
+    font-size: 15px;
   }
 
   .db-typed {
