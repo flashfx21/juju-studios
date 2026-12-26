@@ -4,7 +4,7 @@
 **Lineup number:** 15 (14 is Fleet Hunt)
 **Repo file:** `docs/games/15-pop-quiz.md` (no quiz answers in it, so it is safe in the public repo)
 **Status:** Development (built Dec 23, 2026). Built: the quiz check, rules with tests, room views with leak tests, phone screens for players and the host, TV screens, instructions, How to play, sample screens, rooms on phones, the admin Pop Quiz tab, the on/off switch and the database rules. Checked on the Screens page in all three styles and in a live room on the local emulators. Solo practice with bots added the same day, when Julian wanted to try the interface alone. **Reworked the same day into a quiz everyone takes on their own phone** (section 19, "How a game plays"). Not played by people yet. **Section 19 lists where the build differs from sections 1 to 18**, which are kept as written
-**How to try it:** alone: Solo play, Pop Quiz (practice quiz, with bots), as a player or as the host (`#/playtest/pop-quiz`). In a room: Admin, Pop Quiz tab: save a quiz, make it live, switch it on. Then the game picker, Pop Quiz, Start a room (the host must be an admin), or pick it in tonight's lobby. Single screens: the Screens page (`#/screens`, Pop Quiz)
+**How to try it:** alone: Solo play, Pop Quiz (practice quiz, with bots), as a player or as the host (`#/playtest/pop-quiz`). In a room: Admin, Games, Pop Quiz: save a quiz, make it live, switch it on. Then the game picker, Pop Quiz, Start a room (the host must be an admin), or pick it in tonight's lobby. Single screens: the Screens page (`#/screens`, Pop Quiz)
 **Players:** 2 to 10, **plus the host, who never plays**. Under 3 players (not counting the host) is practice, as in every room game
 **Length:** the quiz clock (2, 5 or 10 min) plus the host's walk through the answers (estimate, not playtested)
 **Modes:** Individual
@@ -238,7 +238,7 @@ Style note: all three lobby styles. No colored accent borders, no palettes of ne
 **Player's phone (portrait, tablets too):** waiting; question with four buttons; answer sent, with Change; reveal; tiebreaker entry; watching a tiebreaker; final place.
 **Host's phone:** waiting room with the not-playing note; question to read, host note, who has answered; reveal with Next question; tiebreaker; final.
 **Everywhere:** the Class Not In Session tile and page.
-**Admin:** the Pop Quiz tab, with add, check and error states.
+**Admin:** Pop Quiz's page (Admin, Games, Pop Quiz), with add, check and error states.
 
 ## 18. The private quiz file
 The quiz file has answers and this repo is public. `packs/pop-quiz/private/` is in `.gitignore` and the file stays there: never commit it, and never quote its answers in docs, tests, samples or commit messages. Database rules are deployed only on Julian's OK.

@@ -7,6 +7,12 @@ import { rememberEmail } from '../engine/net/emails'
 import { watchProfile, type Profile } from '../engine/net/profiles'
 import { MeContext, type Me } from './useMe'
 
+/**
+ * The phone preview's "as a player" view: an admin sees the site as someone with no admin rights would.
+ * It only ever takes rights away on screen; the database still decides what anyone may do.
+ */
+const VIEW_AS_PLAYER = new URLSearchParams(window.location.search).has('as-player')
+
 export function MeProvider({ children }: { children: ReactNode }) {
   const [player, setPlayer] = useState<SignedInPlayer | null | undefined>(undefined)
   const [profile, setProfile] = useState<{ uid: string; value: Profile | null } | undefined>(undefined)
@@ -51,13 +57,14 @@ export function MeProvider({ children }: { children: ReactNode }) {
   else if (player === null) me = { kind: 'signed-out' }
   else {
     const mine = flags.uid === player.uid
+    const isAdmin = mine && flags.isAdmin && !VIEW_AS_PLAYER
     me = {
       kind: 'signed-in',
       player,
       profile: profile?.uid === player.uid ? profile.value : undefined,
-      isAdmin: mine && flags.isAdmin,
-      canHost: mine && (flags.isAdmin || flags.host),
-      canPlaytest: mine && (flags.isAdmin || flags.playtester),
+      isAdmin,
+      canHost: mine && (isAdmin || flags.host),
+      canPlaytest: mine && (isAdmin || flags.playtester),
     }
   }
 

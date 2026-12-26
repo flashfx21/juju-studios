@@ -52,7 +52,7 @@ function Connect({ onShow }: { onShow: (code: string) => void }) {
       <div className="tv-connect">
         <ol className="tv-connect__steps">
           <li>
-            On the host's phone, go to <strong>{siteAddress()}</strong> and tap <strong>Start hosting</strong> for tonight's lobby.
+            On the host's phone, go to <strong>{siteAddress()}</strong> and tap the <strong>Hosts</strong> card for tonight's lobby.
           </li>
           <li>Everyone joins on their phone with the room code.</li>
           <li>Type the same code here. This screen follows the room into each game.</li>

@@ -271,6 +271,26 @@
   font-weight: 700;
 }
 
+/* A room code and a row's button are one short word each: they never break in the middle. */
+.admin-table__code,
+.admin-table .admin-button {
+  white-space: nowrap;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* The name of the lobby or game a page is about. */
+.admin-page__subtitle {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.25;
+}
+
+.admin-plain-list {
+  margin: 0;
+  padding-left: 18px;
+}
+
 /* The account to merge into: the label over a list that never grows wider than the page. */
 .admin-merge__pick {
   display: flex;

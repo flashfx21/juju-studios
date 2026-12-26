@@ -60,6 +60,7 @@ Ideas and features deliberately left out for now. Each line says why it waits.
 - **Dial It In: the dial itself is unchanged** (Dec 26). The number box moved above it instead; plus and minus buttons or tap-a-number-on-the-face were not built.
 - **Sign-in screen remembers how this phone signed in last time** (Dec 26, not picked): "Last time you used Google as m...", to stop second accounts before they happen.
 - **A sign-in URL to text** (Dec 26, not picked): needs the Admin SDK and a service-account key on Julian's PC.
+- **Admin control over each game's default settings** (Dec 27, Julian: "potentially"). Each game's admin page lists what the host picks; nothing can be set there yet. Needs a decision on what a default means (the host's starting choice, or locked for everyone) and a place to store it.
 - **Keyboard, not built** (Dec 26): a setting to turn the buzz off, taller keys for Chainword (its board takes the space), and more key contrast.
 - **Dibs on the TV cuts long answers short** with an ellipsis at review in rec room (found Dec 26).
 - **Dibs review on the shortest phones in rec room** (found Dec 26). With ten answers at 375x548 each cell shows the answer only; the name and note are clipped.

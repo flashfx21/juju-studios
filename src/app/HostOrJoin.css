@@ -497,7 +497,8 @@
 .entry-phone__choices {
   flex: 3 1 auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* Two equal cards, whatever is written on them. */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -566,6 +567,8 @@
   font-family: var(--font-label);
   font-size: 16px;
   letter-spacing: 0.1em;
+  /* One line on both cards, so the two sit level. */
+  white-space: nowrap;
 }
 
 /* Everything else on the home screen: styled buttons, two to a row; an odd last one takes the full row. */
@@ -743,9 +746,9 @@
   padding: 0;
   background: none;
   color: inherit;
-  font-size: 13px;
+  font-size: clamp(10px, 3.1vw, 13px);
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
 }
 

@@ -1,7 +1,7 @@
 // ABOUTME: Top-level screen switch: applies this person's style, the host's settings and who is signed in, then shows the screen in the URL hash.
 // ABOUTME: Screens with a TV and a phone version pick one by screen shape (see useScreenKind).
 import { useEffect, useLayoutEffect } from 'react'
-import { Admin } from './app/Admin'
+import { Admin, type AdminSubPage } from './app/Admin'
 import { GamePicker } from './app/GamePicker'
 import { GameVote } from './app/GameVote'
 import { HostOrJoinPhone, HostOrJoinTv } from './app/HostOrJoin'
@@ -87,7 +87,7 @@ function CurrentScreen({ route, kind, settings, updateSettings, style, setStyle:
     case 'lobby':
       return <LobbyPlaceholder />
     case 'admin':
-      return <Admin style={style} onStyleChange={setStyle} playerId={route.step === 'player' ? route.parts[0] : undefined} />
+      return <Admin style={style} onStyleChange={setStyle} open={adminSubPage(route.step, route.parts[0])} />
     case 'room':
       return <LobbyRoom />
     case 'leaderboard':
@@ -99,6 +99,11 @@ function CurrentScreen({ route, kind, settings, updateSettings, style, setStyle:
     default:
       return kind === 'tv' ? <HostOrJoinTv /> : <HostOrJoinPhone />
   }
+}
+
+/** The admin page open under the tabs, from an address such as #/admin/lobby/<id>. */
+function adminSubPage(step: string | undefined, id: string | undefined): AdminSubPage | undefined {
+  return id && (step === 'player' || step === 'lobby' || step === 'game') ? { kind: step, id } : undefined
 }
 
 function App() {

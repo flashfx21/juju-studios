@@ -1,4 +1,4 @@
-// ABOUTME: The admin page's Pop Quiz tab: switch the game on or off, choose which saved quiz is live, and add a quiz by
+// ABOUTME: Pop Quiz's page in Admin (Games, Pop Quiz): switch the game on or off, choose which saved quiz is live, and add a quiz by
 // ABOUTME: pasting or choosing its file. Every quiz is checked before it can be saved; answers are never shown here.
 import { useEffect, useState } from 'react'
 import practiceQuiz from '../../packs/pop-quiz/sample.json'

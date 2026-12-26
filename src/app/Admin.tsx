@@ -1,9 +1,11 @@
-// ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), scores, games (on or off, and saved games), rooms and Pop Quiz, then your style.
+// ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), lobbies (open now, and the history of saved games), games (on or off) and points (seasons and point changes), then your style.
+// ABOUTME: A past lobby (#/admin/lobby/<id>) and a game (#/admin/game/<id>, where Pop Quiz keeps its quizzes) open their own pages too.
 // ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points, access and sign-in email (with a link to email them), marked as an admin's edit of someone else.
 // ABOUTME: Plain and dense on purpose, with no lobby style: tables of information first. Shown only to admins; the database rules refuse these changes from anyone else.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { planMerge } from '../engine/accountMerge'
 import { standings } from '../engine/leaderboard'
+import { lobbyTotals, pastLobbies, type PastLobby } from '../engine/lobbyHistory'
 import {
   closeRoom,
   deleteResult,
@@ -40,7 +42,8 @@ import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
 import { PopQuizPanel } from './AdminPopQuiz'
-import { useGamesOff } from './useClosedGames'
+import { howToPlayFor } from './howToPlayPages'
+import { useGamesOff, usePopQuizSwitch } from './useClosedGames'
 import { goTo, href } from './useHashRoute'
 import { useMe } from './useMe'
 import { useProfileDraft } from './useProfileDraft'
@@ -49,8 +52,20 @@ import './Admin.css'
 interface AdminProps {
   style: LobbyStyleId
   onStyleChange: (style: LobbyStyleId) => void
-  /** The player whose page is open (#/admin/player/<uid>); the tabs when left out. */
-  playerId?: string
+  /** The page open under the tabs (#/admin/player/<uid>, #/admin/lobby/<id>, #/admin/game/<id>); the tabs when left out. */
+  open?: AdminSubPage
+}
+
+export interface AdminSubPage {
+  kind: 'player' | 'lobby' | 'game'
+  id: string
+}
+
+/** The tab each kind of page belongs to, and the words on the way back to it. */
+const SUB_PAGE_HOME: Record<AdminSubPage['kind'], { tab: AdminTab; back: string }> = {
+  player: { tab: 'players', back: 'All players' },
+  lobby: { tab: 'lobbies', back: 'All lobbies' },
+  game: { tab: 'games', back: 'All games' },
 }
 
 /** The page around the admin screens: wide, plain and left-aligned, with the same top-left menu as every phone screen. */
@@ -64,7 +79,7 @@ function AdminFrame({ children }: { children?: ReactNode }) {
   )
 }
 
-export function Admin({ style, onStyleChange, playerId }: AdminProps) {
+export function Admin({ style, onStyleChange, open }: AdminProps) {
   const me = useMe()
   if (me.kind === 'checking' || (me.kind === 'signed-in' && me.profile === undefined)) {
     return <AdminFrame />
@@ -84,16 +99,15 @@ export function Admin({ style, onStyleChange, playerId }: AdminProps) {
       </AdminFrame>
     )
   }
-  return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} playerId={playerId} />
+  return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} open={open} />
 }
 
-type AdminTab = 'players' | 'scores' | 'games' | 'rooms' | 'pop-quiz'
+type AdminTab = 'players' | 'lobbies' | 'games' | 'points'
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'players', label: 'Players' },
-  { id: 'scores', label: 'Scores' },
+  { id: 'lobbies', label: 'Lobbies' },
   { id: 'games', label: 'Games' },
-  { id: 'rooms', label: 'Rooms' },
-  { id: 'pop-quiz', label: 'Pop Quiz' },
+  { id: 'points', label: 'Points' },
 ]
 
 interface AdminData {
@@ -126,8 +140,14 @@ function nameOf(data: AdminData, uid: string): string {
   return data.profiles[uid]?.username ?? 'Former player'
 }
 
-function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: string } & AdminProps) {
+function AdminPage({ selfUid, style, onStyleChange, open }: { selfUid: string } & AdminProps) {
   const [tab, setTab] = useState<AdminTab>('players')
+  // Opening a player, lobby or game page picks its tab, so the way back lands on the list it belongs to.
+  const [openKind, setOpenKind] = useState(open?.kind)
+  if (open?.kind !== openKind) {
+    setOpenKind(open?.kind)
+    if (open) setTab(SUB_PAGE_HOME[open.kind].tab)
+  }
   const [problem, setProblem] = useState('')
   const [data, setData] = useState<AdminData>({ profiles: {}, playtesters: {}, hosts: {}, admins: {}, emails: {}, scores: null, rooms: [] })
   const [loaded, setLoaded] = useState(false)
@@ -162,7 +182,7 @@ function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: strin
     }
   }
 
-  if (playerId) {
+  if (open) {
     return (
       <AdminFrame>
         <PlayerBadge />
@@ -173,10 +193,12 @@ function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: strin
           </p>
         )}
         {!loaded && !problem && <p className="admin-note">Loading...</p>}
-        {loaded && <PlayerPage key={playerId} uid={playerId} data={data} selfUid={selfUid} run={run} />}
+        {loaded && open.kind === 'player' && <PlayerPage key={open.id} uid={open.id} data={data} selfUid={selfUid} run={run} />}
+        {loaded && open.kind === 'lobby' && <LobbyPage lobbyId={open.id} data={data} run={run} />}
+        {loaded && open.kind === 'game' && <GamePage gameId={open.id} run={run} />}
         <MenuItems>
           <a href={href('admin')} data-testid="admin-back">
-            All players
+            {SUB_PAGE_HOME[open.kind].back}
           </a>
           <a href={href('home')} data-testid="menu-home">
             Home
@@ -199,10 +221,9 @@ function AdminPage({ selfUid, style, onStyleChange, playerId }: { selfUid: strin
       <TabPanel idPrefix="admin" id={tab}>
         {!loaded && !problem && <p className="admin-note">Loading...</p>}
         {loaded && tab === 'players' && <PlayersPanel data={data} selfUid={selfUid} run={run} />}
-        {loaded && tab === 'scores' && <ScoresPanel data={data} run={run} />}
-        {loaded && tab === 'games' && <GamesPanel data={data} run={run} />}
-        {loaded && tab === 'rooms' && <RoomsPanel data={data} run={run} />}
-        {loaded && tab === 'pop-quiz' && <PopQuizPanel run={run} />}
+        {loaded && tab === 'lobbies' && <LobbiesPanel data={data} run={run} />}
+        {loaded && tab === 'games' && <GamesPanel run={run} />}
+        {loaded && tab === 'points' && <PointsPanel data={data} run={run} />}
       </TabPanel>
       <details className="admin-fold">
         <summary id="admin-style-heading" data-testid="admin-style-toggle">
@@ -748,7 +769,8 @@ function PointsEditor({ uid, name, total, selfUid, run }: { uid: string; name: s
 
 // ---------- Scores ----------
 
-function ScoresPanel({ data, run }: { data: AdminData; run: Run }) {
+/** Seasons (everyone back to 0) and the log of every point change an admin has made. */
+function PointsPanel({ data, run }: { data: AdminData; run: Run }) {
   const changes = [...(data.scores?.adjustments ?? [])].sort((a, b) => b.at - a.at)
   const season = data.scores?.resets.everyone ?? 0
   return (
@@ -809,9 +831,26 @@ const PHASE_NAMES: Record<GamePhase, string> = {
   production: 'Production',
 }
 
+/** A game's on or off switch. */
+function GameSwitch({ id, title, on, run }: { id: string; title: string; on: boolean; run: Run }) {
+  return (
+    <button
+      type="button"
+      className="admin-switch"
+      aria-pressed={on}
+      aria-label={`${title}: ${on ? 'on, tap to turn off' : 'off, tap to turn on'}`}
+      data-testid={`admin-switch-${id}`}
+      onClick={() => void run(() => setGameOff(id, on), "The switch didn't change")}
+    >
+      {on ? 'On' : 'Off'}
+    </button>
+  )
+}
+
 /** One switch per game: off takes the game out of the picker, the vote, tonight's lobby, How to play and Solo play for everyone. */
 function GameSwitches({ run }: { run: Run }) {
   const off = useGamesOff()
+  const popQuiz = usePopQuizSwitch()
   const games = LINEUP.filter((game) => game.id !== POP_QUIZ)
   return (
     <section className="admin-section" aria-labelledby="admin-switches-heading">
@@ -823,7 +862,7 @@ function GameSwitches({ run }: { run: Run }) {
       </h2>
       <p className="admin-note">
         Off hides a game from the picker, the vote, tonight's lobby, How to play and Solo play for everyone. Nothing is deleted, and a game already running
-        carries on. Pop Quiz has its own tab.
+        carries on. A game's name opens its page. Pop Quiz is switched on its own page, where its quizzes are.
       </p>
       <div className="admin-scroll">
         <table className="admin-table" data-testid="admin-switches">
@@ -839,28 +878,24 @@ function GameSwitches({ run }: { run: Run }) {
             </tr>
           </thead>
           <tbody>
-            {games.map((game) => {
-              const on = !off.has(game.id)
-              return (
-                <tr key={game.id}>
-                  <td className="admin-table__num">{game.number}</td>
-                  <th scope="row">{game.title}</th>
-                  <td>{PHASE_NAMES[game.phase]}</td>
-                  <td>
-                    <button
-                      type="button"
-                      className="admin-switch"
-                      aria-pressed={on}
-                      aria-label={`${game.title}: ${on ? 'on, tap to turn off' : 'off, tap to turn on'}`}
-                      data-testid={`admin-switch-${game.id}`}
-                      onClick={() => void run(() => setGameOff(game.id, on), "The switch didn't change")}
-                    >
-                      {on ? 'On' : 'Off'}
-                    </button>
-                  </td>
-                </tr>
-              )
-            })}
+            {LINEUP.map((game) => (
+              <tr key={game.id}>
+                <td className="admin-table__num">{game.number}</td>
+                <th scope="row">
+                  <a className="admin-player__name" href={href('admin', 'game', game.id)} data-testid={`admin-open-game-${game.id}`}>
+                    {game.title}
+                  </a>
+                </th>
+                <td>{PHASE_NAMES[game.phase]}</td>
+                <td>
+                  {game.id === POP_QUIZ ? (
+                    <span data-testid="admin-pop-quiz-state">{popQuiz === null ? '' : popQuiz.on ? 'On (its page)' : 'Off (its page)'}</span>
+                  ) : (
+                    <GameSwitch id={game.id} title={game.title} on={!off.has(game.id)} run={run} />
+                  )}
+                </td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>
@@ -868,69 +903,93 @@ function GameSwitches({ run }: { run: Run }) {
   )
 }
 
-function GamesPanel({ data, run }: { data: AdminData; run: Run }) {
-  const games = [...(data.scores?.games ?? [])].sort((a, b) => b.at - a.at)
+/** Every game with its switch. A game's name opens its own page. */
+function GamesPanel({ run }: { run: Run }) {
+  return <GameSwitches run={run} />
+}
+
+/** One game's page: its phase, its switch, and whatever an admin controls for it. */
+function GamePage({ gameId, run }: { gameId: string; run: Run }) {
+  const off = useGamesOff()
+  const game = LINEUP.find((entry) => entry.id === gameId)
+  const back = (
+    <a className="admin-button admin-link" href={href('admin')} data-testid="admin-all-games">
+      <span aria-hidden="true">&lt;</span> All games
+    </a>
+  )
+  if (!game) {
+    return (
+      <>
+        <p className="admin-note" data-testid="admin-no-game">
+          There's no game with that id.
+        </p>
+        {back}
+      </>
+    )
+  }
+  const picks = howToPlayFor(game.id)?.words.hostPicks ?? []
+  const on = !off.has(game.id)
   return (
-    <>
-      <GameSwitches run={run} />
-      <h2 className="admin-heading">Saved games ({games.length})</h2>
-      <p className="admin-note">Newest first. Delete a bad or test game and it stops counting on the leaderboard.</p>
-      {games.length === 0 ? (
-        <p className="admin-note">No saved games yet.</p>
+    <div className="admin-player-page" data-testid={`admin-game-page-${game.id}`}>
+      {back}
+      <h2 className="admin-page__subtitle">
+        {game.number} {game.title}
+      </h2>
+      <p className="admin-note">Phase: {PHASE_NAMES[game.phase]}.</p>
+      {game.id === POP_QUIZ ? (
+        <PopQuizPanel run={run} />
       ) : (
-        <div className="admin-scroll">
-          <table className="admin-table" data-testid="admin-games">
-            <caption className="visually-hidden">Saved games, newest first</caption>
-            <thead>
-              <tr>
-                <th scope="col">When</th>
-                <th scope="col">Game</th>
-                <th scope="col">Room</th>
-                <th scope="col">Points, by place</th>
-                <th scope="col">
-                  <span className="visually-hidden">Delete</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {games.map((game) => (
-                <tr key={game.id} data-testid={`admin-game-${game.id}`}>
-                  <td className="admin-table__when">{dateText(game.at)}</td>
-                  <th scope="row">{gameTitle(game.game)}</th>
-                  <td>{game.room}</td>
-                  <td>
-                    {Object.entries(game.players)
-                      .sort(([, a], [, b]) => a.place - b.place)
-                      .map(([uid, result]) => `${nameOf(data, uid)} ${Math.round(result.points)}`)
-                      .join(', ')}
-                  </td>
-                  <td>
-                    <ConfirmButton
-                      label="Delete"
-                      confirmLabel="Tap again to delete"
-                      className="admin-button"
-                      testId={`admin-delete-${game.id}`}
-                      onConfirm={() => void run(() => deleteResult(game.id), "The game didn't delete")}
-                    />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <>
+          <section className="admin-section" aria-labelledby="admin-game-switch-heading">
+            <h3 className="admin-heading" id="admin-game-switch-heading">
+              In the lobby
+            </h3>
+            <p className="admin-note">Off hides it from the picker, the vote, tonight's lobby, How to play and Solo play for everyone. A game already running carries on.</p>
+            <GameSwitch id={game.id} title={game.title} on={on} run={run} />
+          </section>
+          <section className="admin-section" aria-labelledby="admin-game-settings-heading">
+            <h3 className="admin-heading" id="admin-game-settings-heading">
+              Settings
+            </h3>
+            {picks.length > 0 ? (
+              <>
+                <p className="admin-note">The host picks these in the room, each time:</p>
+                <ul className="admin-plain-list" data-testid="admin-game-picks">
+                  {picks.map((pick) => (
+                    <li key={pick}>{pick}</li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="admin-note">Nothing for the host to pick.</p>
+            )}
+            <p className="admin-note">There are no admin settings for this game yet.</p>
+          </section>
+        </>
       )}
-    </>
+    </div>
   )
 }
 
-// ---------- Rooms ----------
+// ---------- Lobbies ----------
 
-function RoomsPanel({ data, run }: { data: AdminData; run: Run }) {
+function timeText(at: number): string {
+  return new Date(at).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })
+}
+
+/** Players in a lobby, by anyone's entry in any of its games. */
+function lobbyPlayers(lobby: PastLobby): number {
+  return lobbyTotals(lobby).length
+}
+
+/** Rooms open now, then every past lobby that saved a game. A past lobby opens its own page. */
+function LobbiesPanel({ data, run }: { data: AdminData; run: Run }) {
+  const lobbies = pastLobbies(data.scores?.games ?? [])
   return (
     <>
+      <h2 className="admin-heading">Open now ({data.rooms.length})</h2>
       <p className="admin-note">
-        {data.rooms.length} open. Rooms stay open until someone closes them. Close a stuck or finished room; anyone still in it sees the room is gone, with a Back
-        button.
+        Rooms stay open until someone closes them. Close a stuck or finished room; anyone still in it sees the room is gone, with a Back button.
       </p>
       {data.rooms.length > 0 && (
         <div className="admin-scroll">
@@ -953,7 +1012,7 @@ function RoomsPanel({ data, run }: { data: AdminData; run: Run }) {
             <tbody>
               {data.rooms.map((room) => (
                 <tr key={room.code} data-testid={`admin-room-${room.code}`}>
-                  <th scope="row">{room.code}</th>
+                  <th scope="row" className="admin-table__code">{room.code}</th>
                   <td>{room.lobby ? `Tonight's lobby${room.game !== LOBBY ? `, playing ${gameTitle(room.game)}` : ''}` : gameTitle(room.game)}</td>
                   <td>{nameOf(data, room.host)}</td>
                   <td className="admin-table__num">{room.players.length}</td>
@@ -973,6 +1032,163 @@ function RoomsPanel({ data, run }: { data: AdminData; run: Run }) {
           </table>
         </div>
       )}
+      <h2 className="admin-heading">History ({lobbies.length})</h2>
+      <p className="admin-note">Every lobby that saved a game, newest first. Open one to see its games and who scored what.</p>
+      {lobbies.length === 0 ? (
+        <p className="admin-note">No saved games yet.</p>
+      ) : (
+        <div className="admin-scroll">
+          <table className="admin-table" data-testid="admin-lobbies">
+            <caption className="visually-hidden">Past lobbies, newest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Room</th>
+                <th scope="col" className="admin-table__num">
+                  Games
+                </th>
+                <th scope="col" className="admin-table__num">
+                  Players
+                </th>
+                <th scope="col">Most points</th>
+              </tr>
+            </thead>
+            <tbody>
+              {lobbies.map((lobby) => {
+                const [top] = lobbyTotals(lobby)
+                return (
+                  <tr key={lobby.id} data-testid={`admin-lobby-${lobby.id}`}>
+                    <th scope="row" className="admin-table__when">
+                      <a className="admin-player__name" href={href('admin', 'lobby', lobby.id)} data-testid={`admin-open-lobby-${lobby.id}`}>
+                        {dateText(lobby.startedAt)}
+                      </a>
+                    </th>
+                    <td>{lobby.room}</td>
+                    <td className="admin-table__num">{lobby.games.length}</td>
+                    <td className="admin-table__num">{lobbyPlayers(lobby)}</td>
+                    <td>{top ? `${nameOf(data, top.uid)} ${Math.round(top.points)}` : ''}</td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
     </>
+  )
+}
+
+/** One past lobby: who scored what across it, then each game with its places. A bad or test game is deleted here. */
+function LobbyPage({ lobbyId, data, run }: { lobbyId: string; data: AdminData; run: Run }) {
+  const lobby = pastLobbies(data.scores?.games ?? []).find((entry) => entry.id === lobbyId)
+  const back = (
+    <a className="admin-button admin-link" href={href('admin')} data-testid="admin-all-lobbies">
+      <span aria-hidden="true">&lt;</span> All lobbies
+    </a>
+  )
+  if (!lobby) {
+    return (
+      <>
+        <p className="admin-note" data-testid="admin-no-lobby">
+          There's no lobby with that id. Its games may have been deleted.
+        </p>
+        {back}
+      </>
+    )
+  }
+  const totals = lobbyTotals(lobby)
+  return (
+    <div className="admin-player-page" data-testid="admin-lobby-page">
+      {back}
+      <h2 className="admin-page__subtitle">
+        Room {lobby.room}, {dateText(lobby.startedAt)}
+      </h2>
+      <p className="admin-note" data-testid="admin-lobby-facts">
+        {lobby.games.length} {lobby.games.length === 1 ? 'game' : 'games'}, {totals.length} {totals.length === 1 ? 'player' : 'players'}
+        {lobby.games.length > 1 ? `, last game saved ${timeText(lobby.endedAt)}` : ''}.
+      </p>
+      <section className="admin-section" aria-labelledby="admin-lobby-totals-heading">
+        <h3 className="admin-heading" id="admin-lobby-totals-heading">
+          Points in this lobby
+        </h3>
+        <div className="admin-scroll">
+          <table className="admin-table" data-testid="admin-lobby-totals">
+            <caption className="visually-hidden">Each player's points in this lobby, most first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Player</th>
+                <th scope="col" className="admin-table__num">
+                  Games
+                </th>
+                <th scope="col" className="admin-table__num">
+                  Points
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {totals.map((row) => (
+                <tr key={row.uid}>
+                  <th scope="row">
+                    {data.profiles[row.uid] ? (
+                      <a className="admin-player__name" href={href('admin', 'player', row.uid)}>
+                        {nameOf(data, row.uid)}
+                      </a>
+                    ) : (
+                      nameOf(data, row.uid)
+                    )}
+                  </th>
+                  <td className="admin-table__num">{row.games}</td>
+                  <td className="admin-table__num">{Math.round(row.points)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      <section className="admin-section" aria-labelledby="admin-lobby-games-heading">
+        <h3 className="admin-heading" id="admin-lobby-games-heading">
+          Games
+        </h3>
+        <p className="admin-note">In the order played. Delete a bad or test game and it stops counting on the leaderboard.</p>
+        <div className="admin-scroll">
+          <table className="admin-table" data-testid="admin-games">
+            <caption className="visually-hidden">This lobby's games, in the order played</caption>
+            <thead>
+              <tr>
+                <th scope="col">When</th>
+                <th scope="col">Game</th>
+                <th scope="col">Points, by place</th>
+                <th scope="col">
+                  <span className="visually-hidden">Delete</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {lobby.games.map((game) => (
+                <tr key={game.id} data-testid={`admin-game-${game.id}`}>
+                  <td className="admin-table__when">{timeText(game.at)}</td>
+                  <th scope="row">{gameTitle(game.game)}</th>
+                  <td>
+                    {Object.entries(game.players)
+                      .sort(([, a], [, b]) => a.place - b.place)
+                      .map(([uid, result]) => `${nameOf(data, uid)} ${Math.round(result.points)}`)
+                      .join(', ')}
+                  </td>
+                  <td>
+                    <ConfirmButton
+                      label="Delete"
+                      confirmLabel="Tap again to delete"
+                      className="admin-button"
+                      testId={`admin-delete-${game.id}`}
+                      onConfirm={() => void run(() => deleteResult(game.id), "The game didn't delete")}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   )
 }
