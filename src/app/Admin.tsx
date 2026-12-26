@@ -1,4 +1,4 @@
-// ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), lobbies (open now, and the history of saved games), games (on or off) and points (seasons and point changes), then your style.
+// ABOUTME: The admin page (#/admin): tabs for players (who hosts, who playtests, admins, points), lobbies (open now, and the history of saved games), games (on or off), points (seasons and point changes), screens and logo drafts, then your style.
 // ABOUTME: A past lobby (#/admin/lobby/<id>) and a game (#/admin/game/<id>, where Pop Quiz keeps its quizzes) open their own pages too.
 // ABOUTME: A player's name opens their own page (#/admin/player/<uid>): their profile, points, access and sign-in email (with a link to email them), marked as an admin's edit of someone else.
 // ABOUTME: Plain and dense on purpose, with no lobby style: tables of information first. Shown only to admins; the database rules refuse these changes from anyone else.
@@ -42,6 +42,7 @@ import { Field, TextField } from '../ui/TextField'
 import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
+import { LogosPanel } from './AdminLogos'
 import { PopQuizPanel, PopQuizSwitchButton } from './AdminPopQuiz'
 import { howToPlayFor } from './howToPlayPages'
 import { useGamesOff, usePopQuizSwitch } from './useClosedGames'
@@ -103,13 +104,14 @@ export function Admin({ style, onStyleChange, open }: AdminProps) {
   return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} open={open} />
 }
 
-type AdminTab = 'players' | 'games' | 'lobbies' | 'points' | 'screens'
+type AdminTab = 'players' | 'games' | 'lobbies' | 'points' | 'screens' | 'logos'
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'players', label: 'Players' },
   { id: 'games', label: 'Games' },
   { id: 'lobbies', label: 'Lobbies' },
   { id: 'points', label: 'Points' },
   { id: 'screens', label: 'Screens' },
+  { id: 'logos', label: 'Logos' },
 ]
 
 interface AdminData {
@@ -234,6 +236,7 @@ function AdminPage({ selfUid, style, onStyleChange, open }: { selfUid: string } 
             </a>
           </>
         )}
+        {loaded && tab === 'logos' && <LogosPanel />}
       </TabPanel>
       <details className="admin-fold">
         <summary id="admin-style-heading" data-testid="admin-style-toggle">
