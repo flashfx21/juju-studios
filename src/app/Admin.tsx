@@ -8,6 +8,7 @@ import { standings } from '../engine/leaderboard'
 import { lobbyTotals, pastLobbies, type PastLobby } from '../engine/lobbyHistory'
 import {
   closeRoom,
+  closeRooms,
   deleteResult,
   mergePlayers,
   resetProfile,
@@ -102,12 +103,13 @@ export function Admin({ style, onStyleChange, open }: AdminProps) {
   return <AdminPage selfUid={me.player.uid} style={style} onStyleChange={onStyleChange} open={open} />
 }
 
-type AdminTab = 'players' | 'lobbies' | 'games' | 'points'
+type AdminTab = 'players' | 'games' | 'lobbies' | 'points' | 'screens'
 const TABS: { id: AdminTab; label: string }[] = [
   { id: 'players', label: 'Players' },
-  { id: 'lobbies', label: 'Lobbies' },
   { id: 'games', label: 'Games' },
+  { id: 'lobbies', label: 'Lobbies' },
   { id: 'points', label: 'Points' },
+  { id: 'screens', label: 'Screens' },
 ]
 
 interface AdminData {
@@ -224,6 +226,14 @@ function AdminPage({ selfUid, style, onStyleChange, open }: { selfUid: string } 
         {loaded && tab === 'lobbies' && <LobbiesPanel data={data} run={run} />}
         {loaded && tab === 'games' && <GamesPanel run={run} />}
         {loaded && tab === 'points' && <PointsPanel data={data} run={run} />}
+        {loaded && tab === 'screens' && (
+          <>
+            <p className="admin-note">Every game's phone and TV screens at made-up moments, in each lobby style.</p>
+            <a className="admin-button admin-button--main admin-link" href={href('screens')} data-testid="admin-screens">
+              Open Screens
+            </a>
+          </>
+        )}
       </TabPanel>
       <details className="admin-fold">
         <summary id="admin-style-heading" data-testid="admin-style-toggle">
@@ -234,9 +244,6 @@ function AdminPage({ selfUid, style, onStyleChange, open }: { selfUid: string } 
       <MenuItems>
         <a href={href('home')} data-testid="admin-back">
           Home
-        </a>
-        <a href={href('screens')} data-testid="admin-screens">
-          Screens
         </a>
       </MenuItems>
     </AdminFrame>
@@ -983,6 +990,15 @@ function LobbiesPanel({ data, run }: { data: AdminData; run: Run }) {
   const lobbies = pastLobbies(data.scores?.games ?? [])
   return (
     <>
+      {data.rooms.length > 0 && (
+        <ConfirmButton
+          label={`Close all open (${data.rooms.length})`}
+          confirmLabel={`Tap again to close all ${data.rooms.length}`}
+          className="admin-button"
+          testId="admin-close-all"
+          onConfirm={() => void run(() => closeRooms(data.rooms.map((room) => room.code)), "The rooms didn't close")}
+        />
+      )}
       <h2 className="admin-heading">Open now ({data.rooms.length})</h2>
       <p className="admin-note">
         Rooms stay open until someone closes them. Close a stuck or finished room; anyone still in it sees the room is gone, with a Back button.

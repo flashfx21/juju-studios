@@ -10,17 +10,9 @@ const VIEWS = [
   { id: 'player', name: 'As a player' },
 ]
 
-/** Looks for the home screen's menu buttons, to compare. */
-const MENUS = [
-  { id: '', name: 'Menu now' },
-  { id: 'a', name: 'Option A' },
-  { id: 'b', name: 'Option B' },
-]
-
-/** The address of the site inside the frame: the ordinary site, told whose view and which menu look to show. */
-function framed(view: string, menu: string, hash: string): string {
-  const query = [view === 'me' ? '' : `as-${view}`, menu === '' ? '' : `menu=${menu}`].filter(Boolean).join('&')
-  return `${window.location.pathname}${query ? '?' + query : ''}${hash}`
+/** The address of the site inside the frame: the ordinary site, told whose view to show. */
+function framed(view: string, hash: string): string {
+  return `${window.location.pathname}${view === 'me' ? '' : `?as-${view}`}${hash}`
 }
 
 /** The preview's own choices as they sit in its address. */
@@ -43,15 +35,13 @@ export function PhonePreview() {
   /** The site's own window inside the frame, once it has loaded. */
   const [inside, setInside] = useState<Window | null>(null)
   const [view, setView] = useState(() => chosen('view', VIEWS))
-  const [menu, setMenu] = useState(() => chosen('menu', MENUS))
-  /** Where the framed site opens: this address without ?phone. It changes only with the view or menu, so moving around inside never reloads the frame. */
-  const [start, setStart] = useState(() => framed(view, menu, window.location.hash))
+  /** Where the framed site opens: this address without ?phone. It changes only with the view, so moving around inside never reloads the frame. */
+  const [start, setStart] = useState(() => framed(view, window.location.hash))
 
-  function show(nextView: string, nextMenu: string) {
+  function show(nextView: string) {
     setView(nextView)
-    setMenu(nextMenu)
     setInside(null)
-    setStart(framed(nextView, nextMenu, page))
+    setStart(framed(nextView, page))
   }
 
   // The address bar follows the page inside the frame, so a reload or a copied link comes back to the same place.
@@ -59,12 +49,12 @@ export function PhonePreview() {
     if (!inside) return
     const follow = () => {
       setPage(inside.location.hash || '#/')
-      window.history.replaceState(null, '', `${window.location.pathname}?phone=${size.id}${view === 'me' ? '' : '&view=' + view}${menu === '' ? '' : '&menu=' + menu}${inside.location.hash}`)
+      window.history.replaceState(null, '', `${window.location.pathname}?phone=${size.id}${view === 'me' ? '' : '&view=' + view}${inside.location.hash}`)
     }
     follow()
     inside.addEventListener('hashchange', follow)
     return () => inside.removeEventListener('hashchange', follow)
-  }, [inside, size, view, menu])
+  }, [inside, size, view])
 
   return (
     <div className="phone-preview">
@@ -79,14 +69,7 @@ export function PhonePreview() {
         </div>
         <div className="phone-preview__sizes" role="group" aria-label="See the site as">
           {VIEWS.map((one) => (
-            <button key={one.id} type="button" aria-pressed={one.id === view} data-testid={`preview-as-${one.id}`} onClick={() => show(one.id, menu)}>
-              {one.name}
-            </button>
-          ))}
-        </div>
-        <div className="phone-preview__sizes" role="group" aria-label="Home menu look">
-          {MENUS.map((one) => (
-            <button key={one.id} type="button" aria-pressed={one.id === menu} data-testid={`preview-menu-${one.id || 'now'}`} onClick={() => show(view, one.id)}>
+            <button key={one.id} type="button" aria-pressed={one.id === view} data-testid={`preview-as-${one.id}`} onClick={() => show(one.id)}>
               {one.name}
             </button>
           ))}

@@ -263,7 +263,7 @@ export function HostOrJoinPhone() {
           Sign up
         </a>
       )}
-      <nav className="entry-phone__menu" aria-label="More" data-menu={MENU_LOOK}>
+      <nav className="entry-phone__menu" aria-label="More">
         {signedIn && <MenuButton to={href('profile')} testId="profile-link" label="My profile" />}
         <MenuButton to={href('leaderboard')} testId="leaderboard-link" label="Leaderboard" />
         <MenuButton to={href('how-to-play')} testId="how-to-play-link" label="How to play" />
@@ -274,9 +274,6 @@ export function HostOrJoinPhone() {
     </PhoneFrame>
   )
 }
-
-/** A menu look on trial, from ?menu=a or ?menu=b in the address (the phone preview sets it). Without it the menu looks as usual. */
-const MENU_LOOK = new URLSearchParams(window.location.search).get('menu') ?? undefined
 
 function MenuButton({ to, testId, label }: { to: string; testId: string; label: string }) {
   return (

@@ -189,7 +189,12 @@ export async function passHost(code: string, uid: string, to: string): Promise<v
 
 /** The host or an admin: closes the room for everyone, with its hidden game data. Phones in it see the room is gone. */
 export function closeRoom(code: string): Promise<void> {
-  return update(ref(firebaseBackend().database), { [`roomSecrets/${code}`]: null, [`rooms/${code}`]: null })
+  return closeRooms([code])
+}
+
+/** An admin: closes all of these rooms in one step. */
+export function closeRooms(codes: string[]): Promise<void> {
+  return update(ref(firebaseBackend().database), Object.fromEntries(codes.flatMap((code) => [[`roomSecrets/${code}`, null], [`rooms/${code}`, null]])))
 }
 
 /** Calls back with the room (null if it doesn't exist) and again on every change. Returns a stop function. */

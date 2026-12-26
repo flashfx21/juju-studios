@@ -571,20 +571,20 @@
   white-space: nowrap;
 }
 
-/* Everything else on the home screen: styled buttons, two to a row; an odd last one takes the full row. */
+/* Everything else on the home screen: a menu quieter and shorter than the two cards. Two to a row unless a style lays it out its own way; an odd last one takes the full row. */
 .entry-phone__menu {
-  flex: 2 1 auto;
+  flex: 0 0 auto;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  grid-auto-rows: 1fr;
   gap: 8px;
 }
 
 .entry-phone__menu-button.phone-button {
-  min-height: 54px;
+  min-height: 44px;
   padding: 4px 8px 0;
   font-size: 20px;
   text-align: center;
+  box-shadow: none;
 }
 
 .entry-phone__menu > :last-child:nth-child(odd) {
@@ -667,8 +667,13 @@
   color: var(--panel-color);
 }
 
+/* Boxes like the cards', dimmed: no glow, a muted outline. */
 :root[data-theme='arcade'] .entry-phone__menu-button.phone-button {
-  font-size: 11px;
+  color: var(--color-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 45%, transparent);
+  text-shadow: none;
+  min-height: 44px;
+  font-size: 10px;
   line-height: 1.5;
 }
 
@@ -752,31 +757,28 @@
   text-transform: uppercase;
 }
 
+/* Index-card tabs in a row, rounded on top, sitting on a rule. */
+:root[data-theme='rec-room'] .entry-phone__menu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 4px;
+  border-bottom: 3px solid var(--color-text-on-surface);
+}
+
 :root[data-theme='rec-room'] .entry-phone__menu-button.phone-button {
-  font-size: 18px;
-}
-
-/* ---------- Menu looks on trial (?menu=a or ?menu=b): quieter and shorter than the two cards ---------- */
-.entry-phone__menu[data-menu] {
-  flex: 0 0 auto;
-  grid-auto-rows: auto;
-}
-
-.entry-phone__menu[data-menu] .entry-phone__menu-button.phone-button {
+  flex: 1 1 auto;
   min-height: 44px;
-  box-shadow: none;
+  padding: 0 10px;
+  border-radius: 10px 10px 0 0;
+  background: var(--color-text-on-surface);
+  color: var(--color-surface);
+  font-size: 15px;
 }
 
-/* Game show A: dark buttons with a thin outline in the accent color. */
-:root[data-theme='game-show'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button {
-  background: transparent;
-  color: var(--color-accent);
-  box-shadow: inset 0 0 0 2px var(--color-accent);
-  font-size: 17px;
-}
-
-/* Game show B: a marquee strip, small pills edged with bulbs. */
-:root[data-theme='game-show'] .entry-phone__menu[data-menu='b'] {
+/* ---------- Phone: retro game show ---------- */
+/* The menu is a marquee strip: small pills edged with bulbs. */
+:root[data-theme='game-show'] .entry-phone__menu {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
@@ -786,74 +788,10 @@
   border-bottom: 4px dotted var(--color-accent);
 }
 
-:root[data-theme='game-show'] .entry-phone__menu[data-menu='b'] .entry-phone__menu-button.phone-button {
+:root[data-theme='game-show'] .entry-phone__menu-button.phone-button {
   flex: 0 1 auto;
   padding: 2px 14px 0;
   border-radius: 999px;
-  font-size: 15px;
-}
-
-/* Arcade A: a start-screen list, no boxes; the row in focus or under the finger gets the cursor. */
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='a'] {
-  grid-template-columns: 1fr;
-  gap: 0;
-}
-
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button {
-  justify-content: flex-start;
-  padding: 0 8px;
-  box-shadow: none;
-  color: var(--color-text);
-  font-size: 12px;
-}
-
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button::before {
-  content: '>';
-  width: 2ch;
-  color: var(--color-accent);
-  visibility: hidden;
-}
-
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button:is(:hover, :focus-visible, :active) {
-  color: var(--color-accent);
-}
-
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button:is(:hover, :focus-visible, :active)::before {
-  visibility: visible;
-}
-
-/* Arcade B: the same boxes, dimmed: no glow, a muted outline. */
-:root[data-theme='arcade'] .entry-phone__menu[data-menu='b'] .entry-phone__menu-button.phone-button {
-  color: var(--color-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 45%, transparent);
-  text-shadow: none;
-  font-size: 10px;
-}
-
-/* Rec room A: paper-colored buttons with a dark outline and square corners; the accent color stays on the cards. */
-:root[data-theme='rec-room'] .entry-phone__menu[data-menu='a'] .entry-phone__menu-button.phone-button {
-  border-radius: 0;
-  background: transparent;
-  color: var(--color-text-on-surface);
-  box-shadow: inset 0 0 0 2px var(--color-text-on-surface);
-  font-size: 17px;
-}
-
-/* Rec room B: index-card tabs in a row, rounded on top, sitting on a rule. */
-:root[data-theme='rec-room'] .entry-phone__menu[data-menu='b'] {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 6px 4px;
-  border-bottom: 3px solid var(--color-text-on-surface);
-}
-
-:root[data-theme='rec-room'] .entry-phone__menu[data-menu='b'] .entry-phone__menu-button.phone-button {
-  flex: 1 1 auto;
-  padding: 0 10px;
-  border-radius: 10px 10px 0 0;
-  background: var(--color-text-on-surface);
-  color: var(--color-surface);
   font-size: 15px;
 }
 

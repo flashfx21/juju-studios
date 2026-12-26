@@ -130,7 +130,7 @@ export function watchOpenRooms(onChange: (rooms: OpenRoom[]) => void, onError: (
   )
 }
 
-export { closeRoom } from './rooms'
+export { closeRoom, closeRooms } from './rooms'
 
 /** Admin only: deletes a bad or test game, so it stops counting on the leaderboard and in Stats. */
 export function deleteResult(id: string): Promise<void> {
