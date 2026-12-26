@@ -1,0 +1,85 @@
+/* ABOUTME: The phone-size preview's own plain look: a bar of sizes over a phone-sized frame, centered on a dark stage. */
+/* ABOUTME: Uses no lobby style tokens, so the preview's bar never looks like part of the site inside the frame. */
+
+.phone-preview {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: #1b1d22;
+  color: #f2f2f2;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+.phone-preview__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 16px;
+  background: #2a2d34;
+}
+
+.phone-preview__title {
+  margin: 0;
+  font-size: 15px;
+}
+
+.phone-preview__sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.phone-preview__sizes button {
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid #8d93a1;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.phone-preview__sizes button[aria-pressed='true'] {
+  border-color: #f2f2f2;
+  background: #f2f2f2;
+  color: #1b1d22;
+  font-weight: 700;
+}
+
+.phone-preview__dims {
+  opacity: 0.8;
+}
+
+.phone-preview__page {
+  margin: 0;
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.phone-preview__leave {
+  margin-left: auto;
+  color: inherit;
+}
+
+.phone-preview__sizes button:focus-visible,
+.phone-preview__leave:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+
+.phone-preview__stage {
+  flex: 1;
+  display: grid;
+  place-items: start center;
+  padding: 20px;
+  overflow: auto;
+}
+
+.phone-preview__frame {
+  flex: none;
+  border: 0;
+  background: #fff;
+  box-shadow: 0 0 0 2px #8d93a1, 0 12px 40px rgb(0 0 0 / 50%);
+}
