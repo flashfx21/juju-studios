@@ -16,6 +16,8 @@ A hidden target sits on a spectrum between two opposites. The clue giver gives a
 - Experiment: a dial on top of number entry, especially for touch screens
 - A locked-in guess can be unlocked with Change guess while the round is still open; the earlier guess counts unless a new one is locked in (Dec 13, from the Dec 11 game night)
 - Each word shows the number at its end of the dial (1, and 100 or 50), on the phone and the TV (Dec 13, same night)
+- The clue giver picks one of two cards, so a pair that doesn't suit the target can be passed over; nobody guesses until the card is up, the round's clock covers the pick and is 10 s longer (70, 100, 130 s), and a round that times out unpicked is scored on the first card (Dec 26, from the Dec 26 game night)
+- The number box is the main input: it sits right under the card with Lock in, and the dial is under it (Dec 26, same night: most people typed, and the box was below the fold on some phones)
 
 ## Open questions
 - Score each player by closeness, or average into one team guess?

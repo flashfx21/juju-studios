@@ -7,12 +7,18 @@ import { DEFAULT_SETTINGS, rules, type DialItInState } from './rules'
 import { dialItInRoundLabel, dialItInStatus } from './tvText'
 
 const ctx = () => ({ now: 0, random: seededRandom('3') })
-const start = (): DialItInState => rules.setup(['ana', 'bo', 'cy'], DEFAULT_SETTINGS, ctx())
+const dealt = (): DialItInState => rules.setup(['ana', 'bo', 'cy'], DEFAULT_SETTINGS, ctx())
+/** Round 1 with the clue giver's card picked, so guessing is open. */
+const start = (): DialItInState => rules.onInput(dealt(), 'ana', { type: 'choose', option: 0 }, ctx())
 
 describe('Dial It In TV words', () => {
   it('labels the round, and the end', () => {
     expect(dialItInRoundLabel(start())).toBe('Round 1 of 3')
     expect(dialItInRoundLabel({ ...start(), phase: 'over' })).toBe('Game over')
+  })
+
+  it('says the clue giver is picking a card until one is up', () => {
+    expect(dialItInStatus(publicState(dealt()))).toBe('The clue giver is picking a card')
   })
 
   it('counts the guessers who have locked in, from the masked room state', () => {

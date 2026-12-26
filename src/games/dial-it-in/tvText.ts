@@ -12,6 +12,7 @@ export function dialItInStatus(state: DialItInState): string {
   if (state.phase === 'over') return 'Game over'
   const round = currentRound(state)
   if (state.phase === 'guessing') {
+    if (round.card === null) return 'The clue giver is picking a card'
     const guessers = guessersFor(state, round)
     const lockedIn = guessers.filter((guesser) => isLockedIn(round, guesser)).length
     return `Guess on your phone · ${lockedIn} of ${guessers.length} locked in`

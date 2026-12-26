@@ -20,7 +20,13 @@ const SECONDS_LEFT = 24
 /** Seconds on the clock in the sample that is nearly out of time. */
 const LOW_SECONDS = 5
 
-const guess = (state: DialItInState, player: PlayerId, value: number) => rules.onInput(state, player, { type: 'guess', value }, sampleContext())
+/** The round with its card picked: the clue giver takes the first of the two when they haven't picked yet. */
+function picked(state: DialItInState): DialItInState {
+  const round = currentRound(state)
+  return state.phase === 'guessing' && round.card === null ? rules.onInput(state, round.clueGiver, { type: 'choose', option: 0 }, sampleContext()) : state
+}
+
+const guess = (state: DialItInState, player: PlayerId, value: number) => rules.onInput(picked(state), player, { type: 'guess', value }, sampleContext())
 const tick = (state: DialItInState) => rules.onTimer(state, sampleContext())
 
 /** A seeded guess at the round's target: every other player reads the clue sharply, the rest loosely. */
@@ -42,13 +48,16 @@ function playRound(state: DialItInState, random: () => number, skip?: PlayerId):
 function moments(range: DialRange) {
   const random = seededRandom(`dial-it-in-samples-${range}`)
   let state = rules.setup(PLAYERS, { range, turnsEach: 1 }, { now: 0, random })
-  // Round 1: Juju gives the clue, and two guessers are in.
+  // Round 1: Juju gives the clue. First the two cards to pick from, then two guessers are in.
+  const choosing = state
   let giving = state
   for (const player of PLAYERS.slice(1, 3)) giving = guess(giving, player, seededGuess(giving, player, random))
   const firstReveal = playRound(giving, random)
-  const secondReveal = playRound(tick(firstReveal), random)
+  // Round 2: KaliBear is still picking a card.
+  const waitingForCard = tick(firstReveal)
+  const secondReveal = playRound(waitingForCard, random)
   // Round 3: RubyRed gives the clue. Two guessers are in before Juju, then Juju and one more.
-  let guessing = tick(secondReveal)
+  let guessing = picked(tick(secondReveal))
   for (const player of PLAYERS.slice(3, 5)) guessing = guess(guessing, player, seededGuess(guessing, player, random))
   let locked = guess(guessing, SAMPLE_ME, seededGuess(guessing, SAMPLE_ME, random))
   locked = guess(locked, 'jmohawk', seededGuess(locked, 'jmohawk', random))
@@ -59,7 +68,7 @@ function moments(range: DialRange) {
   state = tick(missedReveal)
   while (state.roundIndex < state.rounds.length - 1) state = tick(playRound(state, random))
   const lastReveal = playRound(state, random)
-  return { giving, firstReveal, secondReveal, guessing, locked, reveal, missedReveal, lastReveal, final: tick(lastReveal) }
+  return { choosing, waitingForCard, giving, firstReveal, secondReveal, guessing, locked, reveal, missedReveal, lastReveal, final: tick(lastReveal) }
 }
 
 /** How many scoring steps from the target each guesser lands, round by round, in the game that ends in ties. */
@@ -100,6 +109,7 @@ function phone(start: DialItInState, secondsLeft: number): ComponentType {
         player={SAMPLE_ME}
         names={SAMPLE_NAMES}
         onGuess={(value) => setState((s) => guess(s, SAMPLE_ME, value))}
+        onChoose={(option) => setState((s) => rules.onInput(s, SAMPLE_ME, { type: 'choose', option }, sampleContext()))}
         onUnlock={() => setState((s) => rules.onInput(s, SAMPLE_ME, { type: 'unlock' }, sampleContext()))}
         guessingNote={
           <p className="diit-clock">
@@ -142,6 +152,8 @@ function sample(id: string, name: string, state: DialItInState, secondsLeft = SE
 }
 
 export const SAMPLES: ScreenSample[] = [
+  sample('choosing', 'Giving the clue: picking one of two cards (round 1 of 7)', full.choosing),
+  sample('waiting-for-card', 'Guessing, while the clue giver picks a card (round 2 of 7)', full.waitingForCard),
   sample('giving', 'Giving the clue (round 1 of 7), 2 of 6 locked in', full.giving),
   sample('reveal-first', 'Round result, round 1, Juju gave the clue', full.firstReveal),
   sample('guessing', 'Guessing, not locked in (round 3 of 7), 2 of 6 locked in', full.guessing),

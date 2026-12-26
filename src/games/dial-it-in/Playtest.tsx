@@ -36,6 +36,13 @@ function botsLockIn(state: DialItInState): DialItInState {
     )
 }
 
+/** A bot that gives the clue picks its first card straight away. */
+function botPicks(state: DialItInState): DialItInState {
+  if (state.phase !== 'guessing') return state
+  const round = currentRound(state)
+  return round.clueGiver !== YOU && round.card === null ? rules.onInput(state, round.clueGiver, { type: 'choose', option: 0 }, context()) : state
+}
+
 export function Playtest() {
   const [state, setState] = useState<DialItInState | null>(null)
   const round = state && state.phase !== 'over' ? currentRound(state) : null
@@ -48,8 +55,9 @@ export function Playtest() {
             state={state}
             player={YOU}
             names={NAMES}
-            clue={round && round.clueGiver !== YOU ? botClue(round.card, round.target, state!.range) : undefined}
+            clue={round?.card && round.clueGiver !== YOU ? botClue(round.card, round.target, state!.range) : undefined}
             onGuess={(value) => setState(rules.onInput(state, YOU, { type: 'guess', value }, context()))}
+            onChoose={(option) => setState(rules.onInput(state, YOU, { type: 'choose', option }, context()))}
             onUnlock={() => setState(rules.onInput(state, YOU, { type: 'unlock' }, context()))}
             summaryAction={
               <button type="button" className="phone-button" data-testid="dii-play-again" onClick={() => setState(null)}>
@@ -57,10 +65,10 @@ export function Playtest() {
               </button>
             }
           />
-          <DevBar state={state} onChange={setState} />
+          <DevBar state={state} onChange={(next) => setState(botPicks(next))} />
         </>
       ) : (
-        <Start onStart={(range) => setState(rules.setup(PLAYERS, { range }, context()))} />
+        <Start onStart={(range) => setState(botPicks(rules.setup(PLAYERS, { range }, context())))} />
       )}
     </PhoneFrame>
   )

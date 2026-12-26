@@ -10,10 +10,10 @@ export const howToPlay: HowToPlay = {
   ],
   steps: [
     'Each round, one player is the clue giver. Everyone takes a turn.',
-    'A card shows two opposites, like Cold and Hot, on a dial from 1 to 100.',
     'Only the clue giver sees the secret target number.',
+    'The clue giver gets two cards and picks one. A card shows two opposites, like Cold and Hot, on a dial from 1 to 100.',
     "The clue giver says a clue out loud that lands near the target. Not the number!",
-    'Everyone else turns the dial (or types a number) and locks in a guess. Change your mind while the clock is running? Tap Change guess; your first guess counts unless you lock in another.',
+    'Everyone else types a number (or turns the dial) and locks in a guess. Change your mind while the clock is running? Tap Change guess; your first guess counts unless you lock in another.',
     'Time runs out or everyone has guessed: the target is revealed and points go up.',
   ],
   scoring: [
@@ -27,5 +27,5 @@ export const howToPlay: HowToPlay = {
     'The 1 to 50 dial is easier: every guess is closer to the target.',
     'Two people can play as practice: you take turns giving the clue. Practice games are not saved to the leaderboard.',
   ],
-  hostPicks: ['Range: 1 to 100 or 1 to 50', 'Turns each: 1, 2 or 3', 'Pace: Quick, Normal or Relaxed (60 s, 90 s or 2 min to guess)'],
+  hostPicks: ['Range: 1 to 100 or 1 to 50', 'Turns each: 1, 2 or 3', 'Pace: Quick, Normal or Relaxed (70 s, 100 s or 130 s a round, picking the card included)'],
 }

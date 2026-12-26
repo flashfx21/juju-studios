@@ -43,8 +43,8 @@ import {
 } from './rules'
 import './Together.css'
 
-/** Seconds to guess at each pace before the round reveals anyway. */
-const PACE_SECONDS: Record<Pace, number> = { quick: 60, normal: 90, relaxed: 120 }
+/** Seconds a round lasts at each pace before it reveals anyway: the clue giver picks a card, then everyone guesses. */
+const PACE_SECONDS: Record<Pace, number> = { quick: 70, normal: 100, relaxed: 130 }
 const PACE_NAMES = paceLabels(PACE_SECONDS)
 const RANGE_NAMES = { 50: '1 to 50', 100: '1 to 100' }
 const TURN_NAMES: Record<TurnsEach, string> = { 1: '1', 2: '2', 3: '3' }
@@ -100,7 +100,7 @@ function DialWaitingRoom({ room, isHost }: RoomScreenProps) {
         const state = rules.setup(players, { ...settings, clueGivers, turnsEach }, { ...context(), recent: recentlyDealt(manifest.id) })
         rememberDealt(
           manifest.id,
-          state.rounds.map((round) => round.card.id),
+          state.rounds.flatMap((round) => round.options.map((card) => card.id)),
         )
         void publish(room, { state, pace }, Date.now() + PACE_SECONDS[pace] * 1000, true)
       }}
@@ -157,6 +157,7 @@ function Game({ room, self, isHost }: RoomScreenProps) {
         player={self.uid}
         names={names}
         onGuess={(value) => send({ type: 'guess', value })}
+        onChoose={(option) => send({ type: 'choose', option })}
         onUnlock={() => send({ type: 'unlock' })}
         guessingNote={
           secondsLeft !== null && (

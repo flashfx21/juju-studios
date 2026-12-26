@@ -11,8 +11,11 @@ function game(): DialItInState {
   return rules.setup(['ana', 'bo', 'bot-sharp-1'], { range: 100, clueGivers: ['ana', 'bo'], turnsEach: 2 }, ctx)
 }
 
+/** A guess once the round's card is up: the clue giver takes the first of the two when they haven't picked yet. */
 function guess(state: DialItInState, player: string, value: number): DialItInState {
-  return rules.onInput(state, player, { type: 'guess', value }, ctx)
+  const round = currentRound(state)
+  const picked = round.card === null ? rules.onInput(state, round.clueGiver, { type: 'choose', option: 0 }, ctx) : state
+  return rules.onInput(picked, player, { type: 'guess', value }, ctx)
 }
 
 describe('publicState', () => {

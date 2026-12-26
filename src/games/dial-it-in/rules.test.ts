@@ -32,8 +32,15 @@ function fixed(value: number): RulesContext {
 /** For calls that never draw a random number. */
 const CTX = seeded(1)
 
-function newGame(range: 50 | 100 = 100): DialItInState {
+/** A game as dealt: round 1 has its two cards and none in play yet. */
+function dealt(range: 50 | 100 = 100): DialItInState {
   return rules.setup(PLAYERS, { range }, seeded(42))
+}
+
+/** A game with round 1's card picked, so guessing is open. */
+function newGame(range: 50 | 100 = 100): DialItInState {
+  const state = dealt(range)
+  return rules.onInput(state, currentRound(state).clueGiver, { type: 'choose', option: 0 }, CTX)
 }
 
 /** Replaces each round's target so scores are predictable. */
@@ -41,8 +48,18 @@ function withTargets(state: DialItInState, targets: number[]): DialItInState {
   return { ...state, rounds: state.rounds.map((round, i) => ({ ...round, target: targets[i] })) }
 }
 
+function choose(state: DialItInState, option: number, playerId = currentRound(state).clueGiver): DialItInState {
+  return rules.onInput(state, playerId, { type: 'choose', option }, CTX)
+}
+
+/** The round with its card picked: the clue giver takes the first of the two when they haven't picked yet. */
+function picked(state: DialItInState): DialItInState {
+  return state.phase === 'guessing' && currentRound(state).card === null ? choose(state, 0) : state
+}
+
+/** A guess once the round's card is up. */
 function guess(state: DialItInState, playerId: string, value: number): DialItInState {
-  return rules.onInput(state, playerId, { type: 'guess', value }, CTX)
+  return rules.onInput(picked(state), playerId, { type: 'guess', value }, CTX)
 }
 
 describe('manifest', () => {
@@ -73,7 +90,7 @@ describe('setup', () => {
     const state = rules.setup(['ana', 'bot-1', 'bo'], { range: 100, clueGivers: ['ana', 'bo'], turnsEach: 2 }, seeded(7))
     expect(state.rounds.map((round) => round.clueGiver)).toEqual(['ana', 'bo', 'ana', 'bo'])
     expect(state.players).toEqual(['ana', 'bot-1', 'bo'])
-    const cards = state.rounds.map((round) => round.card.left + round.card.right)
+    const cards = state.rounds.flatMap((round) => round.options.map((card) => card.id))
     expect(new Set(cards).size).toBe(cards.length)
   })
 
@@ -99,8 +116,51 @@ describe('setup', () => {
       { range: 100 },
       seeded(7),
     )
-    const cardIds = state.rounds.map((round) => round.card.id)
-    expect(new Set(cardIds).size).toBe(10)
+    const cardIds = state.rounds.flatMap((round) => round.options.map((card) => card.id))
+    expect(new Set(cardIds).size).toBe(20)
+  })
+
+  it('still gives every round two different cards when the game needs more cards than the pack has', () => {
+    const state = rules.setup(
+      Array.from({ length: 10 }, (_, i) => `p${i}`),
+      { range: 100, turnsEach: 3 },
+      seeded(7),
+    )
+    expect(state.rounds).toHaveLength(30)
+    for (const round of state.rounds) expect(round.options[0].id).not.toBe(round.options[1].id)
+    expect(new Set(state.rounds.map((round) => round.options[0].id)).size).toBe(30)
+  })
+})
+
+describe('picking a card', () => {
+  it('starts every round with two cards and none in play', () => {
+    const state = dealt()
+    expect(currentRound(state).card).toBeNull()
+    expect(currentRound(state).options).toHaveLength(2)
+  })
+
+  it('lets only the clue giver pick, once, and only one of the two', () => {
+    const state = dealt()
+    const [first, second] = currentRound(state).options
+    expect(choose(state, 1, 'bo')).toBe(state)
+    expect(choose(state, 2)).toBe(state)
+    const chosen = choose(state, 1)
+    expect(currentRound(chosen).card).toEqual(second)
+    expect(choose(chosen, 0)).toBe(chosen)
+    expect(currentRound(choose(state, 0)).card).toEqual(first)
+  })
+
+  it('takes no guess until the card is picked', () => {
+    const state = dealt()
+    expect(rules.onInput(state, 'bo', { type: 'guess', value: 40 }, CTX)).toBe(state)
+    expect(currentRound(rules.onInput(choose(state, 0), 'bo', { type: 'guess', value: 40 }, CTX)).guesses).toEqual({ bo: 40 })
+  })
+
+  it('reveals on the first card when time runs out before the clue giver picks', () => {
+    const state = rules.onTimer(dealt(), CTX)
+    expect(state.phase).toBe('reveal')
+    expect(currentRound(state).card).toEqual(currentRound(state).options[0])
+    expect(currentRound(state).points).toEqual({ bo: 0, cy: 0 })
   })
 
   it.each([50, 100] as const)('keeps every target within 1 to %i', (range) => {

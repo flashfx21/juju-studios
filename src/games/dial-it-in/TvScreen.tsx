@@ -6,7 +6,7 @@ import { PlayerDot } from '../room/RoomPage'
 import type { PlayerLook } from '../room/usePlayerLooks'
 import type { PlayerId } from '../types'
 import { dialPosition, layoutMarks } from './dialMarks'
-import { BULLSEYE_POINTS, currentRound, guessersFor, isLockedIn, rules, totalScores, type DialItInState, type Round } from './rules'
+import { BULLSEYE_POINTS, cardInPlay, currentRound, guessersFor, isLockedIn, rules, totalScores, type DialItInState, type Round, type SpectrumCard } from './rules'
 import '../../ui/TvGame.css'
 import './TvScreen.css'
 
@@ -39,12 +39,12 @@ function useSteps(last: number): number {
 }
 
 /** The card's two opposites, each beside its end of the dial (1 and the range), with the target between them once it may be seen ("?" until then). */
-function Card({ round, range, target }: { round: Round; range: number; target: number | null }) {
+function Card({ card, range, target }: { card: SpectrumCard; range: number; target: number | null }) {
   return (
     <div className="dii-tv-card" data-testid="dii-tv-card">
       <span className="dii-tv-card__end">
         <span className="dii-tv-card__number">1</span>
-        <span data-testid="dii-tv-left">{round.card.left}</span>
+        <span data-testid="dii-tv-left">{card.left}</span>
       </span>
       <span className="dii-tv-target" data-shown={target !== null || undefined}>
         <span className="tv-label">Target</span>
@@ -53,7 +53,7 @@ function Card({ round, range, target }: { round: Round; range: number; target: n
         </span>
       </span>
       <span className="dii-tv-card__end dii-tv-card__end--right">
-        <span data-testid="dii-tv-right">{round.card.right}</span>
+        <span data-testid="dii-tv-right">{card.right}</span>
         <span className="dii-tv-card__number">{range}</span>
       </span>
     </div>
@@ -86,14 +86,22 @@ function Guessing({ state, looks, secondsLeft }: TvScreenProps) {
             <span className="dii-tv-giver__name">{looks[round.clueGiver]?.name}</span>
           </span>
         </div>
-        <Card round={round} range={state.range} target={null} />
-        <div className="dii-tv-dial" aria-hidden="true">
-          <span className="dii-tv-dial__track" />
-        </div>
-        <Scale range={state.range} />
-        <p className="dii-tv-note">
-          Where does the clue land? Guess 1 to {state.range} on your phone.
-        </p>
+        {round.card ? (
+          <>
+            <Card card={round.card} range={state.range} target={null} />
+            <div className="dii-tv-dial" aria-hidden="true">
+              <span className="dii-tv-dial__track" />
+            </div>
+            <Scale range={state.range} />
+            <p className="dii-tv-note">
+              Where does the clue land? Guess 1 to {state.range} on your phone.
+            </p>
+          </>
+        ) : (
+          <p className="dii-tv-note" data-testid="dii-tv-choosing">
+            {looks[round.clueGiver]?.name} is picking one of two cards. Guessing starts when the card is up.
+          </p>
+        )}
       </div>
       <div className="dii-tv-side">
         <div className="dii-tv-count">
@@ -208,7 +216,7 @@ function Reveal({ state, looks }: Pick<TvScreenProps, 'state' | 'looks'>) {
   return (
     <div className="dii-tv-split dii-tv-split--reveal" data-testid="dii-tv-reveal">
       <div className="dii-tv-main">
-        <Card round={round} range={state.range} target={targetShown ? round.target : null} />
+        <Card card={cardInPlay(round)} range={state.range} target={targetShown ? round.target : null} />
         <div className="dii-tv-dial dii-tv-dial--marked" style={zone}>
           <span className="dii-tv-dial__track" aria-hidden="true">
             {targetShown && <span className="dii-tv-dial__zone" />}

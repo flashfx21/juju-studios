@@ -55,7 +55,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
+  padding: 10px 14px;
   background: var(--color-secondary);
   color: var(--color-secondary-ink);
   box-shadow: var(--shadow-card);
@@ -66,8 +66,8 @@
   justify-content: space-between;
   gap: 16px;
   font-weight: 700;
-  font-size: 19px;
-  line-height: 1.2;
+  font-size: 17px;
+  line-height: 1.15;
 }
 
 .dii-spectrum__end {
@@ -145,6 +145,56 @@
   line-height: 1;
 }
 
+/* ---------- The clue giver's two cards ---------- */
+.dii-options {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Each card is a button in the spectrum card's colors, with an outline so it reads as something to tap. */
+.dii-option {
+  width: 100%;
+  min-height: 64px;
+  border: 3px solid var(--color-secondary-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.dii-option:focus-visible {
+  outline: 4px solid var(--focus-ring, currentColor);
+  outline-offset: 3px;
+}
+
+.dii-option__name {
+  font-family: var(--font-label);
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* A short phone has no room for a big target above two cards: the cards must both be on screen to pick between. */
+@media (max-height: 620px) {
+  .dii-phone[data-choosing] {
+    gap: 8px;
+  }
+
+  .dii-phone[data-choosing] .dii-target__value {
+    font-size: 40px;
+  }
+
+  .dii-phone[data-choosing] .dii-options {
+    gap: 8px;
+  }
+
+  .dii-phone[data-choosing] .dii-option {
+    min-height: 56px;
+    padding-block: 6px;
+    gap: 4px;
+  }
+}
+
 /* ---------- Guess entry ---------- */
 .dii-guess {
   display: flex;
@@ -157,7 +207,7 @@
   text-align: center;
 }
 
-/* The typed box and Lock in share a row, so Lock in sits right under the dial. */
+/* The typed box and Lock in share a row right under the card, above the dial, so they stay in view with the phone's number pad open. */
 .dii-guess__row {
   display: flex;
   align-items: flex-end;

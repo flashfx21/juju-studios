@@ -1,5 +1,5 @@
-// ABOUTME: Dial It In rules: each round a rotating clue giver sees a hidden target on a spectrum card,
-// ABOUTME: everyone else guesses a number privately and scores by closeness. Pure logic, no screens.
+// ABOUTME: Dial It In rules: each round a rotating clue giver sees a hidden target and picks one of two spectrum cards,
+// ABOUTME: then everyone else guesses a number privately and scores by closeness. Pure logic, no screens.
 
 import spectrumPack from '../../../packs/dial-it-in/spectrums.json'
 import { freshFirst } from '../../engine/recentlyDealt'
@@ -35,7 +35,10 @@ export const DEFAULT_SETTINGS: DialItInSettings = { range: 100 }
 
 export interface Round {
   clueGiver: PlayerId
-  card: SpectrumCard
+  /** The two cards the clue giver picks between, so a pair of opposites that doesn't suit the target can be passed over. */
+  options: readonly [SpectrumCard, SpectrumCard]
+  /** The card in play: null until the clue giver has picked one of the options. Nobody can guess before that. */
+  card: SpectrumCard | null
   /** Secret until the reveal. Only the clue giver's phone may show it during guessing. */
   target: number
   /** Guesses by player id. A guess holds once submitted, unless the guesser unlocks it to change it. */
@@ -46,7 +49,7 @@ export interface Round {
   points: Record<string, number>
 }
 
-/** guessing: guessers enter numbers. reveal: target and points on screen. over: every clue-giving turn is done. */
+/** guessing: the clue giver picks a card, then guessers enter numbers. reveal: target and points on screen. over: every clue-giving turn is done. */
 export type Phase = 'guessing' | 'reveal' | 'over'
 
 export interface DialItInState {
@@ -59,7 +62,7 @@ export interface DialItInState {
   phase: Phase
 }
 
-export type DialItInInput = { type: 'guess'; value: number } | { type: 'unlock' }
+export type DialItInInput = { type: 'guess'; value: number } | { type: 'unlock' } | { type: 'choose'; option: number }
 
 export const BULLSEYE_POINTS = 10
 
@@ -76,6 +79,11 @@ export function closenessPoints(guess: number, target: number, range: DialRange)
 
 export function currentRound(state: DialItInState): Round {
   return state.rounds[state.roundIndex]
+}
+
+/** The card a round is played on: the clue giver's pick, or the first option when the round ended before they picked. */
+export function cardInPlay(round: Round): SpectrumCard {
+  return round.card ?? round.options[0]
 }
 
 /** Whether this guesser has a guess in and isn't changing it. */
@@ -111,7 +119,7 @@ function revealRound(state: DialItInState): DialItInState {
     const guess = round.guesses[guesser]
     points[guesser] = guess === undefined ? 0 : closenessPoints(guess, round.target, state.range)
   }
-  const rounds = state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, points } : r))
+  const rounds = state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, card: cardInPlay(r), points } : r))
   return { ...state, rounds, phase: 'reveal' }
 }
 
@@ -134,9 +142,15 @@ export const rules: GameRules<DialItInState, DialItInSettings, DialItInInput> = 
       throw new Error(`The spectrum pack has only ${SPECTRUM_CARDS.length} cards for ${order.length} rounds.`)
     }
     const cards = freshFirst(SPECTRUM_CARDS, (card) => card.id, ctx.recent ?? [], ctx.random)
-    const rounds = order.map((player, i) => ({
+    // Each round's second option comes from the cards after everyone's first, going round the pack again in a long game.
+    const second = (i: number) => {
+      const index = (order.length + i) % cards.length
+      return cards[index === i ? (i + 1) % cards.length : index]
+    }
+    const rounds = order.map((player, i): Round => ({
       clueGiver: player,
-      card: cards[i],
+      options: [cards[i], second(i)],
+      card: null,
       target: 1 + Math.floor(ctx.random() * settings.range),
       guesses: {},
       changing: [],
@@ -146,18 +160,23 @@ export const rules: GameRules<DialItInState, DialItInSettings, DialItInInput> = 
   },
 
   /**
-   * guess: an in-range guess from a guesser who isn't locked in. unlock: while the round is still open, a locked-in guesser
-   * may change their guess; the earlier one counts if time runs out first. The round reveals once every guesser is locked in.
+   * choose: the clue giver picks one of the round's two cards, once. guess: an in-range guess from a guesser who isn't
+   * locked in, once the card is picked. unlock: while the round is still open, a locked-in guesser may change their guess;
+   * the earlier one counts if time runs out first. The round reveals once every guesser is locked in.
    */
   onInput(state, player, input) {
     if (state.phase !== 'guessing') return state
     const round = currentRound(state)
-    const guessers = guessersFor(state, round)
-    if (!guessers.includes(player)) return state
     const withRound = (change: Partial<Round>): DialItInState => ({
       ...state,
       rounds: state.rounds.map((r, i) => (i === state.roundIndex ? { ...r, ...change } : r)),
     })
+    if (input.type === 'choose') {
+      const picked = input.option === 0 || input.option === 1 ? round.options[input.option] : undefined
+      return player === round.clueGiver && round.card === null && picked ? withRound({ card: picked }) : state
+    }
+    const guessers = guessersFor(state, round)
+    if (!guessers.includes(player) || round.card === null) return state
 
     if (input.type === 'unlock') {
       return isLockedIn(round, player) ? withRound({ changing: [...round.changing, player] }) : state
@@ -173,7 +192,7 @@ export const rules: GameRules<DialItInState, DialItInSettings, DialItInInput> = 
     return everyoneLockedIn ? revealRound(updated) : updated
   },
 
-  /** Guessing time up: reveal. Reveal time up: next clue giver, or the game ends. */
+  /** Guessing time up: reveal (on the first card if the clue giver never picked). Reveal time up: next clue giver, or the game ends. */
   onTimer(state) {
     if (state.phase === 'guessing') return revealRound(state)
     if (state.phase === 'reveal') return startNextRound(state)

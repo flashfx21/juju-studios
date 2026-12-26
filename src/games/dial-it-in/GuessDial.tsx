@@ -161,7 +161,7 @@ export function GuessDial({ value, range, label, onChange }: GuessDialProps) {
         <span className="dii-dial__mark" aria-hidden="true" />
       </div>
       <p className="dii-dial__hint" aria-hidden="true">
-        Turn clockwise to go up, counterclockwise to go down. It stops at both ends.
+        Or turn the dial: clockwise goes up, counterclockwise goes down.
       </p>
     </div>
   )
