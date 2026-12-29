@@ -233,7 +233,7 @@ function placesBy(players: readonly PlayerId[], keys: ((player: PlayerId) => num
 export const rules: GameRules<PinDropState, PinDropSettings, PinDropInput> = {
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Pin Drop needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const rounds = dealPhotos(settings.rounds, ctx.random, ctx.recent ?? []).map((photo) => ({
       photo,

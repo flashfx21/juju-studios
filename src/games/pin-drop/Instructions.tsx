@@ -3,7 +3,8 @@
 import type { Room } from '../../engine/net/rooms'
 import { TvInstructions } from '../room/TvInstructions'
 import { howToPlay } from './howToPlay'
+import { manifest } from './manifest'
 
 export function Instructions({ room }: { room: Room }) {
-  return <TvInstructions room={room} title="Pin Drop" steps={howToPlay.steps.slice(0, 5)} scoring="The closest pin scores the most each round. No pin, no points." />
+  return <TvInstructions room={room} title={manifest.title} steps={howToPlay.steps.slice(0, 5)} scoring="The closest pin scores the most each round. No pin, no points." />
 }

@@ -17,6 +17,7 @@ import { TvScreen } from './TvScreen'
 import { chainwordChainLabel, chainwordStatus } from './tvText'
 import './Playtest.css'
 import './Together.css'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** 3 words of 5 letters. The code fixes the chain, so the samples are the same on every load. */
@@ -224,7 +225,7 @@ function tv({ mine, now, others }: Moment): ComponentType {
     const shared = { ...others, [SAMPLE_ME]: progressOf(mine, SAMPLE_ME) }
     const over = gameOver(PLAY, shared, now)
     return (
-      <TvFrame title="Chainword" aside={chainwordChainLabel(PLAY, over)} status={chainwordStatus(PLAY, shared, now)}>
+      <TvFrame title={manifest.title} aside={chainwordChainLabel(PLAY, over)} status={chainwordStatus(PLAY, shared, now)}>
         <TvScreen play={PLAY} shared={shared} looks={looks} secondsLeft={over ? null : secondsLeftAt(now)} over={over} />
       </TvFrame>
     )

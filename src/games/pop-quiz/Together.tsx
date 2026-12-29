@@ -68,7 +68,7 @@ export function Together() {
   // A phone with no room to go back to has nothing to show while the game is switched off.
   if (!open && rememberedRoom(manifest.id) === '') {
     return (
-      <PhoneFrame label="Pop Quiz" cardTag="Solo play">
+      <PhoneFrame label={manifest.title} cardTag="Solo play">
         {settings !== null && <ClassNotInSession />}
       </PhoneFrame>
     )
@@ -76,7 +76,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="Pop Quiz"
+      gameName={manifest.title}
       Title={PopQuizTitle}
       intro="Everyone but the host takes the quiz on their own phone, then the host shows the answers. Start a room and read out the code."
       hostPlays={false}
@@ -165,9 +165,9 @@ function PopQuizWaitingRoom({ room, isHost, active }: RoomScreenProps & { active
   }
 
   let blocked: string | undefined
-  if (!isAdmin) blocked = 'Pop Quiz needs an admin as the host, because the host holds the answers.'
+  if (!isAdmin) blocked = `${manifest.title} needs an admin as the host, because the host holds the answers.`
   else if (playerCount > manifest.players.max)
-    blocked = `Pop Quiz takes up to ${manifest.players.max} players, not counting you. ${playerCount} are in the room.`
+    blocked = `${manifest.title} takes up to ${manifest.players.max} players, not counting you. ${playerCount} are in the room.`
 
   return (
     <WaitingRoom

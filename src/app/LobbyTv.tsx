@@ -1,7 +1,7 @@
 // ABOUTME: Tonight's lobby on the TV: where to join and the room code, who's in, the night's game count, and the vote
 // ABOUTME: as it comes in from the phones; after the last game, the night's totals. Display only: phones vote and start games.
 import { LOBBY, playerIds, sessionGames, sessionOver, sessionTotals, type Room } from '../engine/net/rooms'
-import { LINEUP } from '../games/lineup'
+import { gameTitle } from '../games/lineup'
 import { PlayerDot } from '../games/room/RoomPage'
 import { TvFrame } from '../games/room/TvFrame'
 import { usePlayerLooks } from '../games/room/usePlayerLooks'
@@ -50,7 +50,7 @@ export function LobbyTv({ room }: { room: Room }) {
     room.votes,
     games.map((game) => game.id),
   )
-  const titleOf = (id: string) => LINEUP.find((game) => game.id === id)?.title ?? id
+  const titleOf = (id: string) => gameTitle(id)
   const planned = room.session.planned
   const played = Object.keys(room.session.games).length
   const ids = playerIds(room)

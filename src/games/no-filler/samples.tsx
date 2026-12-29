@@ -12,6 +12,7 @@ import { privateView, publicState, stateForPhone } from './roomViews'
 import { DEFAULT_SETTINGS, rules, votersFor, type Difficulty, type NoFillerState, type Phase, type Vote } from './rules'
 import { TvScreen } from './TvScreen'
 import { noFillerStatus } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** Deals the turn order KaliBear, Angie, Juju, GeeGee, Sadrique, JMohawk, RubyRed. The turns below are written for it. */
@@ -181,7 +182,7 @@ function tv(start: NoFillerState, seconds: number | null): ComponentType {
     const looks = useSampleLooks()
     const state = publicState(start)
     return (
-      <TvFrame title="No Filler" aside={stageLabel(state)} status={noFillerStatus(state)}>
+      <TvFrame title={manifest.title} aside={stageLabel(state)} status={noFillerStatus(state)}>
         <TvScreen state={state} looks={looks} secondsLeft={seconds} />
       </TvFrame>
     )

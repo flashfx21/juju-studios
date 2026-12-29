@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import practiceQuiz from '../../packs/pop-quiz/sample.json'
 import { deleteQuiz, saveQuiz, setPopQuizSwitch, watchQuizzes } from '../engine/net/popQuiz'
 import { checkQuiz, type QuizCheck } from '../games/pop-quiz/checkQuiz'
+import { manifest } from '../games/pop-quiz/manifest'
 import { ConfirmButton } from '../ui/ConfirmButton'
 import { usePopQuizSwitch } from './useClosedGames'
 
@@ -39,7 +40,7 @@ export function PopQuizSwitchButton({ run }: { run: Run }) {
       className="admin-switch"
       aria-pressed={on}
       aria-disabled={stuck ? true : undefined}
-      aria-label={`Pop Quiz: ${on ? 'on, tap to turn off' : stuck ? 'off, make a quiz active first' : 'off, tap to turn on'}`}
+      aria-label={`${manifest.title}: ${on ? 'on, tap to turn off' : stuck ? 'off, make a quiz active first' : 'off, tap to turn on'}`}
       data-testid="pq-switch"
       onClick={() => {
         if (stuck) return
@@ -81,7 +82,7 @@ export function PopQuizPanel({ run }: { run: Run }) {
           Quizzes
         </h2>
         <p className="cue-card__text" role="status" data-testid="pq-switch-status">
-          {noneActive ? 'Make a quiz active to turn Pop Quiz on.' : activeTitles.length > 1 ? 'The host picks one of the active quizzes in the room.' : ''}
+          {noneActive ? `Make a quiz active to turn ${manifest.title} on.` : activeTitles.length > 1 ? 'The host picks one of the active quizzes in the room.' : ''}
         </p>
         <ul className="admin-list" aria-label="Quizzes" data-testid="pq-saved">
           {ids.map((id) => {

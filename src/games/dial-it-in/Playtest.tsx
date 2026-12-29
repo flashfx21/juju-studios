@@ -15,6 +15,7 @@ import {
 } from './rules'
 import '../../ui/PhoneForm.css'
 import './Playtest.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const PLAYERS: PlayerId[] = [YOU, 'bot-a', 'bot-b']
@@ -48,7 +49,7 @@ export function Playtest() {
   const round = state && state.phase !== 'over' ? currentRound(state) : null
 
   return (
-    <PhoneFrame label="Dial It In playtest" cardTag="Playtest">
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest">
       {state ? (
         <>
           <PhoneScreen

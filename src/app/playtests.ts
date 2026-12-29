@@ -2,6 +2,7 @@
 // ABOUTME: Each page loads only when opened, so its code and word lists stay out of the main download.
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react'
 import { rememberRoom } from '../engine/rememberedRoom'
+import { gameTitle } from '../games/lineup'
 
 export interface PlaytestEntry {
   title: string
@@ -12,88 +13,88 @@ export interface PlaytestEntry {
 
 export const PLAYTESTS: Record<string, PlaytestEntry> = {
   chainword: {
-    title: 'Chainword',
+    title: gameTitle('chainword'),
     Page: lazy(() => import('../games/chainword/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'chainword-together': {
-    title: 'Chainword with others (two or more phones)',
+    title: `${gameTitle('chainword')} with others (two or more phones)`,
     Page: lazy(() => import('../games/chainword/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('chainword', ''),
   },
   'dial-it-in': {
-    title: 'Dial It In',
+    title: gameTitle('dial-it-in'),
     Page: lazy(() => import('../games/dial-it-in/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'dial-it-in-together': {
-    title: 'Dial It In with others (two or more phones)',
+    title: `${gameTitle('dial-it-in')} with others (two or more phones)`,
     Page: lazy(() => import('../games/dial-it-in/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('dial-it-in', ''),
   },
   'dont-jinx-it-together': {
-    title: "Don't Jinx It with others (three or more phones)",
+    title: `${gameTitle('dont-jinx-it')} with others (three or more phones)`,
     Page: lazy(() => import('../games/dont-jinx-it/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('dont-jinx-it', ''),
   },
   'dont-jinx-it': {
-    title: "Don't Jinx It",
+    title: gameTitle('dont-jinx-it'),
     Page: lazy(() => import('../games/dont-jinx-it/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'pin-drop': {
-    title: 'Pin Drop',
+    title: gameTitle('pin-drop'),
     Page: lazy(() => import('../games/pin-drop/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'pin-drop-together': {
-    title: 'Pin Drop with others (two or more phones)',
+    title: `${gameTitle('pin-drop')} with others (two or more phones)`,
     Page: lazy(() => import('../games/pin-drop/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('pin-drop', ''),
   },
   'zero-in': {
-    title: 'Zero In',
+    title: gameTitle('zero-in'),
     Page: lazy(() => import('../games/zero-in/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'zero-in-together': {
-    title: 'Zero In with others (two or more phones)',
+    title: `${gameTitle('zero-in')} with others (two or more phones)`,
     Page: lazy(() => import('../games/zero-in/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('zero-in', ''),
   },
   dibs: {
-    title: 'Dibs',
+    title: gameTitle('dibs'),
     Page: lazy(() => import('../games/dibs/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'dibs-together': {
-    title: 'Dibs with others (two or more phones)',
+    title: `${gameTitle('dibs')} with others (two or more phones)`,
     Page: lazy(() => import('../games/dibs/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('dibs', ''),
   },
   'no-filler': {
-    title: 'No Filler',
+    title: gameTitle('no-filler'),
     Page: lazy(() => import('../games/no-filler/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'no-filler-together': {
-    title: 'No Filler with others (three or more phones)',
+    title: `${gameTitle('no-filler')} with others (three or more phones)`,
     Page: lazy(() => import('../games/no-filler/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('no-filler', ''),
   },
   'sketch-showdown-together': {
-    title: 'Sketch Showdown with others (two teams of phones)',
+    title: `${gameTitle('sketch-showdown')} with others (two teams of phones)`,
     Page: lazy(() => import('../games/sketch-showdown/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('sketch-showdown', ''),
   },
   'sketch-showdown': {
-    title: 'Sketch Showdown',
+    title: gameTitle('sketch-showdown'),
     Page: lazy(() => import('../games/sketch-showdown/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'pop-quiz': {
-    title: 'Pop Quiz (practice quiz, with bots)',
+    title: `${gameTitle('pop-quiz')} (practice quiz, with bots)`,
     Page: lazy(() => import('../games/pop-quiz/Playtest').then((module) => ({ default: module.Playtest }))),
   },
   'pop-quiz-together': {
-    title: 'Pop Quiz (two or more phones and a host)',
+    title: `${gameTitle('pop-quiz')} (two or more phones and a host)`,
     Page: lazy(() => import('../games/pop-quiz/Together').then((module) => ({ default: module.Together }))),
     onExit: () => rememberRoom('pop-quiz', ''),
   },
   'fleet-hunt': {
-    title: 'Fleet Hunt',
+    title: gameTitle('fleet-hunt'),
     Page: lazy(() => import('../games/fleet-hunt/Playtest').then((module) => ({ default: module.Playtest }))),
   },
 }

@@ -68,7 +68,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="Pin Drop"
+      gameName={manifest.title}
       Title={PinDropTitle}
       intro="Play on two or more phones, no TV. One person starts a room and reads out the code; everyone else joins with it."
     >

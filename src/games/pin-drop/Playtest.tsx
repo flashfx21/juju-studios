@@ -19,6 +19,7 @@ import '../../ui/PlaytestDev.css'
 import { botGuess } from './bots'
 import { OptionRow } from '../../ui/OptionRow'
 import { RoundPhoto } from './Pieces'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const PLAYERS: PlayerId[] = [YOU, 'bot-a', 'bot-b']
@@ -50,7 +51,7 @@ export function Playtest() {
 
   if (!state) {
     return (
-      <PhoneFrame label="Pin Drop playtest" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest">
         <Start onStart={(settings) => setState(rules.setup(PLAYERS, settings, context()))} />
       </PhoneFrame>
     )
@@ -59,7 +60,7 @@ export function Playtest() {
   const apply = (change: (current: PinDropState) => PinDropState) => setState((current) => current && change(current))
 
   return (
-    <PhoneFrame label="Pin Drop playtest" cardTag="Playtest" fit>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit>
       <PhoneScreen
         state={state}
         player={YOU}

@@ -13,8 +13,9 @@ import { TEAM_LOOKS } from './teams'
 import { TvScreen } from './TvScreen'
 import { sketchRoundLabel, sketchStatus } from './tvText'
 import './TvScreen.css'
+import { manifest } from './manifest'
 
-const TITLE = 'Sketch Showdown'
+const TITLE = manifest.title
 
 export function TvGame({ room }: { room: Room }) {
   const shared = room.play ? (JSON.parse(room.play.state) as { teams: [PlayerId[], PlayerId[]] }) : null

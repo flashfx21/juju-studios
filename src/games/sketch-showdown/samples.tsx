@@ -34,6 +34,7 @@ import {
 import { TEAM_LOOKS } from './teams'
 import { TvScreen } from './TvScreen'
 import { sketchRoundLabel, sketchStatus } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** Pencils get the shown player and the next three; Crayons the last three. */
@@ -227,7 +228,7 @@ function tv(start: Moment, options: SampleOptions): ComponentType {
     const looks = useSampleLooks()
     const view = tvView(start.state)
     return (
-      <TvFrame title="Sketch Showdown" aside={sketchRoundLabel(view)} status={sketchStatus(view)}>
+      <TvFrame title={manifest.title} aside={sketchRoundLabel(view)} status={sketchStatus(view)}>
         <TvScreen view={view} looks={looks} secondsLeft={options.secondsLeft ?? SECONDS[view.phase]} />
       </TvFrame>
     )
@@ -280,7 +281,7 @@ function rosterSample(id: string, name: string, isHost: boolean): ScreenSample {
     },
     Tv: function Tv() {
       const looks = useSampleLooks()
-      return <TvTeamRoster title="Sketch Showdown" teamLooks={TEAM_LOOKS} roster={TEAMS} looks={looks} />
+      return <TvTeamRoster title={manifest.title} teamLooks={TEAM_LOOKS} roster={TEAMS} looks={looks} />
     },
   }
 }

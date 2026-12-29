@@ -9,6 +9,7 @@ import { currentRound, finalIsNext, roundOrder, rules, totals, type Question, ty
 import { HIDDEN_GUESS } from './roomViews'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   state: ZeroInState
@@ -39,9 +40,9 @@ export function ZeroInTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Zero In
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Zero In</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

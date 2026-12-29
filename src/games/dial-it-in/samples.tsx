@@ -13,6 +13,7 @@ import { currentRound, guessersFor, rules, type DialItInState, type DialRange } 
 import { TvScreen } from './TvScreen'
 import { dialItInRoundLabel, dialItInStatus } from './tvText'
 import './Together.css'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** Seconds on the clock in the guessing samples. */
@@ -136,7 +137,7 @@ function tv(start: DialItInState, secondsLeft: number): ComponentType {
     const looks = useSampleLooks()
     const state = publicState(start)
     return (
-      <TvFrame title="Dial It In" aside={dialItInRoundLabel(state)} status={dialItInStatus(state)}>
+      <TvFrame title={manifest.title} aside={dialItInRoundLabel(state)} status={dialItInStatus(state)}>
         <TvScreen state={state} looks={looks} secondsLeft={state.phase === 'guessing' ? secondsLeft : null} />
       </TvFrame>
     )

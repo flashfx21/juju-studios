@@ -5,6 +5,7 @@ import type { FinishingOrder, PlayerId, RulesContext } from '../types'
 import { botAction, botPlacement, type BotKind } from './bots'
 import { PACE_SECONDS } from './paceSeconds'
 import { afloat, DEFAULT_SETTINGS, lastPossibleRound, MAX_SHRINKS, PLACEMENT_SECONDS, playerView, rules } from './rules'
+import { manifest } from './manifest'
 
 export interface GameResult {
   rounds: number
@@ -135,7 +136,7 @@ function tableName(bots: readonly BotKind[]): string {
 export function simReport(games: number, seed: string): string {
   const percent = (share: number) => `${(share * 100).toFixed(1)}%`
   const lines = [
-    `Fleet Hunt simulator: ${games} games per table, seed "${seed}", Frigate only.`,
+    `${manifest.title} simulator: ${games} games per table, seed "${seed}", Frigate only.`,
     `Minutes are at Normal pace: ${PLACEMENT_SECONDS} s to place, then ${PACE_SECONDS.normal} s a round plus ${SUMMARY_SECONDS} s for the summary. Target: 5 to 8 minutes.`,
     `Win rates are per seat; an even table gives 1 / players. No game may pass round ${lastPossibleRound()}.`,
   ]

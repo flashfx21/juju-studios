@@ -161,7 +161,7 @@ src/
   ui/             shared pieces: TvStage (scaled TV frame), TvHeader, PhoneFrame, GameTile, form fields
     themes/       design tokens and the list of lobby styles
   games/
-    lineup.ts     the games shown in the picker, with lineup number, phase and status
+    lineup.ts     the games shown in the picker, with lineup number and phase; a built game's title, tag, pitch and status come from its manifest
     _template/    starting point for a new game
     types.ts      draft cartridge contract: manifest and rules shapes
     no-filler/    one folder per game

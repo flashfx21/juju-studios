@@ -27,6 +27,7 @@ import {
 import { TvScreen } from './TvScreen'
 import '../../ui/PhoneForm.css'
 import './Playtest.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 
@@ -134,7 +135,7 @@ export function Playtest() {
 
   if (!play && screen === 'tv') {
     return (
-      <main className="dji-desk" aria-label="Don't Jinx It playtest">
+      <main className="dji-desk" aria-label={`${manifest.title} playtest`}>
         <TvPreview>
           <HostInstructions
             playerCount={playerCount}
@@ -175,7 +176,7 @@ export function Playtest() {
 
   if (!play) {
     return (
-      <PhoneFrame label="Don't Jinx It playtest" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest">
         <Start onStart={(count) => start(count, DEFAULT_SETTINGS)} />
       </PhoneFrame>
     )
@@ -210,7 +211,7 @@ export function Playtest() {
 
   if (screen === 'tv') {
     return (
-      <main className="dji-desk" aria-label="Don't Jinx It playtest">
+      <main className="dji-desk" aria-label={`${manifest.title} playtest`}>
         <TvPreview>
           <TvScreen
             view={tvView(game)}
@@ -229,7 +230,7 @@ export function Playtest() {
   }
 
   return (
-    <PhoneFrame label="Don't Jinx It playtest" cardTag="Playtest" fit>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit>
       {phone}
       <DevBox game={game} onChange={apply} />
     </PhoneFrame>

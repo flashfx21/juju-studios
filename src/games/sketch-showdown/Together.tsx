@@ -105,7 +105,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="Sketch Showdown"
+      gameName={manifest.title}
       Title={SketchShowdownTitle}
       intro="Two teams, one clue, two drawers. Each team watches only its own drawer and races to guess first. One person starts a room and reads out the code."
     >

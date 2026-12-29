@@ -10,6 +10,7 @@ import { Instructions } from './Instructions'
 import type { PublicView } from './roomViews'
 import { TvScreen } from './TvScreen'
 import { popQuizLabel, popQuizStatus } from './tvText'
+import { manifest } from './manifest'
 
 export function TvGame({ room }: { room: Room }) {
   const view = room.play ? (JSON.parse(room.play.state) as PublicView) : null
@@ -22,7 +23,7 @@ export function TvGame({ room }: { room: Room }) {
     if (settings === null) return null
     if (popQuizOpen(settings)) return <Instructions room={room} />
     return (
-      <TvFrame title="Pop Quiz" status="Class Not In Session">
+      <TvFrame title={manifest.title} status="Class Not In Session">
         <p className="pq-tv-closed" data-testid="pq-tv-not-in-session">
           Class Not In Session
         </p>
@@ -31,7 +32,7 @@ export function TvGame({ room }: { room: Room }) {
   }
 
   return (
-    <TvFrame title="Pop Quiz" aside={popQuizLabel(view)} status={popQuizStatus(view)}>
+    <TvFrame title={manifest.title} aside={popQuizLabel(view)} status={popQuizStatus(view)}>
       <TvScreen view={view} looks={looks} host={looks[room.host]} secondsLeft={secondsLeft} />
     </TvFrame>
   )

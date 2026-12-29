@@ -133,10 +133,10 @@ export const rules: GameRules<DialItInState, DialItInSettings, DialItInInput> = 
   /** Players arrive in turn order; that order (or the clue givers named in settings) is the clue-giver rotation. */
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Dial It In needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const givers = (settings.clueGivers ?? players).filter((player) => players.includes(player))
-    if (givers.length === 0) throw new Error('Dial It In needs at least one clue giver.')
+    if (givers.length === 0) throw new Error(`${manifest.title} needs at least one clue giver.`)
     const order = Array.from({ length: settings.turnsEach ?? 1 }, () => givers).flat()
     if (order.length > SPECTRUM_CARDS.length) {
       throw new Error(`The spectrum pack has only ${SPECTRUM_CARDS.length} cards for ${order.length} rounds.`)

@@ -28,6 +28,7 @@ import {
 } from './rules'
 import { PhaseScreen } from './TvScreen'
 import { djiStatus, djiTurnLabel } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** Seconds on the clock in the writing and guessing samples. */
@@ -207,7 +208,7 @@ function tv(start: DontJinxItState, secondsLeft: number): ComponentType {
     const seats = useSampleSeats()
     const view = tvView(start)
     return (
-      <TvFrame title="Don't Jinx It" aside={djiTurnLabel(view)} status={djiStatus(view, seats[view.guesser].name)}>
+      <TvFrame title={manifest.title} aside={djiTurnLabel(view)} status={djiStatus(view, seats[view.guesser].name)}>
         <div className="dji-tv-body" data-testid="dji-tv-body">
           <PhaseScreen view={view} seats={seats} secondsLeft={isTimed(start) ? secondsLeft : null} standings={standingsOf(start)} />
         </div>

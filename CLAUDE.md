@@ -14,6 +14,7 @@ A suite of phone party games for family and friends, played like Jackbox: one sh
 
 ## Rules for games (the cartridge contract)
 - Each game folder has: `manifest.ts` (title, pitch, tag, players, modes, status), `rules.ts` (pure logic: setup, onInput, onTimer, isOver, finishingOrder), `TvScreen.tsx` with `TvGame.tsx` (the room's TV, listed in `src/games/room/tvGames.ts`), `PhoneScreen.tsx`, `Together.tsx` (the room on phones, listed in `src/games/room/roomPages.ts`), `Instructions.tsx` (on the TV before the game), `howToPlay.ts` (the words on its How to play page, listed in `src/app/howToPlayPages.ts`), `rules.test.ts`.
+- A game's title is written once, in its `manifest.ts`. Screens, TV frames, messages and lists read `manifest.title` (inside the game's folder) or `gameTitle(id)` from `src/games/lineup.ts` (anywhere else); never type a title into a screen. The lineup takes a built game's id, title, tag, pitch and status from its manifest. A game's id, folder and saved results keep their id when a title changes.
 - Games never calculate leaderboard points. They report a finishing order; `src/engine/scoring` applies the rules.
 - New games start with status "coming soon" and only become "playable" after tests pass and a local playtest.
 - Every game is in one phase: Not Started, Design, Development, Solo test, Group test, Production. Definitions and exit rules: `docs/games/README.md`. Only Production sets `status: 'playable'` in code. Keep each spec's Status line and the README table current when a game changes phase.

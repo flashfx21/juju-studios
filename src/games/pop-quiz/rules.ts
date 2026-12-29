@@ -173,7 +173,7 @@ function shuffled(count: number, random: () => number): number[] {
 export const rules: GameRules<PopQuizState, PopQuizSettings, PopQuizInput> = {
   /** Every player gets the questions in their own random order, so a glance at a neighbor's phone is no help. */
   setup(players, settings, ctx) {
-    if (players.length < manifest.players.min) throw new Error(`Pop Quiz needs at least ${manifest.players.min} players, not counting the host.`)
+    if (players.length < manifest.players.min) throw new Error(`${manifest.title} needs at least ${manifest.players.min} players, not counting the host.`)
     const { quiz, pace } = settings
     const tiebreakerCount = Math.max(1, Math.min(settings.tiebreakers ?? DEFAULT_TIEBREAKERS, quiz.tiebreakers.length))
     return {

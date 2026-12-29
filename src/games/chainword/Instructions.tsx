@@ -3,7 +3,8 @@
 import type { Room } from '../../engine/net/rooms'
 import { TvInstructions } from '../room/TvInstructions'
 import { howToPlay } from './howToPlay'
+import { manifest } from './manifest'
 
 export function Instructions({ room }: { room: Room }) {
-  return <TvInstructions room={room} title="Chainword" steps={howToPlay.steps} scoring="Fewest guesses across the chain wins. Tied? The faster time wins." />
+  return <TvInstructions room={room} title={manifest.title} steps={howToPlay.steps} scoring="Fewest guesses across the chain wins. Tied? The faster time wins." />
 }

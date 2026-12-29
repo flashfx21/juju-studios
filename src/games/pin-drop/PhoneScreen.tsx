@@ -11,6 +11,7 @@ import { currentRound, rules, totals, type Pin, type PinDropState } from './rule
 import { useMapPlayers } from './useMapPlayers'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 export interface PlayerLook {
   name: string
@@ -50,9 +51,9 @@ export function PinDropTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Pin Drop
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Pin Drop</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

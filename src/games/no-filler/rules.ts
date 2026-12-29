@@ -242,7 +242,7 @@ function skipTurn(state: NoFillerState): NoFillerState {
 export const rules: GameRules<NoFillerState, NoFillerSettings, NoFillerInput> = {
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`No Filler needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const order = shuffled(players, ctx.random)
     const pile = (difficulty: Difficulty) =>

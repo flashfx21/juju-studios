@@ -11,6 +11,7 @@ import { clueProblems, GUESSER_POINTS, SURVIVING_CLUE_POINTS, type ClueProblem, 
 import { LAST_PILE_STEP, usePileStep } from './usePileStep'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   view: PlayerView
@@ -53,9 +54,9 @@ export function DontJinxItTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Don't Jinx It
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Don't Jinx It</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }
@@ -640,7 +641,7 @@ export function PhoneScreen(props: PhoneScreenProps) {
   return (
     <div className="dji-phone">
       <div className="dji-top">
-        <span className="dji-top__game">Don't Jinx It</span>
+        <span className="dji-top__game">{manifest.title}</span>
         {view.phase !== 'over' && (
           <span className="dji-top__turn" data-testid="dji-turn">
             Turn {view.turnIndex + 1} of {view.turnCount}

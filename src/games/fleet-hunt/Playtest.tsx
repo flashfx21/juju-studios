@@ -13,6 +13,7 @@ import { FleetHuntTitle, PhoneScreen } from './PhoneScreen'
 import { afloat, DEFAULT_SETTINGS, phaseSeconds, playerView, rules, type FleetHuntState } from './rules'
 import '../../ui/PhoneForm.css'
 import '../../ui/PlaytestDev.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const BOT_COUNTS = [1, 3, 5] as const
@@ -100,7 +101,7 @@ export function Playtest() {
   const change = (next: (state: FleetHuntState) => FleetHuntState) => setGame((now) => now && { ...now, state: next(now.state) })
 
   return (
-    <PhoneFrame label="Fleet Hunt playtest" cardTag="Playtest" fit={game !== null}>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit={game !== null}>
       {game ? (
         <>
           <PhoneScreen

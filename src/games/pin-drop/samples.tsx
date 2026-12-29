@@ -13,6 +13,7 @@ import { publicState } from './roomViews'
 import { currentRound, DEFAULT_SETTINGS, rules, type PinDropState, type Scoring } from './rules'
 import { TvScreen } from './TvScreen'
 import { pinDropRoundLabel, pinDropStatus } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** Seconds on the clock in the guessing samples. */
@@ -84,7 +85,7 @@ function tv(start: PinDropState): ComponentType {
     const looks = useSampleLooks()
     const state = publicState(start)
     return (
-      <TvFrame title="Pin Drop" aside={pinDropRoundLabel(state)} status={pinDropStatus(state)}>
+      <TvFrame title={manifest.title} aside={pinDropRoundLabel(state)} status={pinDropStatus(state)}>
         <TvScreen state={state} looks={looks} secondsLeft={state.phase === 'guessing' ? SECONDS_LEFT : null} />
       </TvFrame>
     )

@@ -22,6 +22,7 @@ import { canSkip, canVoid, pickChoices, POINTS, rules, upNext, votersFor, type C
 import '../../ui/PhoneForm.css'
 import './colors.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   state: NoFillerState
@@ -50,9 +51,9 @@ export function NoFillerTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        No Filler
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">No Filler</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

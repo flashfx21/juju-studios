@@ -36,6 +36,7 @@ import {
 } from './rules'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 /** What the captain has picked so far this round, before locking it in. */
 export interface Choice {
@@ -72,9 +73,9 @@ export function FleetHuntTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Fleet Hunt
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Fleet Hunt</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

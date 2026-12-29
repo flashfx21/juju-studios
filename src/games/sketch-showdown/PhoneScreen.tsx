@@ -10,6 +10,7 @@ import { BRUSH_SIZES, SWATCHES, TEAM_INDEXES, TOOLS, type BrushSize, type Player
 import { TEAM_LOOKS } from './teams'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   view: PlayerView
@@ -44,9 +45,9 @@ export function SketchShowdownTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Sketch Showdown
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Sketch Showdown</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

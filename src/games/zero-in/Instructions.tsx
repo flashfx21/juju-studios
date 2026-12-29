@@ -3,7 +3,8 @@
 import type { Room } from '../../engine/net/rooms'
 import { TvInstructions } from '../room/TvInstructions'
 import { howToPlay } from './howToPlay'
+import { manifest } from './manifest'
 
 export function Instructions({ room }: { room: Room }) {
-  return <TvInstructions room={room} title="Zero In" steps={howToPlay.steps} scoring="Closest scores 3, then 2 and 1. Exact hit: 2 more. The final round doubles everything." />
+  return <TvInstructions room={room} title={manifest.title} steps={howToPlay.steps} scoring="Closest scores 3, then 2 and 1. Exact hit: 2 more. The final round doubles everything." />
 }

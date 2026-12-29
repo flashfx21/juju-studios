@@ -440,9 +440,9 @@ export const rules: GameRules<FleetHuntState, FleetHuntSettings, FleetHuntInput>
   /** Every ship is a Frigate, so there is no boat pick: the game opens on placement. */
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Fleet Hunt needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
-    if (settings.boats !== 'frigate-only') throw new Error('Fleet Hunt only has the Frigate so far.')
+    if (settings.boats !== 'frigate-only') throw new Error(`${manifest.title} only has the Frigate so far.`)
     const forEachPlayer = <T>(value: (player: PlayerId) => T) => Object.fromEntries(players.map((player) => [player, value(player)]))
     return {
       players,

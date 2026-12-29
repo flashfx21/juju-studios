@@ -74,7 +74,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="No Filler"
+      gameName={manifest.title}
       Title={NoFillerTitle}
       intro="Name 3 out loud with no um, uh, er or like; everyone else votes on their phone. One person starts a room and reads out the code."
     >

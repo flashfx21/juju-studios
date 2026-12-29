@@ -113,7 +113,7 @@ export function Playtest() {
 
   if (hidden.has(manifest.id)) {
     return (
-      <PhoneFrame label="Pop Quiz practice" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} practice`} cardTag="Playtest">
         <ClassNotInSession />
       </PhoneFrame>
     )
@@ -131,7 +131,7 @@ export function Playtest() {
 
   if (!game) {
     return (
-      <PhoneFrame label="Pop Quiz practice" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} practice`} cardTag="Playtest">
         <PopQuizTitle />
         <p className="cue-card__text">
           Practice on this phone with a made-up quiz of {QUIZ.questions.length} questions, against bots. The bots take about half a minute. Two of
@@ -152,7 +152,7 @@ export function Playtest() {
   const me = isHost ? 'host' : YOU
   const view = publicView(state)
   return (
-    <PhoneFrame label="Pop Quiz practice" cardTag="Playtest" fit>
+    <PhoneFrame label={`${manifest.title} practice`} cardTag="Playtest" fit>
       <PhoneScreen
         view={view}
         mine={privateView(state, me, isHost)}

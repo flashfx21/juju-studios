@@ -8,6 +8,7 @@ import { PACE_NAMES } from '../../engine/pace'
 import { PACE_SECONDS, PACES, type DontJinxItSettings, type Pace } from './rules'
 import './TvScreen.css'
 import './Instructions.css'
+import { manifest } from './manifest'
 
 interface HostInstructionsProps {
   playerCount: number
@@ -30,7 +31,7 @@ export function Instructions({ room }: { room: Room }) {
   return (
     <TvInstructions
       room={room}
-      title="Don't Jinx It"
+      title={manifest.title}
       steps={howToPlay.steps}
       scoring="Correct guess: the guesser gets 2, and every clue that survived gets 1. Table rule: react, but don't say any words."
     />
@@ -40,11 +41,11 @@ export function Instructions({ room }: { room: Room }) {
 export function HostInstructions({ playerCount, settings, onChange, onStart }: HostInstructionsProps) {
   return (
     <div className="tv-screen dji-tv">
-      <TvHeader title="Don't Jinx It" />
+      <TvHeader title={manifest.title} />
       <section className="dji-tv-panel" aria-label="How to play">
         <div className="dji-howto">
           <div className="dji-howto__rules">
-            <h2 className="dji-howto__title">Don't Jinx It</h2>
+            <h2 className="dji-howto__title">{manifest.title}</h2>
             <ol className="dji-howto__steps">
               {howToPlay.steps.map((step) => (
                 <li key={step}>{step}</li>

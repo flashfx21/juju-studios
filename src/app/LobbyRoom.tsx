@@ -14,7 +14,7 @@ import {
   type Room,
 } from '../engine/net/rooms'
 import { rememberRoom } from '../engine/rememberedRoom'
-import { LINEUP } from '../games/lineup'
+import { gameTitle, LINEUP } from '../games/lineup'
 import { PlayerDot, RoomHeader, RoomPage, type RoomScreenProps } from '../games/room/RoomPage'
 import { roomPageFor } from '../games/room/roomPages'
 import { usePlayerLooks } from '../games/room/usePlayerLooks'
@@ -124,7 +124,7 @@ function Recap({ room }: { room: Room }) {
               const winners = Object.entries(game.points)
                 .filter(([, points]) => best > 0 && points === best)
                 .map(([uid]) => nameOf(uid))
-              const title = LINEUP.find((entry) => entry.id === game.game)?.title ?? game.game
+              const title = gameTitle(game.game)
               return (
                 <li key={i}>
                   {title}: {winners.length > 0 ? `${winners.join(' and ')} won` : 'no points for people'}
@@ -151,7 +151,7 @@ function LobbyScreen({ room, self, isHost }: RoomScreenProps) {
   // One clear winner gets a Start button; a tie gets the host's Random button instead.
   const pick = leaders.length === 1 ? leaders[0] : null
   const tied = leaders.length > 1 ? leaders : []
-  const titleOf = (id: string) => LINEUP.find((game) => game.id === id)?.title ?? id
+  const titleOf = (id: string) => gameTitle(id)
   const pickTitle = pick ? titleOf(pick) : undefined
   const running = room.game !== LOBBY ? LINEUP.find((game) => game.id === room.game) : undefined
   const [nightLength, setNightLength] = useState<NightLength>(3)

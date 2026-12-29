@@ -22,6 +22,7 @@ import { TEAM_LOOKS } from './teams'
 import '../../ui/PhoneForm.css'
 import '../../ui/PlaytestDev.css'
 import './Playtest.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const TEAMS: PlayerId[][] = [
@@ -68,7 +69,7 @@ export function Playtest() {
 
   if (!dictionary) {
     return (
-      <PhoneFrame label="Sketch Showdown playtest" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest">
         <SketchShowdownTitle />
         <p className="cue-card__text" role="status">
           {failed ? "The word list didn't load. Reload the page to try again." : 'Loading the word list...'}
@@ -81,7 +82,7 @@ export function Playtest() {
 
   if (!state) {
     return (
-      <PhoneFrame label="Sketch Showdown playtest" cardTag="Playtest">
+      <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest">
         <Start onStart={(settings) => setState(youAlwaysDraw(rules.setup(TEAMS.flat(), settings, context(), TEAMS)))} />
       </PhoneFrame>
     )
@@ -91,7 +92,7 @@ export function Playtest() {
   const input = (player: PlayerId, value: Parameters<typeof rules.onInput>[2]) => apply((s) => rules.onInput(s, player, value, context()))
 
   return (
-    <PhoneFrame label="Sketch Showdown playtest" cardTag="Playtest" fit>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit>
       <PhoneScreen
         view={playerView(state, YOU)}
         player={YOU}

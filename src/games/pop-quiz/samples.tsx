@@ -12,6 +12,7 @@ import { privateView, publicView } from './roomViews'
 import { rules, type PopQuizInput, type PopQuizState, type TiebreakerCount } from './rules'
 import { TvScreen } from './TvScreen'
 import { popQuizLabel, popQuizStatus } from './tvText'
+import { manifest } from './manifest'
 
 const QUIZ = sample as Quiz
 /** Juju (the sample "me") hosts, so the other six play. */
@@ -152,7 +153,7 @@ function tv(start: PopQuizState, secondsLeft: number): ComponentType {
     const looks = useSampleLooks()
     const view = publicView(start)
     return (
-      <TvFrame title="Pop Quiz" aside={popQuizLabel(view)} status={popQuizStatus(view)}>
+      <TvFrame title={manifest.title} aside={popQuizLabel(view)} status={popQuizStatus(view)}>
         <TvScreen view={view} looks={looks} host={looks[SAMPLE_ME]} secondsLeft={start.phase === 'quiz' ? secondsLeft : null} />
       </TvFrame>
     )

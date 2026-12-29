@@ -8,6 +8,7 @@ import { useSecondsLeft } from '../room/useSecondsLeft'
 import type { DibsState } from './rules'
 import { TvScreen } from './TvScreen'
 import { dibsRoundLabel, dibsStatus } from './tvText'
+import { manifest } from './manifest'
 
 export function TvGame({ room }: { room: Room }) {
   const state = room.play ? (JSON.parse(room.play.state) as DibsState) : null
@@ -17,7 +18,7 @@ export function TvGame({ room }: { room: Room }) {
   if (!state) return <Instructions room={room} />
 
   return (
-    <TvFrame title="Dibs" aside={dibsRoundLabel(state)} status={dibsStatus(state)}>
+    <TvFrame title={manifest.title} aside={dibsRoundLabel(state)} status={dibsStatus(state)}>
       <TvScreen state={state} looks={looks} secondsLeft={secondsLeft} />
     </TvFrame>
   )

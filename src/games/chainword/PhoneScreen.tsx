@@ -21,6 +21,7 @@ import { LetterKeyboard } from '../../ui/LetterKeyboard'
 import { RoundSummary } from '../room/RoundSummary'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 /** Another player in the same chain, as far as they've shared. */
 export interface OtherPlayer {
@@ -291,9 +292,9 @@ export function ChainwordTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Chainword
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Chainword</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

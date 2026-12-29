@@ -8,6 +8,7 @@ import { useSecondsLeft } from '../room/useSecondsLeft'
 import type { DialItInState } from './rules'
 import { TvScreen } from './TvScreen'
 import { dialItInRoundLabel, dialItInStatus } from './tvText'
+import { manifest } from './manifest'
 
 export function TvGame({ room }: { room: Room }) {
   const state = room.play ? (JSON.parse(room.play.state) as { state: DialItInState }).state : null
@@ -17,7 +18,7 @@ export function TvGame({ room }: { room: Room }) {
   if (!state) return <Instructions room={room} />
 
   return (
-    <TvFrame title="Dial It In" aside={dialItInRoundLabel(state)} status={dialItInStatus(state)}>
+    <TvFrame title={manifest.title} aside={dialItInRoundLabel(state)} status={dialItInStatus(state)}>
       <TvScreen state={state} looks={looks} secondsLeft={secondsLeft} />
     </TvFrame>
   )

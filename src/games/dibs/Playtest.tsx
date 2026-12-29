@@ -27,6 +27,7 @@ import {
 import '../../ui/PhoneForm.css'
 import '../../ui/PlaytestDev.css'
 import './Playtest.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const OTHERS: PlayerId[] = ['bot-casual-1', 'bot-sharp-1']
@@ -50,7 +51,7 @@ export function Playtest() {
   const apply = (next: DibsState, player: PlayerId, input: DibsInput) => rules.onInput(next, player, input, context())
 
   return (
-    <PhoneFrame label="Dibs playtest" cardTag="Playtest" fit={state !== null}>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit={state !== null}>
       {state ? (
         <>
           <PhoneScreen

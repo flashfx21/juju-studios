@@ -29,6 +29,7 @@ import { Key, LetterKeyboard } from '../../ui/LetterKeyboard'
 import '../../ui/PhoneForm.css'
 import { bounceText, challengersText, REASON_NAMES, reasonText, secondsAt, verdictText, voteSides, votesInText } from './format'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   state: DibsState
@@ -51,9 +52,9 @@ export function DibsTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Dibs
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Dibs</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

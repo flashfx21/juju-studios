@@ -254,7 +254,7 @@ export const rules: GameRules<DontJinxItState, DontJinxItSettings, DontJinxItInp
   /** Players arrive in turn order; that order is the guesser rotation. */
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Don't Jinx It needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const turnCount = players.length * (settings.longGame ? 2 : 1)
     if (turnCount * 2 > MYSTERY_WORDS.length) {

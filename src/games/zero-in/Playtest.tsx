@@ -11,6 +11,7 @@ import { botGuess } from './roomViews'
 import { currentRound, LANE_CHOICES, ROUND_COUNTS, rules, type LaneChoice, type RoundCount, type ZeroInState } from './rules'
 import '../../ui/PhoneForm.css'
 import '../../ui/PlaytestDev.css'
+import { manifest } from './manifest'
 
 const YOU = 'you'
 const PLAYERS: PlayerId[] = [YOU, 'bot-casual-1', 'bot-sharp-1']
@@ -38,7 +39,7 @@ export function Playtest() {
   const [lanes, setLanes] = useState<LaneChoice>('mix')
 
   return (
-    <PhoneFrame label="Zero In playtest" cardTag="Playtest" fit={state !== null}>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit={state !== null}>
       {state ? (
         <>
           <PhoneScreen

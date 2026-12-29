@@ -10,6 +10,7 @@ import { deadlineOf, gameOver, sharedProgress, stoppedAt, type ChainPlay } from 
 import { TvScreen } from './TvScreen'
 import { chainwordChainLabel, chainwordStatus } from './tvText'
 import { useNow } from './useNow'
+import { manifest } from './manifest'
 
 export function TvGame({ room }: { room: Room }) {
   const play = room.play ? (JSON.parse(room.play.state) as ChainPlay) : null
@@ -24,7 +25,7 @@ export function TvGame({ room }: { room: Room }) {
   const over = gameOver(play, shared, now)
 
   return (
-    <TvFrame title="Chainword" aside={chainwordChainLabel(play, over)} status={chainwordStatus(play, shared, now)}>
+    <TvFrame title={manifest.title} aside={chainwordChainLabel(play, over)} status={chainwordStatus(play, shared, now)}>
       <TvScreen play={play} shared={shared} looks={looks} secondsLeft={over ? null : secondsLeft} over={over} />
     </TvFrame>
   )

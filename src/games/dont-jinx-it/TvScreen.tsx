@@ -9,6 +9,7 @@ import { Chip, WordTiles, type Seat } from './Pieces'
 import type { GuessResult, TvCard, TvView } from './rules'
 import { LAST_PILE_STEP, usePileStep } from './usePileStep'
 import './TvScreen.css'
+import { manifest } from './manifest'
 
 interface TvScreenProps {
   view: TvView
@@ -410,7 +411,7 @@ export function TvScreen({ view, seats, secondsLeft, standings, onNext }: TvScre
 
   return (
     <div className="tv-screen dji-tv">
-      <TvHeader title={view.phase === 'over' ? 'Game over' : "Don't Jinx It"}>
+      <TvHeader title={view.phase === 'over' ? 'Game over' : manifest.title}>
         {view.phase !== 'over' && (
           <span className="dji-tv-turn" data-testid="dji-tv-turn">
             Turn {view.turnIndex + 1} of {view.turnCount}

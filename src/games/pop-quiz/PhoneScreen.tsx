@@ -9,6 +9,7 @@ import { amountText, clockText, nameList, nextLabel, standings, tidyTyped, tiebr
 import type { PrivateView, PublicView, TiebreakRoundView } from './roomViews'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   /** What the whole room may see. */
@@ -37,9 +38,9 @@ export function PopQuizTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Pop Quiz
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Pop Quiz</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

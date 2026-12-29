@@ -17,6 +17,7 @@ import {
 } from './rules'
 import '../../ui/PhoneForm.css'
 import './Playtest.css'
+import { manifest } from './manifest'
 
 const PLAYER = 'you'
 
@@ -42,7 +43,7 @@ export function Playtest() {
   const [stage, setStage] = useState<Stage>({ kind: 'start' })
 
   return (
-    <PhoneFrame label="Chainword playtest" cardTag="Playtest" fit={stage.kind === 'play'}>
+    <PhoneFrame label={`${manifest.title} playtest`} cardTag="Playtest" fit={stage.kind === 'play'}>
       {stage.kind === 'start' && (
         <StartChoices
           onJoin={(code) => setStage(startShared(code))}

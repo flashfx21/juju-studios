@@ -327,14 +327,14 @@ export function sketchShowdownRules(
 ): GameRules<SketchShowdownState, SketchShowdownSettings, SketchShowdownInput> {
   return {
     setup(_players, settings, ctx, teams) {
-      if (!teams || teams.length !== 2) throw new Error('Sketch Showdown needs exactly two teams.')
+      if (!teams || teams.length !== 2) throw new Error(`${manifest.title} needs exactly two teams.`)
       for (const team of teams) {
         if (team.length < MIN_TEAM_SIZE || team.length > MAX_TEAM_SIZE) {
-          throw new Error(`Each Sketch Showdown team needs ${MIN_TEAM_SIZE} to ${MAX_TEAM_SIZE} players.`)
+          throw new Error(`Each ${manifest.title} team needs ${MIN_TEAM_SIZE} to ${MAX_TEAM_SIZE} players.`)
         }
       }
       if (teams[0].length + teams[1].length < manifest.players.min) {
-        throw new Error(`Sketch Showdown needs at least ${manifest.players.min} players.`)
+        throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
       }
       const rounds = regularRoundCount(teams, settings.turns)
       const state: SketchShowdownState = {

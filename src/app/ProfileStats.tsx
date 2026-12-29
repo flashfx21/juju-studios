@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { countsFrom, standings } from '../engine/leaderboard'
 import { watchScores, type Scores } from '../engine/net/scores'
-import { LINEUP } from '../games/lineup'
+import { gameTitle } from '../games/lineup'
 import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { href } from './useHashRoute'
 
@@ -67,7 +67,7 @@ export function ProfileStats({ uid, style }: { uid: string; style: LobbyStyleId 
         <ol className="profile__log" aria-label="Your games, newest first" data-testid="stats-log">
           {mine.map(({ result, me }) => (
             <li key={result.id} className="profile__log-row">
-              <span className="profile__log-game">{LINEUP.find((game) => game.id === result.game)?.title ?? result.game}</span>
+              <span className="profile__log-game">{gameTitle(result.game)}</span>
               <span>
                 {placeText(me.place)} of {result.size ?? Object.keys(result.players).length}
               </span>

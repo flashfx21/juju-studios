@@ -10,6 +10,7 @@ import type { Phase, TvView } from './rules'
 import { PhaseScreen } from './TvScreen'
 import { djiStatus, djiTurnLabel } from './tvText'
 import { useSeats } from './useSeats'
+import { manifest } from './manifest'
 
 /** The part of the room's public game the TV reads: who is playing, where the game is, and the final standings. */
 interface SharedPlay {
@@ -32,14 +33,14 @@ export function TvGame({ room }: { room: Room }) {
   // The TV's view arrives separately from the room's game, so wait until it belongs to the players in this game.
   if (!view || !(view.guesser in seats)) {
     return (
-      <TvFrame title="Don't Jinx It" status="Dealing the words">
+      <TvFrame title={manifest.title} status="Dealing the words">
         <div className="dji-tv-body" />
       </TvFrame>
     )
   }
 
   return (
-    <TvFrame title="Don't Jinx It" aside={djiTurnLabel(view)} status={djiStatus(view, seats[view.guesser].name)}>
+    <TvFrame title={manifest.title} aside={djiTurnLabel(view)} status={djiStatus(view, seats[view.guesser].name)}>
       <div className="dji-tv-body" data-testid="dji-tv-body">
         <PhaseScreen view={view} seats={seats} secondsLeft={secondsLeft} standings={shared.standings} />
       </div>

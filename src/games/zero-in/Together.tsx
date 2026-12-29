@@ -69,7 +69,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="Zero In"
+      gameName={manifest.title}
       Title={ZeroInTitle}
       intro="Guess a price, year or number on your own phone; closest wins. One person starts a room and reads out the code."
     >

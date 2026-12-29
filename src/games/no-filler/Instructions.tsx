@@ -3,7 +3,8 @@
 import type { Room } from '../../engine/net/rooms'
 import { TvInstructions } from '../room/TvInstructions'
 import { howToPlay } from './howToPlay'
+import { manifest } from './manifest'
 
 export function Instructions({ room }: { room: Room }) {
-  return <TvInstructions room={room} title="No Filler" steps={howToPlay.steps} scoring="It's Filler if you say a filler word, name fewer than 3, repeat or miss an answer, or run out of time." />
+  return <TvInstructions room={room} title={manifest.title} steps={howToPlay.steps} scoring="It's Filler if you say a filler word, name fewer than 3, repeat or miss an answer, or run out of time." />
 }

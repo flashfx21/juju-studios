@@ -18,6 +18,7 @@ import {
 } from './rules'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
+import { manifest } from './manifest'
 
 interface PhoneScreenProps {
   state: DialItInState
@@ -47,9 +48,9 @@ export function DialItInTitle() {
   return (
     <div className="phone-top">
       <span className="phone-top__logo" aria-hidden="true">
-        Dial It In
+        {manifest.title}
       </span>
-      <h1 className="phone-top__title">Dial It In</h1>
+      <h1 className="phone-top__title">{manifest.title}</h1>
     </div>
   )
 }

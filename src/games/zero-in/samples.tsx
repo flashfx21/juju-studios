@@ -11,6 +11,7 @@ import { botGuess, privateView, publicState, stateForPhone } from './roomViews'
 import { currentRound, DEFAULT_SETTINGS, rules, type ZeroInSettings, type ZeroInState } from './rules'
 import { TvScreen } from './TvScreen'
 import { zeroInRoundLabel, zeroInStatus } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 const SETTINGS: ZeroInSettings = { ...DEFAULT_SETTINGS, rounds: 5 }
@@ -121,7 +122,7 @@ function tv(start: ZeroInState, secondsLeft: number): ComponentType {
     const looks = useSampleLooks()
     const state = publicState(start)
     return (
-      <TvFrame title="Zero In" aside={zeroInRoundLabel(state)} status={zeroInStatus(state)}>
+      <TvFrame title={manifest.title} aside={zeroInRoundLabel(state)} status={zeroInStatus(state)}>
         <TvScreen state={state} looks={looks} secondsLeft={state.phase === 'guessing' ? secondsLeft : null} />
       </TvFrame>
     )

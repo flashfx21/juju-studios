@@ -11,6 +11,7 @@ import { privateView, publicState, stateForPhone } from './roomViews'
 import { CATEGORIES, currentRound, dealAgain, DEFAULT_SETTINGS, PACE_SECONDS, rules, type DibsInput, type DibsState, type Phase, type Vote } from './rules'
 import { TvScreen } from './TvScreen'
 import { dibsRoundLabel, dibsStatus } from './tvText'
+import { manifest } from './manifest'
 
 const PLAYERS = samplePlayerIds()
 /** A full room, for the screens that must fit ten answers. */
@@ -228,7 +229,7 @@ function tv(start: DibsState, seconds: number | null): ComponentType {
     const looks = useSampleLooks()
     const state = publicState(start)
     return (
-      <TvFrame title="Dibs" aside={dibsRoundLabel(state)} status={dibsStatus(state)}>
+      <TvFrame title={manifest.title} aside={dibsRoundLabel(state)} status={dibsStatus(state)}>
         <TvScreen state={state} looks={looks} secondsLeft={seconds} />
       </TvFrame>
     )

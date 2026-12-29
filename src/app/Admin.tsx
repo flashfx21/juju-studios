@@ -27,7 +27,7 @@ import { SIGN_IN_EMAIL_SENDER } from './signInEmail'
 import { saveProfile, type Profile } from '../engine/net/profiles'
 import { LOBBY } from '../engine/net/rooms'
 import { addScoreAdjustment, resetEveryonesScores, resetPlayerScores, watchScores, type Scores } from '../engine/net/scores'
-import { LINEUP, type GamePhase } from '../games/lineup'
+import { gameTitle, LINEUP, type GamePhase } from '../games/lineup'
 import { FrameTop, MenuItems } from '../ui/FrameMenu'
 import { CodeBoxes } from '../ui/CodeBoxes'
 import { ColorSwatches } from '../ui/ColorSwatches'
@@ -131,9 +131,8 @@ const POP_QUIZ = 'pop-quiz'
 
 type Run = (action: () => Promise<void>, failure: string) => Promise<boolean>
 
-function gameTitle(id: string): string {
-  if (id === LOBBY) return "Tonight's lobby"
-  return LINEUP.find((game) => game.id === id)?.title ?? id
+function roomGameTitle(id: string): string {
+  return id === LOBBY ? "Tonight's lobby" : gameTitle(id)
 }
 
 function dateText(at: number): string {
@@ -872,7 +871,7 @@ function GameSwitches({ run }: { run: Run }) {
       </h2>
       <p className="admin-note">
         Off hides a game from the picker, the vote, tonight's lobby, How to play and Solo play for everyone. Nothing is deleted, and a game already running
-        carries on. A game's name opens its page. Pop Quiz is switched on its own page, where its quizzes are.
+        carries on. A game's name opens its page. {gameTitle(POP_QUIZ)} is switched on its own page, where its quizzes are.
       </p>
       <div className="admin-scroll">
         <table className="admin-table" data-testid="admin-switches">
@@ -1028,7 +1027,7 @@ function LobbiesPanel({ data, run }: { data: AdminData; run: Run }) {
               {data.rooms.map((room) => (
                 <tr key={room.code} data-testid={`admin-room-${room.code}`}>
                   <th scope="row" className="admin-table__code">{room.code}</th>
-                  <td>{room.lobby ? `Tonight's lobby${room.game !== LOBBY ? `, playing ${gameTitle(room.game)}` : ''}` : gameTitle(room.game)}</td>
+                  <td>{room.lobby ? `Tonight's lobby${room.game !== LOBBY ? `, playing ${gameTitle(room.game)}` : ''}` : roomGameTitle(room.game)}</td>
                   <td>{nameOf(data, room.host)}</td>
                   <td className="admin-table__num">{room.players.length}</td>
                   <td className="admin-table__when">{dateText(room.createdAt)}</td>
@@ -1182,7 +1181,7 @@ function LobbyPage({ lobbyId, data, run }: { lobbyId: string; data: AdminData; r
               {lobby.games.map((game) => (
                 <tr key={game.id} data-testid={`admin-game-${game.id}`}>
                   <td className="admin-table__when">{timeText(game.at)}</td>
-                  <th scope="row">{gameTitle(game.game)}</th>
+                  <th scope="row">{roomGameTitle(game.game)}</th>
                   <td>
                     {Object.entries(game.players)
                       .sort(([, a], [, b]) => a.place - b.place)

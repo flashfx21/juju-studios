@@ -44,7 +44,7 @@ export function Together() {
   return (
     <RoomPage
       gameId={manifest.id}
-      gameName="Chainword"
+      gameName={manifest.title}
       Title={ChainwordTitle}
       intro="Race the same hidden chain on your own phones. One person starts a room and reads out the code; everyone else joins with it."
     >

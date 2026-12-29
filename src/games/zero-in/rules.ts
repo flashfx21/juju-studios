@@ -240,7 +240,7 @@ export function finalIsNext(state: ZeroInState): boolean {
 export const rules: GameRules<ZeroInState, ZeroInSettings, ZeroInInput> = {
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Zero In needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const { questions, hasFinal } = dealQuestions(settings, ctx)
     if (questions.length === 0) throw new Error('The question pack has no questions for these lanes.')

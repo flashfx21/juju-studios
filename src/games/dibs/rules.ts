@@ -458,7 +458,7 @@ function isDoneRacing(round: Round, player: PlayerId): boolean {
 export const rules: GameRules<DibsState, DibsSettings, DibsInput> = {
   setup(players, settings, ctx) {
     if (players.length < manifest.players.min) {
-      throw new Error(`Dibs needs at least ${manifest.players.min} players.`)
+      throw new Error(`${manifest.title} needs at least ${manifest.players.min} players.`)
     }
     const pool = CATEGORIES.filter((category) => settings.categories === 'everything' || category.tag === 'family')
     const categories = freshFirst(pool, (category) => category.id, ctx.recent ?? [], ctx.random).slice(0, settings.rounds)
