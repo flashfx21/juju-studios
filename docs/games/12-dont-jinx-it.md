@@ -21,6 +21,8 @@ One player guesses a mystery word; everyone else gives a one-word clue; matching
 - Dictionary: the full ENABLE word list (public domain), shared so other games can use it: `packs/shared/`, loaded on demand through `src/engine/dictionary.ts` (Julian, Nov 11)
 - Close calls (soft matches such as towel / towels, run / ran, bird / birdhouse): team mode, the defense votes Same / Different (10 s, no vote counts as Different). Individual mode: no vote, every soft match is jinxed automatically (Julian, Nov 11)
 - Skip word: once per turn, usable in the first 15 s
+- Scoring stays 2 for a right guess and 1 for each player whose clue survived it (Julian, Dec 30); the screens show where the points went
+- Clue givers' phones name the guesser on every screen. After each turn every phone shows one table: each player, what they wrote or guessed, how it fared, the turn's points and the total; the TV lists everyone's total with the turn's points and marks each surviving clue's point. Final standings, on phones and the TV, list right guesses, clues that scored and the total (Dec 30)
 - The guesser's phone never gets the word, the pile or clue authors; the TV never shows the word or a jinxed clue's text before the full reveal. Survivors reach every screen at the same moment, without authors
 - Screens: `docs/handoffs/design_handoff_dont_jinx_it/` (game-show style designed; arcade and rec room to extrapolate)
 - First playtest (Julian, Nov 11): you plus bots, like Dial It In, at `#/playtest/dont-jinx-it`

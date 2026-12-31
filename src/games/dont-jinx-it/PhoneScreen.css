@@ -32,6 +32,17 @@
   letter-spacing: 0.08em;
 }
 
+/* Who is guessing, under the top line on every clue giver's screen. */
+.dji-guesser {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1.1;
+}
+
 .dji-top__turn,
 .dji-label {
   font-family: var(--font-label);
@@ -599,27 +610,127 @@
   gap: 12px;
 }
 
-.dji-lines {
+.dji-result > .round-summary {
+  flex: none;
+}
+
+/* ---------- Tables: the turn recap and the final standings share one look ---------- */
+/* A long table scrolls inside the screen so the button under it stays in view. */
+.dji-table {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   margin: 0;
   padding: 0;
   list-style: none;
   display: flex;
   flex-direction: column;
+}
+
+.dji-table__head,
+.dji-table__row {
+  flex: none;
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  padding: 6px;
+}
+
+/* Number columns are set in pixels: the heading row and the players' rows use different type sizes and must line up. */
+/* Turn recap: player, what they wrote or guessed, this turn, total. */
+.dji-recap__columns {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 40px 44px;
+}
+
+/* Final standings: player, right guesses, clues that scored, total. */
+.dji-final__columns {
+  grid-template-columns: minmax(0, 1fr) 62px 46px 44px;
+}
+
+.dji-recap__columns > :nth-child(n + 3),
+.dji-final__columns > :nth-child(n + 2) {
+  text-align: right;
+}
+
+.dji-table__head {
+  margin: 0 0 -8px;
+  padding-block: 0;
+  font-family: var(--font-label);
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dji-table__row {
+  border-bottom: 1px solid currentColor;
+  font-size: 17px;
+  line-height: 1.2;
+}
+
+/* This phone's player: heavier words on a tinted row, so it isn't color alone. */
+.dji-table__row[data-me] {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  font-weight: 700;
+}
+
+.dji-table__player {
+  display: flex;
+  align-items: center;
   gap: 6px;
-  overflow-y: auto;
-  min-height: 0;
+  min-width: 0;
 }
 
-.dji-lines__line {
-  padding: 6px 10px;
-  background: var(--color-surface);
-  font-size: 16px;
+.dji-table__name {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.dji-lines__line b {
-  font-family: var(--font-display);
+.dji-table__place {
+  flex: none;
+  min-width: 1.5em;
+  font-weight: 700;
+}
+
+.dji-table__number {
+  font-variant-numeric: tabular-nums;
+}
+
+.dji-table__number[data-earned],
+.dji-table__total {
+  font-weight: 700;
+}
+
+.dji-table__key {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.dji-recap__parts,
+.dji-recap__part {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dji-recap__parts {
+  gap: 4px;
+}
+
+.dji-recap__word {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.dji-recap__part:not([data-fate='survived'])[data-fate] .dji-recap__word {
+  text-decoration: line-through;
+}
+
+.dji-recap__note {
+  font-size: 13px;
   font-weight: 400;
-  color: var(--color-accent);
 }
 
 /* ---------- P11: game over ---------- */
@@ -630,6 +741,11 @@
   min-height: 0;
 }
 
+.dji-over__you .dji-tote {
+  flex: none;
+  white-space: nowrap;
+}
+
 .dji-over__you {
   margin: 0;
   display: flex;
@@ -638,33 +754,6 @@
   gap: 12px;
   font-family: var(--font-display);
   font-size: 24px;
-}
-
-/* A long table scrolls inside the screen so the button under it stays in view. */
-.dji-standings {
-  flex: 0 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.dji-standings__row {
-  flex: none;
-}
-
-.dji-standings__row {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
-  background: var(--color-surface-raised);
-  font-size: 18px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -707,8 +796,7 @@
 /* ---------- Rec room: the phone card is cream, so text set straight on it takes the card's dark inks ---------- */
 :root[data-theme='rec-room'] .phone-frame__card .dji-top__turn,
 :root[data-theme='rec-room'] .phone-frame__card .dji-phone .dji-label,
-:root[data-theme='rec-room'] .phone-frame__card .dji-verdict__points,
-:root[data-theme='rec-room'] .phone-frame__card .dji-lines__line b {
+:root[data-theme='rec-room'] .phone-frame__card .dji-verdict__points {
   color: var(--color-primary);
 }
 
@@ -728,4 +816,28 @@
 
 :root[data-theme='rec-room'] .phone-frame__card .dji-loader span {
   background: var(--color-secondary-ink);
+}
+
+/* The arcade fonts are a full square per character: table headings and the guesser line are set small to fit. */
+:root[data-theme='arcade'] .dji-table__head {
+  font-size: 8px;
+  letter-spacing: 0;
+}
+
+:root[data-theme='arcade'] .dji-guesser {
+  font-size: 12px;
+}
+
+:root[data-theme='arcade'] .dji-over__you .dji-tote {
+  font-size: 14px;
+  padding: 6px 8px;
+}
+
+/* Rec room's card is narrower and its hand is wide: the tables and the points tote are set a little smaller. */
+:root[data-theme='rec-room'] .dji-table__row {
+  font-size: 15px;
+}
+
+:root[data-theme='rec-room'] .dji-over__you .dji-tote {
+  font-size: 20px;
 }

@@ -122,6 +122,12 @@
   font-size: 36px;
 }
 
+.dji-tv-scores__earned {
+  font-family: var(--font-label);
+  font-size: 24px;
+  font-weight: 700;
+}
+
 /* ---------- T3: turn intro ---------- */
 .dji-tv-intro {
   display: grid;
@@ -664,10 +670,12 @@
   gap: 30px;
 }
 
+/* The space under the last row is for its shadow, which the fit-to-height measure does not count. */
 .dji-tv-reveal__side {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  padding-bottom: 8px;
 }
 
 .dji-tv-reveal__result {
@@ -767,8 +775,20 @@
   justify-content: center;
 }
 
+.dji-tv-final {
+  width: 860px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dji-tv-final__key {
+  margin: 8px 0 0;
+  font-size: 20px;
+  text-align: center;
+}
+
 .dji-tv-standings {
-  width: 760px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -783,7 +803,7 @@
   min-height: 36px;
   padding: 2px 14px;
   display: grid;
-  grid-template-columns: 110px auto 1fr auto;
+  grid-template-columns: 110px 30px 1fr 110px 90px 90px;
   align-items: center;
   gap: 14px;
   background: var(--color-surface-raised);
@@ -791,6 +811,26 @@
   font-size: 26px;
   line-height: 1.2;
   letter-spacing: 0.04em;
+}
+
+/* The heading row sits on the panel itself, over the same columns as the players' rows. */
+.dji-tv-standings__head {
+  margin: 0;
+  min-height: 0;
+  background: none;
+  font-size: 18px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.dji-tv-standings__head span:nth-child(n + 4),
+.dji-tv-standings__number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dji-tv-standings__points {
+  font-weight: 700;
 }
 
 .dji-tv-standings__row[data-top] {
@@ -1181,4 +1221,8 @@
 
 :root[data-theme='rec-room'] .dji-tv-standings__name {
   font-weight: 400;
+}
+
+:root[data-theme='rec-room'] .dji-tv-standings__head {
+  box-shadow: none;
 }

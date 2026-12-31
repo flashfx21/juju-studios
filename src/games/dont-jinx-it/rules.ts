@@ -177,14 +177,45 @@ export function survivors(state: DontJinxItState, turn: Turn): string[] {
     .map((clue) => clue.word)
 }
 
-/** Points earned on one turn, by player id. Nothing on a miss or pass. */
-export function turnPoints(state: DontJinxItState, turn: Turn): Record<PlayerId, number> {
-  if (turn.result !== 'correct') return {}
-  const points: Record<PlayerId, number> = { [turn.guesser]: GUESSER_POINTS }
-  for (const clue of resolvePile(state, turn)) {
-    if (clue.fate === 'survived') points[clue.by] = SURVIVING_CLUE_POINTS
+/**
+ * Points one turn pays, by player id, from the turn's clues as a screen holds them: the guesser for a right guess and
+ * each writer with a surviving clue. Nothing on a miss or pass.
+ */
+export function pointsFromClues(
+  guesser: PlayerId,
+  result: GuessResult | null,
+  clues: readonly { by: PlayerId | null; fate: ClueFate }[],
+): Record<PlayerId, number> {
+  if (result !== 'correct') return {}
+  const points: Record<PlayerId, number> = { [guesser]: GUESSER_POINTS }
+  for (const clue of clues) {
+    if (clue.fate === 'survived' && clue.by !== null) points[clue.by] = SURVIVING_CLUE_POINTS
   }
   return points
+}
+
+/** Points earned on one turn, by player id. Nothing on a miss or pass. */
+export function turnPoints(state: DontJinxItState, turn: Turn): Record<PlayerId, number> {
+  return pointsFromClues(turn.guesser, turn.result, resolvePile(state, turn))
+}
+
+/** Where a player's points came from: their own right guesses, and turns where their surviving clue scored. */
+export interface Tally {
+  rightGuesses: number
+  scoringClues: number
+}
+
+/** Each player's tally across every turn guessed so far, by player id. */
+export function tallies(state: DontJinxItState): Record<PlayerId, Tally> {
+  const all: Record<PlayerId, Tally> = {}
+  for (const player of state.players) all[player] = { rightGuesses: 0, scoringClues: 0 }
+  for (const turn of state.turns) {
+    for (const player of Object.keys(turnPoints(state, turn))) {
+      if (player === turn.guesser) all[player].rightGuesses += 1
+      else all[player].scoringClues += 1
+    }
+  }
+  return all
 }
 
 /** Each player's points across every turn guessed so far, by player id. */
@@ -363,6 +394,7 @@ export interface PlayerView {
   guess: string | null
   result: GuessResult | null
   scores: Record<PlayerId, number>
+  tallies: Record<PlayerId, Tally>
 }
 
 /** One face-down card on the TV during the clue drop. */
@@ -390,6 +422,7 @@ export interface TvView {
   guess: string | null
   result: GuessResult | null
   scores: Record<PlayerId, number>
+  tallies: Record<PlayerId, Tally>
 }
 
 function writerProgress(state: DontJinxItState, turn: Turn): WriterProgress[] {
@@ -429,6 +462,7 @@ export function playerView(state: DontJinxItState, player: PlayerId, now: number
     survivors: reached(state, 'guess') ? survivors(state, turn) : null,
     ...verdictParts(state, turn),
     scores: totalScores(state),
+    tallies: tallies(state),
   }
 }
 
@@ -457,5 +491,6 @@ export function tvView(state: DontJinxItState): TvView {
     survivors: flipped ? survivors(state, turn) : null,
     ...verdictParts(state, turn),
     scores: totalScores(state),
+    tallies: tallies(state),
   }
 }

@@ -19,6 +19,7 @@ A photo appears on the TV. Everyone drops a pin on a map on their phone. Closest
 
 ### Phones-only rooms (Julian, Nov 13, after the first playtest)
 - Without a TV, the reveal waits for the host's **Standings** tap, then the standings wait for **Next round**
+- The photo on the phone opens full screen on a tap. Opened, two fingers pinch to zoom (up to 5 times) and one finger drags; Zoom in, Zoom out and Close buttons do the same without a pinch; a tap on the whole photo or Escape closes it (Dec 30)
 - The clock and how many have locked in sit on one line above the photo; the map takes the space and Lock in is a short button beside the status; the screen never scrolls
 
 ### Round flow

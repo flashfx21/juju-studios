@@ -4,9 +4,9 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { TvHeader } from '../../ui/TvHeader'
 import { FitHeight } from '../room/FitHeight'
 import type { FinishingOrder, PlayerId } from '../types'
-import { clock, jinxedBy, ordinal, pointsText } from './format'
+import { clock, jinxedBy, ordinal } from './format'
 import { Chip, WordTiles, type Seat } from './Pieces'
-import type { GuessResult, TvCard, TvView } from './rules'
+import { GUESSER_POINTS, pointsFromClues, SURVIVING_CLUE_POINTS, type GuessResult, type TvCard, type TvView } from './rules'
 import { LAST_PILE_STEP, usePileStep } from './usePileStep'
 import './TvScreen.css'
 import { manifest } from './manifest'
@@ -44,13 +44,23 @@ function clueCount(view: TvView): number {
   return view.progress.filter((writer) => writer.submitted).length * view.cluesNeeded
 }
 
-function ScoreRows({ view, seats, count }: { view: TvView; seats: Record<PlayerId, Seat>; count: number }) {
+interface ScoreRowsProps {
+  view: TvView
+  seats: Record<PlayerId, Seat>
+  /** How many players to list, leaders first. */
+  count: number
+  /** What this turn paid, by player id, shown beside each total. Left out when no turn has just been scored. */
+  earned?: Record<PlayerId, number>
+}
+
+function ScoreRows({ view, seats, count, earned }: ScoreRowsProps) {
   return (
-    <ol className="dji-tv-scores" aria-label="Top scores">
+    <ol className="dji-tv-scores" aria-label={earned ? 'Standings' : 'Top scores'}>
       {leaders(view.scores, count).map((id) => (
         <li key={id} className="dji-tv-scores__row">
           <Chip seat={seats[id]} size={36} />
           <span className="dji-tv-scores__name">{seats[id].name}</span>
+          {earned?.[id] !== undefined && <span className="dji-tv-scores__earned">+{earned[id]}</span>}
           <span className="dji-tv-tote dji-tv-scores__points">{view.scores[id]}</span>
         </li>
       ))}
@@ -253,7 +263,7 @@ function Verdict({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat> 
         <span className="dji-tv-verdict__line">{name} passed</span>
       )}
       <span className="dji-tv-verdict__points">
-        {result === 'correct' ? `${name} +2 · surviving clues +1` : 'No points this turn'}
+        {result === 'correct' ? `${name} +${GUESSER_POINTS} · surviving clues +${SURVIVING_CLUE_POINTS}` : 'No points this turn'}
       </span>
     </div>
   )
@@ -309,19 +319,20 @@ function Reveal({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat> }
   const writers = view.progress.map((writer) => writer.player)
   const rows = Math.max(1, Math.ceil(cards.length / 3))
   const result = view.result ?? 'pass'
+  const guesserName = seats[view.guesser].name
+  const earned = pointsFromClues(view.guesser, view.result, cards)
   return (
     <div className="dji-tv-reveal" data-testid="dji-tv-reveal">
       <FitHeight size="fill">
         <div className="dji-tv-reveal__side">
           <span className="dji-tv-label">The word was</span>
           {view.word && <WordTiles word={view.word} tile={54} room={270} />}
-          <span className="dji-tv-label">This turn</span>
-          <span className="dji-tv-reveal__result">
-            {seats[view.guesser].name} · {RESULT_LINE[result]}
-            {result === 'correct' ? ' +2' : ''}
+          <span className="dji-tv-label">{view.guess ? `${guesserName} guessed` : 'This turn'}</span>
+          <span className="dji-tv-reveal__result" data-result={result} data-testid="dji-tv-reveal-result">
+            {view.guess ? `${view.guess} · ${RESULT_LINE[result]}` : `${guesserName} passed`}
           </span>
-          <span className="dji-tv-label">Score</span>
-          <ScoreRows view={view} seats={seats} count={3} />
+          <span className="dji-tv-label">Standings</span>
+          <ScoreRows view={view} seats={seats} count={Object.keys(view.scores).length} earned={earned} />
         </div>
       </FitHeight>
       <ul className="dji-tv-reveal__cards" aria-label="Who wrote what" style={{ '--rows': rows } as CSSProperties}>
@@ -339,7 +350,9 @@ function Reveal({ view, seats }: { view: TvView; seats: Record<PlayerId, Seat> }
                 {card.word}
               </span>
               {card.fate === 'survived' ? (
-                <span className="dji-tv-tag dji-tv-tag--survived">✓ Survived</span>
+                <span className="dji-tv-tag dji-tv-tag--survived">
+                  ✓ Survived{card.by !== null && earned[card.by] ? ` · +${earned[card.by]}` : ''}
+                </span>
               ) : (
                 <span className="dji-tv-tag dji-tv-tag--jinxed">JINXED! · {cardJinxedBy(card, names, writers)}</span>
               )}
@@ -358,20 +371,44 @@ function GameOver({ view, seats, standings }: Pick<TvScreenProps, 'view' | 'seat
   const rankOf = (index: number) => 1 + places.slice(0, index).reduce((sum, place) => sum + place.length, 0)
   return (
     <div className="dji-tv-over" data-testid="dji-tv-over">
-      <ol className="dji-tv-standings" aria-label="Final standings">
-        {places.map((place, i) =>
-          place.map((id) => (
-            <li key={id} className="dji-tv-standings__row" data-top={i === 0 || undefined}>
-              <span className="dji-tv-standings__place">
-                {place.length > 1 ? `Tied ${ordinal(rankOf(i))}` : ordinal(rankOf(i))}
-              </span>
-              <Chip seat={seats[id]} size={30} />
-              <span className="dji-tv-standings__name">{seats[id].name}</span>
-              <span className="dji-tv-standings__points">{pointsText(view.scores[id])}</span>
-            </li>
-          )),
-        )}
-      </ol>
+      <div className="dji-tv-final">
+        <p className="dji-tv-standings__row dji-tv-standings__head" aria-hidden="true">
+          <span />
+          <span />
+          <span>Player</span>
+          <span>Guesses</span>
+          <span>Clues</span>
+          <span>Points</span>
+        </p>
+        <ol className="dji-tv-standings" aria-label="Final standings">
+          {places.map((place, i) =>
+            place.map((id) => (
+              <li key={id} className="dji-tv-standings__row" data-top={i === 0 || undefined}>
+                <span className="dji-tv-standings__place">
+                  {place.length > 1 ? `Tied ${ordinal(rankOf(i))}` : ordinal(rankOf(i))}
+                </span>
+                <Chip seat={seats[id]} size={30} />
+                <span className="dji-tv-standings__name">{seats[id].name}</span>
+                <span className="dji-tv-standings__number">
+                  <span className="visually-hidden">Right guesses </span>
+                  {view.tallies[id].rightGuesses}
+                </span>
+                <span className="dji-tv-standings__number">
+                  <span className="visually-hidden">Clues that scored </span>
+                  {view.tallies[id].scoringClues}
+                </span>
+                <span className="dji-tv-standings__number dji-tv-standings__points">
+                  <span className="visually-hidden">Points </span>
+                  {view.scores[id]}
+                </span>
+              </li>
+            )),
+          )}
+        </ol>
+        <p className="dji-tv-final__key">
+          A right guess is {GUESSER_POINTS}. A clue that survives a right guess is {SURVIVING_CLUE_POINTS}.
+        </p>
+      </div>
     </div>
   )
 }

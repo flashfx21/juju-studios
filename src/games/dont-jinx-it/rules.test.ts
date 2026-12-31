@@ -15,10 +15,12 @@ import {
   PACE_SECONDS,
   phaseSeconds,
   playerView,
+  pointsFromClues,
   resolvePile,
   rules,
   SKIP_WINDOW_SECONDS,
   survivors,
+  tallies,
   totalScores,
   tvView,
   type DontJinxItInput,
@@ -437,5 +439,32 @@ describe('what each screen may know', () => {
     expect(playerView(state, 'ana', START).skip).toBe('closed')
     expect(playerView(state, 'bo', START + SKIP_WINDOW_SECONDS * 1000).skip).toBe('closed')
     expect(playerView(send(state, 'bo', { type: 'skip' }), 'cy', START).skip).toBe('used')
+  })
+})
+
+describe('where points came from', () => {
+  it('pays from the clues a screen holds: the guesser and each surviving writer, and nobody on a miss', () => {
+    const clues = [
+      { by: 'bo', fate: 'jinxed' as const },
+      { by: 'cy', fate: 'jinxed' as const },
+      { by: 'fy', fate: 'survived' as const },
+    ]
+    expect(pointsFromClues('ana', 'correct', clues)).toEqual({ ana: 2, fy: 1 })
+    expect(pointsFromClues('ana', 'miss', clues)).toEqual({})
+    expect(pointsFromClues('ana', 'pass', clues)).toEqual({})
+  })
+
+  it('counts right guesses and scoring clues per player, and both screens get the count', () => {
+    const state = send(timeUp(samplePile()), 'ana', { type: 'guess', word: 'beach' })
+    expect(tallies(state).ana).toEqual({ rightGuesses: 1, scoringClues: 0 })
+    expect(tallies(state).fy).toEqual({ rightGuesses: 0, scoringClues: 1 })
+    expect(tallies(state).bo).toEqual({ rightGuesses: 0, scoringClues: 0 })
+    expect(playerView(state, 'bo', START).tallies).toEqual(tallies(state))
+    expect(tvView(state).tallies).toEqual(tallies(state))
+  })
+
+  it('counts nothing for a surviving clue when the guess misses', () => {
+    const state = send(timeUp(samplePile()), 'ana', { type: 'guess', word: 'ocean' })
+    expect(Object.values(tallies(state)).every((tally) => tally.rightGuesses === 0 && tally.scoringClues === 0)).toBe(true)
   })
 })

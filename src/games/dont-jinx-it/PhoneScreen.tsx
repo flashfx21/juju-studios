@@ -1,5 +1,5 @@
 // ABOUTME: Don't Jinx It on a player's phone (individual mode), laid out from docs/handoffs/design_handoff_dont_jinx_it:
-// ABOUTME: writing clues, the guesser's wait, the pile, survivors and the guess, the verdict, your result, final standings.
+// ABOUTME: writing clues, the guesser's wait, the pile, survivors and the guess, the verdict, the turn recap, final standings.
 import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react'
 import { Field } from '../../ui/TextField'
 import { PhoneClock } from '../room/PhoneClock'
@@ -7,7 +7,16 @@ import { RoundSummary } from '../room/RoundSummary'
 import type { FinishingOrder, PlayerId } from '../types'
 import { clock, jinxedBy, nameList, ordinal, pointsText, standingOf } from './format'
 import { Chip, WordTiles, type Seat } from './Pieces'
-import { clueProblems, GUESSER_POINTS, SURVIVING_CLUE_POINTS, type ClueProblem, type GuessResult, type PileClue, type PlayerView } from './rules'
+import {
+  clueProblems,
+  GUESSER_POINTS,
+  pointsFromClues,
+  SURVIVING_CLUE_POINTS,
+  type ClueProblem,
+  type GuessResult,
+  type PileClue,
+  type PlayerView,
+} from './rules'
 import { LAST_PILE_STEP, usePileStep } from './usePileStep'
 import '../../ui/PhoneForm.css'
 import './PhoneScreen.css'
@@ -386,7 +395,7 @@ function Verdict({ view, seats }: { view: PlayerView; seats: Record<PlayerId, Se
         )}
       </p>
       <p className="dji-verdict__points">
-        {result === 'correct' ? `${guesserName} +2 · surviving clues +1` : 'No points this turn'}
+        {result === 'correct' ? `${guesserName} +${GUESSER_POINTS} · surviving clues +${SURVIVING_CLUE_POINTS}` : 'No points this turn'}
       </p>
     </div>
   )
@@ -502,14 +511,6 @@ function fateText(clue: PileClue, seats: Record<PlayerId, Seat>): string {
   return `${clue.fate === 'jinxed' ? 'jinxed' : 'close call'} with ${others || "the writer's other clue"}`
 }
 
-function whoWroteLine(clue: PileClue, seats: Record<PlayerId, Seat>): ReactNode {
-  return (
-    <>
-      <b>{clue.word}</b> · {seats[clue.by].name} · {fateText(clue, seats)}
-    </>
-  )
-}
-
 /** How a clue giver's own clues fared: "Survived" for one clue, "fork survived, knife jinxed with Bo" for two. */
 function myCluesNote(mine: PileClue[], seats: Record<PlayerId, Seat>): string {
   if (mine.length === 0) return 'Not sent in time'
@@ -517,14 +518,73 @@ function myCluesNote(mine: PileClue[], seats: Record<PlayerId, Seat>): string {
   return text[0].toUpperCase() + text.slice(1)
 }
 
-/** What the turn earned this phone's player, by the rules' scoring: nothing on a miss or a pass. */
-function turnPointsFor(view: PlayerView, mine: PileClue[]): number {
-  if (view.result !== 'correct') return 0
-  if (view.isGuesser) return GUESSER_POINTS
-  return mine.some((clue) => clue.fate === 'survived') ? SURVIVING_CLUE_POINTS : 0
+const RESULT_TEXT: Record<GuessResult, string> = { correct: 'Correct', miss: 'Miss', pass: 'Pass' }
+
+/** One player's line in the turn recap: what they wrote or guessed and how it went. */
+function RecapPart({ view, id, seats }: { view: PlayerView; id: PlayerId; seats: Record<PlayerId, Seat> }) {
+  if (id === view.guesser) {
+    return (
+      <span className="dji-recap__part">
+        <span className="dji-recap__word">{view.guess ?? 'Passed'}</span>
+        <span className="dji-recap__note">{view.guess ? `Guess · ${RESULT_TEXT[view.result ?? 'pass'].toLowerCase()}` : 'No guess'}</span>
+      </span>
+    )
+  }
+  const clues = (view.pile ?? []).filter((clue) => clue.by === id)
+  if (clues.length === 0) {
+    return (
+      <span className="dji-recap__part">
+        <span className="dji-recap__note">No clue sent</span>
+      </span>
+    )
+  }
+  return (
+    <>
+      {clues.map((clue) => (
+        <span key={clue.word} className="dji-recap__part" data-fate={clue.fate}>
+          <span className="dji-recap__word">{clue.word}</span>
+          <span className="dji-recap__note">{fateText(clue, seats)}</span>
+        </span>
+      ))}
+    </>
+  )
 }
 
-const RESULT_TEXT: Record<GuessResult, string> = { correct: 'Correct', miss: 'Miss', pass: 'Pass' }
+/** Everyone's turn in one table: the guesser first, then each clue giver, with what the turn paid and the running total. */
+function TurnRecap({ view, player, seats }: { view: PlayerView; player: PlayerId; seats: Record<PlayerId, Seat> }) {
+  const earned = pointsFromClues(view.guesser, view.result, view.pile ?? [])
+  const order = [view.guesser, ...view.progress.map((writer) => writer.player)]
+  return (
+    <>
+      <p className="dji-table__head dji-recap__columns" aria-hidden="true">
+        <span>Player</span>
+        <span>Wrote</span>
+        <span>Turn</span>
+        <span>Total</span>
+      </p>
+      <ol className="dji-table" aria-label="This turn, player by player" data-testid="dji-recap">
+        {order.map((id) => (
+          <li key={id} className="dji-table__row dji-recap__columns" data-me={id === player || undefined} data-testid={`dji-recap-${id}`}>
+            <span className="dji-table__player">
+              <Chip seat={seats[id]} size={24} />
+              <span className="dji-table__name">
+                {seats[id].name}
+                {id === player && <span className="visually-hidden"> (you)</span>}
+              </span>
+            </span>
+            <span className="dji-recap__parts">
+              <RecapPart view={view} id={id} seats={seats} />
+            </span>
+            <span className="dji-table__number" data-earned={earned[id] ? true : undefined}>
+              +{earned[id] ?? 0}
+            </span>
+            <span className="dji-table__number dji-table__total">{view.scores[id]}</span>
+          </li>
+        ))}
+      </ol>
+    </>
+  )
+}
 
 function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; seats: Record<PlayerId, Seat> }) {
   const pile = view.pile ?? []
@@ -532,6 +592,7 @@ function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; s
   const result = RESULT_TEXT[view.result ?? 'pass']
   const guesserName = seats[view.guesser].name
   const { place, tied } = standingOf(view.scores, player)
+  const earned = pointsFromClues(view.guesser, view.result, pile)[player] ?? 0
   return (
     <div className="dji-result" data-testid="dji-result">
       <RoundSummary
@@ -542,7 +603,7 @@ function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; s
             ? { label: 'Your guess', value: view.guess ?? 'Passed', note: view.guess ? result : undefined }
             : { label: mine.length > 1 ? 'Your clues' : 'Your clue', value: mine.map((clue) => clue.word).join(', ') || 'No clue', note: myCluesNote(mine, seats) }
         }
-        earned={`+${turnPointsFor(view, mine)}`}
+        earned={`+${earned}`}
         earnedLabel="Turn points"
         detail={
           view.isGuesser
@@ -553,18 +614,7 @@ function Result({ view, player, seats }: { view: PlayerView; player: PlayerId; s
         }
         total={`Total ${pointsText(view.scores[player])}, ${tied ? 'tied ' : ''}${ordinal(place)}`}
       />
-      {view.isGuesser && (
-        <>
-          <span className="dji-label">Who wrote what</span>
-          <ul className="dji-lines" aria-label="Who wrote what">
-            {pile.map((clue) => (
-              <li key={`${clue.by}-${clue.word}`} className="dji-lines__line">
-                {whoWroteLine(clue, seats)}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      <TurnRecap view={view} player={player} seats={seats} />
     </div>
   )
 }
@@ -577,26 +627,63 @@ function GameOver({ view, player, seats, standings, summaryAction }: PhoneScreen
   const mine = standingOf(view.scores, player)
   return (
     <div className="dji-over" data-testid="dji-over">
-      <h2 className="dji-headline dji-headline--left">Game over</h2>
+      <h2 className="dji-headline dji-headline--left">Final standings</h2>
       <p className="dji-over__you">
         {mine.tied ? 'You tied for' : 'You placed'} {ordinal(mine.place)}
         <span className="dji-tote">{pointsText(view.scores[player])}</span>
       </p>
-      <ol className="dji-standings" aria-label="Final standings">
+      <p className="dji-table__head dji-final__columns" aria-hidden="true">
+        <span>Player</span>
+        <span>Guesses</span>
+        <span>Clues</span>
+        <span>Total</span>
+      </p>
+      <ol className="dji-table" aria-label="Final standings">
         {places.map((place, i) =>
           place.map((id) => (
-            <li key={id} className="dji-standings__row" data-testid={`dji-final-${id}`}>
-              <Chip seat={seats[id]} size={28} />
-              <span>
-                {place.length > 1 ? `Tied ${ordinal(rankOf(i))}` : ordinal(rankOf(i))} · {seats[id].name}
+            <li key={id} className="dji-table__row dji-final__columns" data-me={id === player || undefined} data-testid={`dji-final-${id}`}>
+              <span className="dji-table__player">
+                <span className="dji-table__place">{place.length > 1 ? `T${rankOf(i)}` : rankOf(i)}</span>
+                <Chip seat={seats[id]} size={24} />
+                <span className="dji-table__name">
+                  {seats[id].name}
+                  {id === player && <span className="visually-hidden"> (you)</span>}
+                </span>
               </span>
-              <span>{pointsText(view.scores[id])}</span>
+              <span className="dji-table__number">
+                <span className="visually-hidden">Right guesses </span>
+                {view.tallies[id].rightGuesses}
+              </span>
+              <span className="dji-table__number">
+                <span className="visually-hidden">Clues that scored </span>
+                {view.tallies[id].scoringClues}
+              </span>
+              <span className="dji-table__number dji-table__total">
+                <span className="visually-hidden">Points </span>
+                {view.scores[id]}
+              </span>
             </li>
           )),
         )}
       </ol>
+      <p className="dji-table__key">
+        A right guess is {GUESSER_POINTS}. A clue that survives a right guess is {SURVIVING_CLUE_POINTS}.
+      </p>
       {summaryAction}
     </div>
+  )
+}
+
+/** Who is guessing this turn, on every clue giver's screen. The guesser's own screens already say it. */
+function GuesserLine({ view, seats }: { view: PlayerView; seats: Record<PlayerId, Seat> }) {
+  const done = view.phase === 'verdict' || view.phase === 'reveal'
+  return (
+    <p className="dji-guesser" data-testid="dji-guesser">
+      <Chip seat={seats[view.guesser]} size={24} />
+      <span>
+        {seats[view.guesser].name} {done ? 'guessed' : 'is guessing'}
+      </span>
+    </p>
   )
 }
 
@@ -648,6 +735,7 @@ export function PhoneScreen(props: PhoneScreenProps) {
           </span>
         )}
       </div>
+      {view.phase !== 'over' && !view.isGuesser && <GuesserLine view={view} seats={seats} />}
       {body}
     </div>
   )
