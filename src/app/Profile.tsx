@@ -17,6 +17,7 @@ import type { LobbyStyleId } from '../ui/themes/lobbyStyles'
 import '../ui/PhoneForm.css'
 import { INITIALS_LENGTH } from './formRules'
 import { ProfileStats } from './ProfileStats'
+import { clearSignUpName } from './signUpName'
 import { goTo, href } from './useHashRoute'
 import { useMe } from './useMe'
 import { useProfileDraft } from './useProfileDraft'
@@ -66,13 +67,14 @@ export function Profile({ style, onStyleChange }: ProfileProps) {
     )
   }
 
-  if (me.kind === 'signed-out') return <SignedOutProfile style={style} onStyleChange={onStyleChange} />
+  if (me.kind !== 'signed-in') return <SignedOutProfile style={style} onStyleChange={onStyleChange} />
 
   return (
     <ProfileForm
       key={me.player.uid}
       uid={me.player.uid}
       email={me.player.email}
+      hasPassword={!me.player.google}
       saved={me.profile ?? null}
       style={style}
       onStyleChange={onStyleChange}
@@ -116,11 +118,13 @@ function StyleGroup({ style, onStyleChange }: ProfileProps) {
 interface ProfileFormProps extends ProfileProps {
   uid: string
   email: string
+  /** False for an account that signs in with Google, which has no password of its own. */
+  hasPassword: boolean
   /** Null when this player is setting up their profile for the first time. */
   saved: SavedProfile | null
 }
 
-function ProfileForm({ uid, email, saved, style, onStyleChange }: ProfileFormProps) {
+function ProfileForm({ uid, email, hasPassword, saved, style, onStyleChange }: ProfileFormProps) {
   const copy = COPY[style]
   const settingUp = saved === null
   const asksInitials = style === 'arcade'
@@ -143,6 +147,7 @@ function ProfileForm({ uid, email, saved, style, onStyleChange }: ProfileFormPro
     setSaving(true)
     try {
       await saveProfile(uid, draft.toProfile())
+      clearSignUpName()
       // Setup shows in place of whatever screen the player was heading to (such as Join); once saved, that
       // screen appears by itself. Only setup opened from Profile itself moves on, to the home screen.
       if (!settingUp || window.location.hash.startsWith(href('profile'))) goTo('home')
@@ -257,6 +262,11 @@ function ProfileForm({ uid, email, saved, style, onStyleChange }: ProfileFormPro
             <p className="preview-note" role="alert" data-testid="profile-problem">
               {problem}
             </p>
+            {!settingUp && hasPassword && (
+              <a className="phone-link" href={href('sign-in', 'password')} data-testid="profile-password">
+                Set or change your password
+              </a>
+            )}
             <button type="button" className="phone-link" data-testid="profile-sign-out" onClick={signOut}>
               Sign out of this phone
             </button>

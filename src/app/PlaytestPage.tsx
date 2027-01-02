@@ -110,7 +110,7 @@ export function PlaytestPage({ gameId }: { gameId: string }) {
   }, [gameId])
 
   if (me.kind === 'checking') return <Loading />
-  if (me.kind === 'signed-out') return <SignInFirst />
+  if (me.kind !== 'signed-in') return <SignInFirst />
   if (!me.canPlaytest && !isRoomPage(gameId)) return <NotAPlaytester />
 
   return (

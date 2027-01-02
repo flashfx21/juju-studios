@@ -18,7 +18,7 @@ Replaces: `juju-engine-tech-stack-2244.md`. Change: Firebase is now the decided 
 | Backend | **Firebase** | **Decided (Nov 11)** | One service for sign-in, live play and saved data. Alternatives (Convex, InstantDB, Cloudflare) kept in mind for later |
 | Live game connection | Firebase Realtime Database | Proposed | See section 3 |
 | Saved data (profiles, results, leaderboard) | Firebase Realtime Database | Proposed | One database for live and saved data keeps setup small |
-| Sign-in | Firebase Authentication: Google sign-in plus email link (passwordless) for everyone else | **Decided (Nov 13), option D in section 9** | Free plan allows only 5 sign-in-link emails per day, so non-Google players sign up ahead of game night |
+| Sign-in | Firebase Authentication: Google sign-in, or an email and password approved by an admin; the emailed link stays as a fallback | **Decided (Jan 2), section 9** | Free plan allows only 5 sign-in-link emails per day, and people reported the link email not arriving, so a password needs no email |
 | Firebase plan | Spark (free) | Decided direction | No card, stops at caps instead of charging |
 | Local testing | Firebase Emulator Suite + browser tabs | Proposed | Full game night on one PC with fake players, no quota used, no real emails sent |
 | Unit tests | Vitest | Proposed | Tests each game's rules without a browser |
@@ -82,6 +82,7 @@ juju-studios/
 **Saved (kept)**
 - `profiles/{uid}`: username, color, initials (the email is not in the profile)
 - `emails/{uid}`: the address the player signs in with, written by their own phone at sign-in (the rules accept only the signed-in address); readable by that player and by admins only, so an admin can email a sign-in link to someone locked out (Dec 26)
+- `signUps/{uid}`: a password sign-up's request to be let in (their email, a name, the time); `approved/{uid}`: an admin's yes, which the rules accept in place of a verified email (Jan 2)
 - `usernames/{name}`: claims a username so it's unique
 - `nights/{nightId}`: date, who came
 - `results/{resultId}`: game, night, finishing order, points per player
@@ -164,6 +165,8 @@ Each phone only needs a sign-in email once, then it stays signed in. The limit h
 **Claude's recommendation:** start with **A** (email + password + verification) on Spark for launch: free, no daily wall, still verified. Revisit C if you later want server code or one-tap links.
 
 **Decided Nov 13 (Julian): D.** Google sign-in for Google users, email link for everyone else, on Spark. Non-Google family members sign up before a game night so the 5-a-day link limit is not hit on the night. The link limit counts every link sent, including a resend or a new phone or browser, so a new non-Google guest on the night may have to wait for tomorrow. The Email/Password provider has to be switched on in the console for email link to work; no password screens are offered.
+
+**Decided Jan 2 (Julian): email and password for everyone who doesn't use Google, approved by an admin.** Players said the link email never arrived, and a returning player on a new phone (or an iPhone that cleared the site's data) needed one of the 5 links on the night. Sign up takes a name, email and password and sends no email. A password doesn't prove the email, so the account waits (`signUps/{uid}`) until an admin approves it in Admin, Players (`approved/{uid}`), and the rules accept that approval wherever they ask for a verified email. "Forgot your password, or never set one?" emails Firebase's password link (its own daily limit, far above 5), which is also how a player who only ever used the emailed link gets a password; a player who is signed in can set one in place when the sign-in is recent. The emailed sign-in link stays on the sign-in screen as a fallback. Not possible on Spark: an admin setting someone's password from the site (that needs server code). Not built: Microsoft or Yahoo buttons, taking an approval back.
 
 Also before game night:
 - Add `flashfx21.github.io` to Firebase Authentication's authorized domains

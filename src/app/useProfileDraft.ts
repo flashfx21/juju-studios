@@ -5,6 +5,7 @@ import type { Profile } from '../engine/net/profiles'
 import type { PlayerColorId } from '../ui/playerColors'
 import { randomPlayerSymbol, type PlayerSymbolId } from '../ui/playerSymbols'
 import { checkInitials, checkUsername, INITIALS_LENGTH, lettersOnly } from './formRules'
+import { loadSignUpName } from './signUpName'
 
 export interface ProfileDraft {
   username: string
@@ -24,8 +25,9 @@ export interface ProfileDraft {
 }
 
 export function useProfileDraft(start: Profile | null): ProfileDraft {
-  const [username, setUsername] = useState(start?.username ?? '')
-  const [initials, setInitials] = useState(start?.initials ?? '')
+  // A new profile starts from the name typed at sign-up, when this device has one.
+  const [username, setUsername] = useState(() => start?.username ?? loadSignUpName())
+  const [initials, setInitials] = useState(() => start?.initials ?? lettersOnly(loadSignUpName(), INITIALS_LENGTH))
   const [initialsEdited, setInitialsEdited] = useState(start !== null)
   const [color, setColor] = useState<PlayerColorId>(start?.color ?? 'red')
   // A new profile starts with a random symbol so setup has no extra step.

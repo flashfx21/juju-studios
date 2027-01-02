@@ -23,6 +23,7 @@ import { useHostSettings, type HostSettings as Settings } from './app/useHostSet
 import { MeProvider } from './app/MeProvider'
 import { useMe } from './app/useMe'
 import { useMyStyle } from './app/useMyStyle'
+import { WaitingForOk } from './app/WaitingForOk'
 import { saveProfileStyle } from './engine/net/profiles'
 import { ErrorBoundary } from './ui/ErrorBoundary'
 import { isLobbyStyleId, type LobbyStyleId } from './ui/themes/lobbyStyles'
@@ -57,6 +58,9 @@ function CurrentScreen({ route, kind, settings, updateSettings, style, setStyle:
   const view = route.parts[1] === 'tv' ? 'tv' : 'phone'
   if (route.screen === 'sample') return <SampleScreen gameId={route.step} sampleId={route.parts[0] ?? ''} view={view} />
   if (route.screen === 'screens') return <Screens gameId={route.step} sampleId={route.parts[0] ?? ''} view={view} />
+
+  // A password sign-up can do nothing until an admin lets it in.
+  if (me.kind === 'waiting') return <WaitingForOk player={me.player} />
 
   // Everyone has a profile: a signed-in player without one sets it up before anything else.
   if (me.kind === 'signed-in' && me.profile === null && route.screen !== 'sign-in' && route.screen !== 'sign-up') {

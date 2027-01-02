@@ -20,7 +20,7 @@ import {
   watchPlayers,
   type OpenRoom,
 } from '../engine/net/admin'
-import { emailSignInLink } from '../engine/net/auth'
+import { emailPasswordReset, emailSignInLink } from '../engine/net/auth'
 import { watchEmails } from '../engine/net/emails'
 import { setGameOff } from '../engine/net/gameSwitches'
 import { SIGN_IN_EMAIL_SENDER } from './signInEmail'
@@ -43,6 +43,7 @@ import { LOBBY_STYLES, type LobbyStyleId } from '../ui/themes/lobbyStyles'
 import { useLobbyStyle } from '../ui/themes/useLobbyStyle'
 import { PlayerBadge } from './PlayerBadge'
 import { LogosPanel } from './AdminLogos'
+import { SignUpRequests } from './AdminSignUps'
 import { PopQuizPanel, PopQuizSwitchButton } from './AdminPopQuiz'
 import { howToPlayFor } from './howToPlayPages'
 import { useGamesOff, usePopQuizSwitch } from './useClosedGames'
@@ -274,6 +275,7 @@ function PlayersPanel({ data, selfUid, run }: { data: AdminData; selfUid: string
   )
   return (
     <>
+      <SignUpRequests run={run} />
       <div className="admin-search">
         <label htmlFor="admin-search">Find a player</label>
         <input
@@ -510,10 +512,11 @@ function MergeAway({ uid, name, data, run }: { uid: string; name: string; data: 
 
 const LINK_RESULT = {
   'daily-limit': "Not sent: the site has used today's sign-in emails (5 a day). Try again tomorrow.",
+  'reset-limit': "Not sent: the site has used today's password emails. Try again tomorrow.",
   failed: "Not sent. Check you're online and try again.",
 }
 
-/** The player's sign-in email, and a button that emails them a sign-in link: for someone who can't get back into their account. */
+/** The player's sign-in email, and buttons that email them a link to pick a password or a one-time sign-in link: for someone who can't get back into their account. */
 function SignInHelp({ name, short, email, isSelf }: { name: string; short: string; email: string | undefined; isSelf: boolean }) {
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState('')
@@ -530,6 +533,18 @@ function SignInHelp({ name, short, email, isSelf }: { name: string; short: strin
     )
   }
 
+  async function sendPasswordLink(address: string) {
+    setSending(true)
+    setResult('')
+    const outcome = await emailPasswordReset(address)
+    setSending(false)
+    setResult(
+      outcome === 'sent'
+        ? `Sent to ${address}, from ${SIGN_IN_EMAIL_SENDER}. It may land in spam. The link opens a page where they pick a password; then they sign in with it.`
+        : LINK_RESULT[outcome],
+    )
+  }
+
   return (
     <section className="admin-section" aria-labelledby="admin-sign-in-heading">
       <h3 className="admin-heading" id="admin-sign-in-heading">
@@ -542,6 +557,19 @@ function SignInHelp({ name, short, email, isSelf }: { name: string; short: strin
           </p>
           {!isSelf && (
             <>
+              <p className="admin-note">
+                Emails {name} a link to pick a password for this account, so they can sign in without an email from then on. These don't count toward the 5 a
+                day.
+              </p>
+              <ConfirmButton
+                label={sending ? 'Sending' : 'Email a password link'}
+                confirmLabel="Tap again to send"
+                className="admin-button admin-button--start"
+                testId={`admin-send-password-${short}`}
+                onConfirm={() => {
+                  if (!sending) void sendPasswordLink(email)
+                }}
+              />
               <p className="admin-note">Emails {name} a link that signs them back into this account. The site can send 5 of these a day.</p>
               <ConfirmButton
                 label={sending ? 'Sending' : 'Email a sign-in link'}

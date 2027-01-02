@@ -47,6 +47,9 @@ Ideas and features deliberately left out for now. Each line says why it waits.
 - **Pause on the TV.** Zero In's spec has a paused overlay; there's no pause in rooms yet.
 - **Phone lobby, waiting room, TV lobby, instructions, pause, game over, leaderboard, loading states, error screens, create account / password reset, picker spin and remote focus.** Designed in all three styles (Nov 11 design update), not built yet.
 - **Room Open / Locked** toggle in Host settings. Designed; built when rooms exist, since it has nothing to lock yet.
+- **Take an approval back** (Jan 2). Admin can approve or decline a password sign-up, but there is no button to remove `approved/{uid}` afterwards; it can be deleted in the Firebase console.
+- **Microsoft and Yahoo sign-in buttons** (Jan 2). Left out while passwords cover non-Google players; each needs an app registered with that company.
+- **An admin setting a player's password** (Jan 2). Needs server code (not on Spark); the fallback for someone whose password email never arrives is a script on Julian's PC, not written.
 - **Verified badge** on Profile. Left off until sign-in is connected, so nothing claims an email is verified when it isn't.
 - **Profile stats** (games played, total points, average) show 0 until results are saved.
 - **"Save and go back"** on Profile returns to the front door until the waiting room is built.
